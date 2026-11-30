@@ -153,7 +153,7 @@ function resultat(j, d) {
         <div class="normal">Votre investissement pour les 4 séminaires et tous les bonus : <b>${fcfa(S.prix)}</b></div>
         <div class="lancement">OFFRE DE LANCEMENT · ${S.nb_lancement} PREMIERS INSCRITS</div>
         <div class="gros acc">${fcfa(S.prix_lancement)}</div>
-        <div>soit 25 % de réduction avec le code</div>
+        <div>soit ${Math.round((1 - S.prix_lancement / S.prix) * 100)} % de réduction avec le code</div>
         <div class="code">${esc(j.code)}</div>
         <div class="mention" style="margin-top:4px">À saisir au moment du paiement, tant qu'il reste des places au tarif de lancement.</div>
         <ul class="inclus"><li>Les 4 séminaires et leurs 4 livrables</li><li>L'outil prévisionnel Account's (valeur 24 900 FCFA)</li><li>Le kit dossier de financement</li><li>30 minutes de relecture individuelle</li><li>Le groupe WhatsApp des participants et une attestation</li></ul>

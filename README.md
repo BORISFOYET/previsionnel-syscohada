@@ -85,3 +85,10 @@ Réglages (variables d'environnement Vercel, puis redéployer) :
 Côté Chariow : produit de type Service à 69 900 FCFA, quantité 20, et dans les réglages du produit le lien du
 groupe WhatsApp en URL de redirection après achat et dans les instructions après achat.
 Le pixel Meta suit `PageView`, `ViewContent`, `Lead` (candidat retenu) et `InitiateCheckout` (clic sur « Je réserve »).
+
+
+### Modifier les textes de la page (Pages CMS)
+
+Les textes et les infos pratiques (date, lieu, places, prix, code promo, lien Chariow, vidéo YouTube, WhatsApp) sont dans `app/content/seminaire.yml`. Ils se modifient sans code sur [app.pagescms.org](https://app.pagescms.org) : ouvrir le dépôt `previsionnel-syscohada`, branche `main`, puis « Page séminaire ». Chaque enregistrement crée un commit sur `main`, et Vercel remet la page en ligne en une à deux minutes. Configuration : `.pages.yml`.
+
+Dans les textes : `**mots**` met en gras, `*mots*` met en couleur dans les titres, et `{places}`, `{debut}`, `{lieu}`, `{nb_lancement}` sont remplacés automatiquement. Les variables d'environnement `SEMINAIRE_*`, si elles sont définies, restent prioritaires sur le fichier.
