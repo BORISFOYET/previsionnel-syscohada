@@ -22,7 +22,7 @@ THEMES = ('sobre', 'clair', 'or', 'accounts')
 THEME = os.environ.get('SEMINAIRE_THEME', 'clair')  # ambiance de couleurs ; ?theme=… dans l'adresse pour comparer
 
 SEMINAIRE = {
-    'debut': 'samedi 5 décembre 2026',
+    'debut': 'samedi 12 décembre 2026',
     'places': 20,
     'prix': 69900,
     'prix_lancement': 52425,
