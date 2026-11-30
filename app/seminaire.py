@@ -15,7 +15,7 @@ tpl = Jinja2Templates(directory=Path(__file__).resolve().parent / 'templates')
 # Réglages modifiables sans toucher au code, via les variables d'environnement Vercel.
 URL_PAIEMENT = os.environ.get('SEMINAIRE_URL_CHARIOW', 'https://dtrrneoe.mychariow.store/prd_drmglnxw')          # page du produit « Séminaires » sur Chariow
 CODE_PROMO = os.environ.get('SEMINAIRE_CODE_PROMO', 'LANCEMENT25')  # code Chariow -25 %, limité à 5 utilisations
-WEBHOOK = os.environ.get('SEMINAIRE_WEBHOOK', '')                   # Google Apps Script qui ajoute une ligne à la feuille
+WEBHOOK = os.environ.get('SEMINAIRE_WEBHOOK', 'https://script.google.com/macros/s/AKfycby8tTpKJBLI9ZN4mWkU7We-SFrmod5qZ4a2oxsb8KeC1U_9_8GmsdmOQNda_K42EUSk/exec')                   # Google Apps Script qui ajoute une ligne à la feuille
 WHATSAPP = os.environ.get('SEMINAIRE_WHATSAPP', '')                 # numéro de contact au format 2376XXXXXXXX
 PIXEL_META = os.environ.get('PIXEL_META', '1125923300431099')
 THEMES = ('sobre', 'clair', 'or', 'accounts')
