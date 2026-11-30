@@ -27,7 +27,7 @@ SEMINAIRE = {
     'prix': 69900,
     'prix_lancement': 52425,
     'nb_lancement': 5,
-    'lieu': os.environ.get('SEMINAIRE_LIEU', ''),    # ex. « Locaux d'ACCOUNT'S, Douala » ou « En ligne (Zoom) »
+    'lieu': os.environ.get('SEMINAIRE_LIEU', 'Akwa, Direction générale MTN, immeuble Solution industriel, 3e niveau, porte 309'),    # ex. « Locaux d'ACCOUNT'S, Douala » ou « En ligne (Zoom) »
     'video': os.environ.get('SEMINAIRE_VIDEO', ''),  # identifiant YouTube de la vidéo de présentation, facultatif
 }
 
