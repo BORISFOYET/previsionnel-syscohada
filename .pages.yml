@@ -1,0 +1,249 @@
+# Configuration de Pages CMS (app.pagescms.org) : rend la page /seminaire modifiable sans code.
+# Dans les textes : **mots** = gras ; *mots* = couleur dans les titres ; {places}, {debut}, {lieu}, {nb_lancement} sont remplacés automatiquement.
+content:
+- name: seminaire
+  label: Page séminaire
+  type: file
+  path: app/content/seminaire.yml
+  format: yaml
+  fields:
+  - name: infos
+    label: Infos pratiques
+    type: object
+    fields:
+    - name: debut
+      label: Date du 1er séminaire
+      type: string
+      description: 'Ex. : samedi 12 décembre 2026'
+    - name: lieu
+      label: Lieu
+      type: string
+    - name: places
+      label: Nombre de places
+      type: number
+    - name: prix
+      label: Prix normal (FCFA)
+      type: number
+    - name: prix_lancement
+      label: Prix de lancement (FCFA)
+      type: number
+    - name: nb_lancement
+      label: Nombre de places au prix de lancement
+      type: number
+    - name: code_promo
+      label: Code promo Chariow
+      type: string
+    - name: lien_paiement
+      label: Lien du produit Chariow
+      type: string
+    - name: video_youtube
+      label: Vidéo YouTube (identifiant)
+      type: string
+      description: La partie après v= dans l'adresse YouTube. Laisser vide pour l'illustration.
+    - name: whatsapp
+      label: Numéro WhatsApp de contact
+      type: string
+      description: Format 2376XXXXXXXX, sans + ni espaces. Laisser vide pour masquer.
+  - name: bandeau
+    label: Bandeau tout en haut
+    type: string
+  - name: haut
+    label: Haut de page
+    type: object
+    fields:
+    - name: pastille
+      label: Pastille
+      type: string
+    - name: titre
+      label: Grand titre
+      type: string
+    - name: intro
+      label: Texte sous le titre
+      type: text
+  - name: bouton
+    label: Bouton principal
+    type: object
+    fields:
+    - name: texte
+      label: Texte du bouton
+      type: string
+    - name: sous_texte
+      label: Petite ligne sous le bouton
+      type: string
+  - name: recit
+    label: Le problème
+    type: object
+    fields:
+    - name: titre
+      label: Titre
+      type: string
+    - name: paragraphes
+      label: Paragraphes
+      type: text
+      list: true
+  - name: formateur
+    label: 'Carte : le formateur'
+    type: object
+    fields:
+    - name: etiquette
+      label: Étiquette
+      type: string
+    - name: initiales
+      label: Initiales
+      type: string
+    - name: nom
+      label: Nom / titre
+      type: string
+    - name: sous_titre
+      label: Sous-titre
+      type: string
+    - name: texte
+      label: Texte
+      type: text
+    - name: badge
+      label: Badge
+      type: string
+  - name: organisateur
+    label: 'Carte : l''organisateur'
+    type: object
+    fields:
+    - name: etiquette
+      label: Étiquette
+      type: string
+    - name: nom
+      label: Nom / titre
+      type: string
+    - name: sous_titre
+      label: Sous-titre
+      type: string
+    - name: texte
+      label: Texte
+      type: text
+    - name: badge
+      label: Badge
+      type: string
+  - name: format
+    label: 'Carte : le format'
+    type: object
+    fields:
+    - name: etiquette
+      label: Étiquette
+      type: string
+    - name: nom
+      label: Nom / titre
+      type: string
+    - name: sous_titre
+      label: Sous-titre
+      type: string
+    - name: texte
+      label: Texte
+      type: text
+    - name: badge
+      label: Badge
+      type: string
+  - name: offre
+    label: Ce que vous recevez
+    type: object
+    fields:
+    - name: titre
+      label: Titre
+      type: string
+    - name: blocs
+      label: Blocs (séminaires et bonus)
+      type: object
+      list: true
+      fields:
+      - name: etiquette
+        label: Étiquette
+        type: string
+      - name: titre
+        label: Titre
+        type: string
+      - name: valeur
+        label: Valeur (facultatif)
+        type: string
+      - name: points
+        label: Points
+        type: text
+        list: true
+  - name: options
+    label: Les 2 options
+    type: object
+    fields:
+    - name: titre
+      label: Titre
+      type: string
+    - name: option1
+      label: Option 1
+      type: object
+      fields:
+      - name: mini
+        label: Petit mot
+        type: string
+      - name: titre
+        label: Titre
+        type: string
+      - name: paragraphes
+        label: Paragraphes
+        type: text
+        list: true
+    - name: option2
+      label: Option 2
+      type: object
+      fields:
+      - name: mini
+        label: Petit mot
+        type: string
+      - name: titre
+        label: Titre
+        type: string
+      - name: paragraphes
+        label: Paragraphes
+        type: text
+        list: true
+  - name: etapes
+    label: Comment réserver
+    type: object
+    fields:
+    - name: titre
+      label: Titre
+      type: string
+    - name: liste
+      label: Étapes
+      type: object
+      list: true
+      fields:
+      - name: titre
+        label: Titre
+        type: string
+      - name: texte
+        label: Texte
+        type: text
+  - name: faq
+    label: Questions fréquentes
+    type: object
+    fields:
+    - name: sur_titre
+      label: Sur-titre
+      type: string
+    - name: titre
+      label: Titre
+      type: string
+    - name: questions
+      label: Questions
+      type: object
+      list: true
+      fields:
+      - name: question
+        label: Question
+        type: string
+      - name: reponse
+        label: Réponse
+        type: text
+  - name: pied
+    label: Pied de page
+    type: object
+    fields:
+    - name: mention
+      label: Mention légale
+      type: text

@@ -1,35 +1,53 @@
 """Séminaires business plan : page de présentation, formulaire de candidature qualifiant, redirection vers Chariow."""
 import asyncio
 import os
+import re
 from datetime import datetime, timezone
 
 import httpx
+import yaml
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
+from markupsafe import Markup, escape
 from pathlib import Path
 
 router = APIRouter()
 tpl = Jinja2Templates(directory=Path(__file__).resolve().parent / 'templates')
 
-# Réglages modifiables sans toucher au code, via les variables d'environnement Vercel.
-URL_PAIEMENT = os.environ.get('SEMINAIRE_URL_CHARIOW', 'https://dtrrneoe.mychariow.store/prd_drmglnxw')          # page du produit « Séminaires » sur Chariow
-CODE_PROMO = os.environ.get('SEMINAIRE_CODE_PROMO', 'LANCEMENT25')  # code Chariow -25 %, limité à 5 utilisations
-WEBHOOK = os.environ.get('SEMINAIRE_WEBHOOK', 'https://script.google.com/macros/s/AKfycby8tTpKJBLI9ZN4mWkU7We-SFrmod5qZ4a2oxsb8KeC1U_9_8GmsdmOQNda_K42EUSk/exec')                   # Google Apps Script qui ajoute une ligne à la feuille
-WHATSAPP = os.environ.get('SEMINAIRE_WHATSAPP', '')                 # numéro de contact au format 2376XXXXXXXX
+# Les textes et les infos pratiques de la page sont dans app/content/seminaire.yml, modifiable depuis Pages CMS.
+CONTENU = Path(__file__).resolve().parent / 'content' / 'seminaire.yml'
+WEBHOOK = os.environ.get('SEMINAIRE_WEBHOOK', 'https://script.google.com/macros/s/AKfycby8tTpKJBLI9ZN4mWkU7We-SFrmod5qZ4a2oxsb8KeC1U_9_8GmsdmOQNda_K42EUSk/exec')  # Google Apps Script qui ajoute une ligne à la feuille
 PIXEL_META = os.environ.get('PIXEL_META', '1125923300431099')
 THEMES = ('sobre', 'clair', 'or', 'accounts')
 THEME = os.environ.get('SEMINAIRE_THEME', 'clair')  # ambiance de couleurs ; ?theme=… dans l'adresse pour comparer
+# Une variable d'environnement non vide remplace la valeur du fichier (utile pour tester).
+SURCHARGES = {'lien_paiement': 'SEMINAIRE_URL_CHARIOW', 'code_promo': 'SEMINAIRE_CODE_PROMO', 'lieu': 'SEMINAIRE_LIEU',
+              'video_youtube': 'SEMINAIRE_VIDEO', 'whatsapp': 'SEMINAIRE_WHATSAPP'}
 
-SEMINAIRE = {
-    'debut': 'samedi 12 décembre 2026',
-    'places': 20,
-    'prix': 69900,
-    'prix_lancement': 52425,
-    'nb_lancement': 5,
-    'lieu': os.environ.get('SEMINAIRE_LIEU', 'Akwa, Direction générale MTN, immeuble Solution industriel, 3e niveau, porte 309'),    # ex. « Locaux d'ACCOUNT'S, Douala » ou « En ligne (Zoom) »
-    'video': os.environ.get('SEMINAIRE_VIDEO', ''),  # identifiant YouTube de la vidéo de présentation, facultatif
-}
+
+def contenu():
+    """Relit le fichier à chaque appel : une modification dans Pages CMS s'applique dès le redéploiement."""
+    c = yaml.safe_load(CONTENU.read_text(encoding='utf-8'))
+    i = c['infos']
+    for cle, var in SURCHARGES.items():
+        if os.environ.get(var):
+            i[cle] = os.environ[var]
+    s = {'debut': i['debut'], 'lieu': i.get('lieu') or '', 'places': int(i['places']), 'prix': int(i['prix']),
+         'prix_lancement': int(i['prix_lancement']), 'nb_lancement': int(i['nb_lancement']),
+         'video': (i.get('video_youtube') or '').strip()}
+    return c, s, i
+
+
+def mise_en_forme(texte, s):
+    """Échappe le HTML, remplace {places}… puis **gras** et *couleur*."""
+    t = str(escape(texte or ''))
+    for k in ('places', 'debut', 'lieu', 'nb_lancement'):
+        t = t.replace('{' + k + '}', str(escape(s[k])))
+    t = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', t)
+    t = re.sub(r'\*(.+?)\*', r'<span class="acc">\1</span>', t)
+    return Markup(t)
+
 
 CHOIX = {
     'stade': ['Une idée', 'Un projet en préparation', 'Une entreprise de moins de 2 ans', 'Une entreprise de plus de 2 ans'],
@@ -80,14 +98,17 @@ def theme(request):
 
 @router.get('/seminaire', response_class=HTMLResponse)
 def page(request: Request):
+    c, s, i = contenu()
     return tpl.TemplateResponse(request, 'seminaire.html', {
-        's': SEMINAIRE, 'choix': CHOIX, 'pixel': PIXEL_META, 'whatsapp': WHATSAPP, 'theme': theme(request)})
+        'c': c, 's': s, 'f': lambda t: mise_en_forme(t, s), 'pixel': PIXEL_META,
+        'whatsapp': i.get('whatsapp') or '', 'theme': theme(request)})
 
 
 @router.get('/seminaire/candidature', response_class=HTMLResponse)
 def quiz(request: Request):
+    c, s, i = contenu()
     return tpl.TemplateResponse(request, 'seminaire_quiz.html', {
-        's': SEMINAIRE, 'choix': CHOIX, 'pixel': PIXEL_META, 'whatsapp': WHATSAPP, 'theme': theme(request)})
+        's': s, 'choix': CHOIX, 'pixel': PIXEL_META, 'whatsapp': i.get('whatsapp') or '', 'theme': theme(request)})
 
 
 @router.post('/seminaire/candidature')
@@ -105,4 +126,5 @@ async def candidature(request: Request):
     await asyncio.shield(enregistrer(ligne))
     if not retenu:
         return {'retenu': False}
-    return {'retenu': True, 'paiement': URL_PAIEMENT, 'code': CODE_PROMO}
+    i = contenu()[2]
+    return {'retenu': True, 'paiement': i.get('lien_paiement') or '', 'code': i.get('code_promo') or ''}
