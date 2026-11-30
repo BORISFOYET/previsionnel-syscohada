@@ -100,7 +100,7 @@ section{padding:64px 0}
 .perso .tag{position:absolute;top:10px;left:10px;background:rgba(var(--fond-rgb),.85);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase}
 .perso .tag:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ac);margin-right:6px;vertical-align:1px}
 .initiales{width:120px;height:120px;border-radius:50%;background:var(--g135);color:var(--cta-txt);display:grid;place-items:center;font-size:44px;font-weight:900;box-shadow:0 0 40px rgba(var(--ac-rgb),calc(var(--lueur) * 2))}
-.perso .logo-blanc{background:#fff;border-radius:14px;padding:10px 16px;width:72%}
+.perso .logo-blanc{background:var(--logo-fond);border-radius:14px;padding:10px 16px;width:72%}
 .perso h3{font-size:20px;margin:0 6px 4px}
 .perso .sous{color:var(--gris);font-size:14px;margin:0 6px 10px}
 .perso p{margin:0 6px;color:var(--doux);font-size:15px}
