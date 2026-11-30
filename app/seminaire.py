@@ -13,7 +13,7 @@ router = APIRouter()
 tpl = Jinja2Templates(directory=Path(__file__).resolve().parent / 'templates')
 
 # Réglages modifiables sans toucher au code, via les variables d'environnement Vercel.
-URL_PAIEMENT = os.environ.get('SEMINAIRE_URL_CHARIOW', '')          # page du produit « Séminaires » sur Chariow
+URL_PAIEMENT = os.environ.get('SEMINAIRE_URL_CHARIOW', 'https://dtrrneoe.mychariow.store/prd_drmglnxw')          # page du produit « Séminaires » sur Chariow
 CODE_PROMO = os.environ.get('SEMINAIRE_CODE_PROMO', 'LANCEMENT25')  # code Chariow -25 %, limité à 5 utilisations
 WEBHOOK = os.environ.get('SEMINAIRE_WEBHOOK', '')                   # Google Apps Script qui ajoute une ligne à la feuille
 WHATSAPP = os.environ.get('SEMINAIRE_WHATSAPP', '')                 # numéro de contact au format 2376XXXXXXXX
