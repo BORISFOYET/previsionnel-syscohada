@@ -1,106 +1,145 @@
-# Textes de la page /seminaire. Modifiable depuis Pages CMS (app.pagescms.org).
-# Dans les textes : **mots** = en gras ; *mots* = en couleur dans les titres.
-# Raccourcis remplacés automatiquement : {places}, {debut}, {lieu}, {nb_lancement}.
 infos:
   debut: samedi 12 décembre 2026
-  lieu: Akwa, Direction générale MTN, immeuble Solution industriel, 3e niveau, porte 309
+  lieu: >-
+    Akwa, Direction générale MTN, immeuble Solution industriel, 3e niveau, porte
+    309
   places: 20
   prix: 69900
   prix_lancement: 52425
   nb_lancement: 5
   code_promo: LANCEMENT25
   lien_paiement: https://dtrrneoe.mychariow.store/prd_drmglnxw
-  video_youtube: ""
-  whatsapp: ""
 bandeau: Session de lancement · {places} places seulement · Démarrage le {debut}
 haut:
-  pastille: Séminaires business plan · 4 séances
+  pastille: Séminaires business plan · 1 journée
   titre: Construisez un business plan *qui convainc*, et qui vous guide
-  intro: En 4 séminaires, vous construisez votre business plan et votre prévisionnel sur votre propre projet, avec un auditeur financier. Pour convaincre une banque, un investisseur, un jury ou un associé, ou simplement savoir si votre projet tient la route.
+  intro: >-
+    En un séminaire, vous construisez votre business plan et votre prévisionnel
+    sur votre propre projet, avec un auditeur financier. Pour convaincre une
+    banque, un investisseur, un jury ou un associé, ou simplement savoir si
+    votre projet tient la route.
 bouton:
   texte: Oui, je candidate pour ma place
   sous_texte: "{places} places · Réponse immédiate · 2 minutes"
 recit:
   titre: Pourquoi tant de projets *ne convainquent pas*
   paragraphes:
-    - "Vous avez un projet. Vous y croyez. Vous allez voir une banque, un investisseur, un jury de subvention ou un futur associé, et on vous répond : **« Revenez avec un business plan et un prévisionnel. »**"
-    - Alors vous cherchez un modèle sur internet. Vous remplissez des tableaux sans trop savoir d'où viennent les chiffres. Ou vous payez quelqu'un pour le faire à votre place.
-    - "**Le jour du rendez-vous, on vous pose trois questions… et vous ne savez pas défendre vos propres chiffres.**"
-    - Dans la plupart des cas, ce n'est pas le projet qui est mauvais. **C'est le dossier.** Un besoin de financement mal calculé, un marché jamais chiffré, une rentabilité que personne n'a vérifiée. Et souvent, le porteur de projet lui-même ne sait pas si son projet est viable.
-    - "Les séminaires sont faits pour ça : **construire votre dossier vous-même, accompagné, et repartir en sachant l'expliquer.**"
+    - >-
+      Vous avez un projet. Vous y croyez. Vous allez voir une banque, un
+      investisseur, un jury de subvention ou un futur associé, et on vous répond
+      : **« Revenez avec un business plan et un prévisionnel. »**
+    - >-
+      Alors vous cherchez un modèle sur internet. Vous remplissez des tableaux
+      sans trop savoir d'où viennent les chiffres. Ou vous payez quelqu'un pour
+      le faire à votre place.
+    - >-
+      **Le jour du rendez-vous, on vous pose trois questions… et vous ne savez
+      pas défendre vos propres chiffres.**
+    - >-
+      Dans la plupart des cas, ce n'est pas le projet qui est mauvais. **C'est
+      le dossier.** Un besoin de financement mal calculé, un marché jamais
+      chiffré, une rentabilité que personne n'a vérifiée. Et souvent, le porteur
+      de projet lui-même ne sait pas si son projet est viable.
+    - >-
+      Le séminaire est fait pour ça : **construire votre dossier vous-même,
+      accompagné, et repartir en sachant l'expliquer.**
 formateur:
   etiquette: Le formateur
   initiales: RF
   nom: Rodney Fotsing
   sous_titre: Auditeur financier · candidat au DEC
-  texte: Auditeur financier chez KPMG France, audit interne au Crédit Agricole, aujourd'hui en expertise comptable chez RYDGE Conseil. Débuts dans des cabinets d'audit au Cameroun.
+  texte: >-
+    Auditeur financier chez KPMG France, audit interne au Crédit Agricole,
+    aujourd'hui en expertise comptable chez RYDGE Conseil. Débuts dans des
+    cabinets d'audit au Cameroun.
   badge: Lit les chiffres comme un financeur
 organisateur:
   etiquette: L'organisateur
   nom: ACCOUNT'S SARL
   sous_titre: Accompagnement de projets
-  texte: Le cabinet qui a conçu l'outil de prévisionnel en ligne aux normes SYSCOHADA, pour les porteurs de projet des 17 pays OHADA.
+  texte: >-
+    Le cabinet qui a conçu l'outil de prévisionnel en ligne aux normes
+    SYSCOHADA, pour les porteurs de projet des 17 pays OHADA.
   badge: Normes SYSCOHADA
 format:
   etiquette: Le format
   nom: Un petit groupe
   sous_titre: "{places} participants, sur candidature"
-  texte: Chacun travaille sur son propre projet, avec des échéances à chaque séance. C'est ce qui permet d'aller au bout.
+  texte: >-
+    Chacun travaille sur son propre projet, des exercices à chaque étape. C'est
+    ce qui permet d'aller au bout.
   badge: Démarrage le {debut}
 offre:
   titre: "Voici tout ce que vous recevez :"
   blocs:
     - etiquette: Inclus
-      titre: Les 4 séminaires, 4 livrables.
-      valeur: ""
+      titre: Le séminaire, 4 livrables.
       points:
-        - "**Séminaire 1 · Votre marché.** Clientèle cible, concurrents, hypothèses de ventes chiffrées."
-        - "**Séminaire 2 · Votre offre et vos prix.** Coût de revient, prix de vente, modèle économique, besoins de démarrage."
-        - "**Séminaire 3 · Votre prévisionnel.** Plan de financement, compte de résultat sur 5 ans, trésorerie, seuil de rentabilité."
-        - "**Séminaire 4 · Votre dossier et votre pitch.** Présenter votre projet à une banque, un investisseur, un jury ou un associé : les pièces du dossier, une simulation d'entretien."
+        - >-
+          **Partie 1 · Votre marché.** Clientèle cible, concurrents, hypothèses
+          de ventes chiffrées.
+        - >-
+          **Partie 2 · Votre offre et vos prix.** Coût de revient, prix de
+          vente, modèle économique, besoins de démarrage.
+        - >-
+          **Partie 3 · Votre prévisionnel.** Plan de financement, compte de
+          résultat sur 5 ans, trésorerie, seuil de rentabilité.
+        - >-
+          **Partie 4 · Votre dossier et votre pitch.** Présenter votre projet à
+          une banque, un investisseur, un jury ou un associé : les pièces du
+          dossier, une simulation d'entretien.
     - etiquette: Bonus 1
       titre: L'outil prévisionnel Account's.
-      valeur: Valeur 24 900 FCFA
+      valeur: Valeur 150 000 FCFA
       points:
         - Votre prévisionnel aux normes SYSCOHADA, pour les 17 pays OHADA.
-        - Un fichier Excel en formules et le plan financier en PDF, prêts à présenter.
+        - >-
+          Un fichier Excel en formules et le plan financier en PDF, prêts à
+          présenter.
         - Impôts et charges sociales adaptés à votre pays.
         - À mettre à jour autant que nécessaire pendant 12 mois.
     - etiquette: Bonus 2
       titre: Le kit dossier de financement.
-      valeur: ""
       points:
         - Le modèle de business plan à compléter, section par section.
-        - La liste des pièces que demandent banques, investisseurs et appels à projets.
+        - >-
+          La liste des pièces que demandent banques, investisseurs et appels à
+          projets.
         - Les questions que posent les financeurs, et comment y répondre.
         - Un kit que vous gardez pour vos prochains projets.
     - etiquette: Bonus 3
       titre: 30 minutes de relecture individuelle.
-      valeur: ""
       points:
-        - Votre dossier relu avant votre rendez-vous ou votre dépôt de candidature.
+        - >-
+          Votre dossier relu avant votre rendez-vous ou votre dépôt de
+          candidature.
         - Ce qui tient, ce qui manque, ce qui doit changer.
         - Vos questions posées en direct, sur votre propre situation.
     - etiquette: Bonus 4
       titre: Le groupe des participants.
-      valeur: ""
       points:
         - Un groupe WhatsApp d'entraide entre les {places} participants.
-        - Les supports et les modèles de chaque séance au même endroit.
-        - Une attestation de participation à la fin des 4 séminaires.
+        - Les supports et les modèles du séminaire au même endroit.
+        - Une attestation de participation à la fin du séminaire.
 options:
   titre: Vous avez donc *2 options* dès maintenant
   option1:
     mini: SEUL
     titre: "Option 1 : continuer à vous débrouiller seul."
     paragraphes:
-      - Vous téléchargez des modèles, vous regardez des vidéos, vous remplissez des tableaux.
-      - Puis vous déposez un dossier que personne n'a relu, avec des chiffres que vous aurez du mal à défendre face à vos interlocuteurs.
+      - >-
+        Vous téléchargez des modèles, vous regardez des vidéos, vous remplissez
+        des tableaux.
+      - >-
+        Puis vous déposez un dossier que personne n'a relu, avec des chiffres
+        que vous aurez du mal à défendre face à vos interlocuteurs.
   option2:
     mini: ACCOMPAGNÉ
-    titre: "Option 2 : construire un dossier solide en 4 séminaires."
+    titre: "Option 2 : construire un dossier solide en un séminaire."
     paragraphes:
-      - Vous avancez avec la méthode, les modèles et l'outil prévisionnel, en petit groupe, avec un formateur qui relit votre travail.
+      - >-
+        Vous avancez avec la méthode, les modèles et l'outil prévisionnel, en
+        petit groupe, avec un formateur qui relit votre travail.
       - Vous repartez avec votre dossier complet, et vous savez l'expliquer.
 etapes:
   titre: Comment réserver votre place
@@ -108,26 +147,54 @@ etapes:
     - titre: Vous candidatez
       texte: Quelques questions sur votre projet, 2 minutes. Réponse immédiate.
     - titre: Vous réservez
-      texte: Si votre profil est retenu, paiement sécurisé sur notre boutique Chariow (Mobile Money ou carte).
+      texte: >-
+        Si votre profil est retenu, paiement sécurisé sur notre boutique Chariow
+        (Mobile Money ou carte).
     - titre: Vous rejoignez le groupe
-      texte: Juste après le paiement, vous accédez au groupe WhatsApp des participants.
+      texte: >-
+        Juste après le paiement, vous accédez au groupe WhatsApp des
+        participants.
 faq:
   sur_titre: Questions fréquentes
   titre: Toutes les réponses à vos questions
   questions:
     - question: Je n'y connais rien en comptabilité, est-ce pour moi ?
-      reponse: "Oui. Les séminaires sont faits pour les porteurs de projet, pas pour les comptables. L'outil prévisionnel fait les calculs : vous apprenez à fournir les bons chiffres et à les expliquer."
+      reponse: >-
+        Oui. Le séminaire est fait pour les porteurs de projet, pas pour les
+        comptables. L'outil prévisionnel fait les calculs : vous apprenez à
+        fournir les bons chiffres et à les expliquer.
     - question: Mon projet n'est encore qu'une idée, puis-je candidater ?
-      reponse: Oui. Le premier séminaire part de l'idée. Il faut seulement avoir choisi le projet sur lequel vous voulez travailler.
+      reponse: >-
+        Oui. Le premier séminaire part de l'idée. Il faut seulement avoir choisi
+        le projet sur lequel vous voulez travailler.
     - question: Pourquoi faut-il candidater ?
-      reponse: Parce qu'il n'y a que {places} places et qu'on travaille vraiment sur chaque projet. Les questions servent à vérifier que les séminaires vous apporteront quelque chose. La réponse s'affiche tout de suite.
+      reponse: >-
+        Parce qu'il n'y a que {places} places et qu'on travaille vraiment sur
+        chaque projet. Les questions servent à vérifier que le séminaire vous
+        apportera quelque chose. La réponse s'affiche tout de suite.
     - question: Quel est le prix ?
-      reponse: Le prix et l'offre de lancement réservée aux {nb_lancement} premiers inscrits s'affichent à la fin de la candidature, si votre profil est retenu.
+      reponse: >-
+        Le prix et l'offre de lancement réservée aux {nb_lancement} premiers
+        inscrits s'affichent à la fin de la candidature, si votre profil est
+        retenu.
     - question: Vais-je forcément obtenir mon financement ?
-      reponse: Personne ne peut le garantir, qu'il s'agisse d'un crédit, d'une subvention ou d'un investisseur. Vous repartez avec un dossier complet, aux normes SYSCOHADA, et vous saurez le défendre. C'est ce qui manque à la plupart des dossiers refusés.
-    - question: Où et quand ont lieu les séminaires ?
-      reponse: "Le premier séminaire a lieu le {debut}. Lieu : {lieu}. Le calendrier complet est envoyé aux participants dans le groupe WhatsApp."
+      reponse: >-
+        Personne ne peut le garantir, qu'il s'agisse d'un crédit, d'une
+        subvention ou d'un investisseur. Vous repartez avec un dossier complet,
+        aux normes SYSCOHADA, et vous saurez le défendre. C'est ce qui manque à
+        la plupart des dossiers refusés.
+    - question: Où et quand ont lieu le séminaire ?
+      reponse: >-
+        Le séminaire a lieu le {debut}. Lieu : {lieu}. Le calendrier complet est
+        envoyé aux participants dans le groupe WhatsApp.
     - question: Qu'est-ce que je reçois exactement ?
-      reponse: Les 4 séminaires et leurs 4 livrables, l'outil prévisionnel Account's (valeur 24 900 FCFA), le kit dossier de financement, 30 minutes de relecture individuelle, l'accès au groupe des participants et une attestation.
+      reponse: >-
+        Le replay du séminaire et ses 4 livrables, l'outil prévisionnel
+        Account's (valeur 150 000 FCFA), le kit dossier de financement, 30
+        minutes de relecture individuelle, l'accès au groupe des participants et
+        une attestation.
 pied:
-  mention: Les séminaires sont une formation et un accompagnement. Ils ne garantissent pas l'obtention d'un financement, qui dépend de chaque projet et de chaque établissement.
+  mention: >-
+    Le séminaire est une formation et un accompagnement. Ils ne garantissent pas
+    l'obtention d'un financement, qui dépend de chaque projet et de chaque
+    établissement.
