@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Séminaires business plan · Account's</title>
+<title>Séminaire business plan · Account's</title>
 <meta name="description" content="Un séminaire pour construire votre business plan et votre prévisionnel, sur votre propre projet. Le {{ s.debut }}. {{ s.places }} places, sur candidature.">
 <meta property="og:title" content="Construisez un business plan qui convainc · Account's">
 <meta property="og:description" content="Séminaire business plan avec Rodney Fotsing, le {{ s.debut }}. {{ s.places }} places, sur candidature.">
@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/seminaire.css">
 {% include 'seminaire_pixel.html' %}
-<script>fbq('track','ViewContent',{content_name:'Séminaires business plan'});</script>
+<script>fbq('track','ViewContent',{content_name:'Séminaire business plan'});</script>
 </head>
 <body class="theme-{{ theme }}">
 {% set CTA %}<a class="cta vers-quiz" href="/seminaire/candidature"><b>{{ f(c.bouton.texte) }}</b><span>{{ f(c.bouton.sous_texte) }}</span></a>{% endset %}
@@ -103,7 +103,7 @@
 
 <footer>
   <img src="/static/logo_accounts.png" alt="Account's">
-  <p>ACCOUNT'S SARL · Séminaires business plan{% if whatsapp %} · <a href="https://wa.me/{{ whatsapp }}">Nous écrire sur WhatsApp</a>{% endif %}</p>
+  <p>ACCOUNT'S SARL · Séminaire business plan{% if whatsapp %} · <a href="https://wa.me/{{ whatsapp }}">Nous écrire sur WhatsApp</a>{% endif %}</p>
   <p>{{ f(c.pied.mention) }}</p>
 </footer>
 <div class="flottant" id="flottant"><a class="cta vers-quiz" href="/seminaire/candidature"><b>Je candidate</b><span>{{ s.places }} places · 2 minutes</span></a></div>

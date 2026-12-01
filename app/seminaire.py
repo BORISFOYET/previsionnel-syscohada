@@ -1,4 +1,4 @@
-"""Séminaires business plan : page de présentation, formulaire de candidature qualifiant, redirection vers Chariow."""
+"""Séminaire business plan : page de présentation, formulaire de candidature qualifiant, redirection vers Chariow."""
 import asyncio
 import os
 import re
