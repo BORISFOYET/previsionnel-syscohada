@@ -54,13 +54,13 @@ CHOIX = {
     'objectif': ['Obtenir un crédit bancaire', 'Répondre à une subvention ou un appel à projets',
                  'Convaincre un associé ou un investisseur', 'Y voir clair avant de me lancer'],
     'delai': ['Dans les 3 mois', 'Dans 3 à 6 mois', 'Plus tard, je ne sais pas'],
-    'presence': ['Oui, aux 4', 'Pas sûr', 'Non'],
+    'presence': ['Oui', 'Pas sûr', 'Non'],
     'engagement': ['Oui', 'Cela dépend du prix', 'Non, je cherche du gratuit'],
 }
 
 
 def qualifier(d):
-    """Retenu si présent aux 4 séances (ou incertain), prêt à investir et projet décrit sérieusement."""
+    """Retenu si présent au séminaire (ou incertain), prêt à investir et projet décrit sérieusement."""
     motifs = []
     if d.get('presence') == 'Non':
         motifs.append('indisponible')

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Candidature · Séminaires business plan · Account's</title>
-<meta name="description" content="Candidatez aux 4 séminaires business plan qui démarrent le {{ s.debut }}. {{ s.places }} places, réponse immédiate.">
+<meta name="description" content="Candidatez au séminaire business plan du {{ s.debut }}. {{ s.places }} places, réponse immédiate.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/seminaire.css">
@@ -73,7 +73,7 @@ const QUESTIONS = [
   {cle: 'projet', theme: 'Votre projet', q: 'Décrivez votre projet en une ou deux phrases.', aide: 'Votre activité, votre ville, la clientèle que vous visez.', texte: true},
   {cle: 'objectif', theme: 'Votre objectif', q: 'Pourquoi avez-vous besoin d\'un business plan ?'},
   {cle: 'delai', theme: 'Votre calendrier', q: 'Quand comptez-vous déposer votre dossier ou vous lancer ?'},
-  {cle: 'presence', theme: 'Votre disponibilité', q: `Pouvez-vous être présent aux 4 séminaires, à partir du ${S.debut} ?`},
+  {cle: 'presence', theme: 'Votre disponibilité', q: `Pouvez-vous être présent au séminaire du ${S.debut} ?`},
   {cle: 'engagement', theme: 'Votre engagement', q: 'Êtes-vous prêt à investir dans un accompagnement pour réussir votre projet ?'},
 ];
 const R = {}, utm = new URLSearchParams(location.search);
@@ -148,15 +148,15 @@ function resultat(j, d) {
     window.fbq && fbq('track', 'Lead', {content_name: 'Séminaires business plan'});
     z.innerHTML = `${ANNEAU(true)}<span class="pill">Profil retenu</span>
       <h2 class="qz-q" style="margin-top:14px">Félicitations ${prenom}, <span class="acc">votre place vous attend</span></h2>
-      <p class="lead">La série de 4 séminaires business plan commence le ${S.debut}, avec ${S.places} participants au maximum. Votre place est confirmée dès votre paiement.</p>
+      <p class="lead">Le séminaire business plan a lieu le ${S.debut}, avec ${S.places} participants au maximum. Votre place est confirmée dès votre paiement.</p>
       <div class="prix-carte">
-        <div class="normal">Votre investissement pour les 4 séminaires et tous les bonus : <b>${fcfa(S.prix)}</b></div>
+        <div class="normal">Votre investissement pour le séminaire et tous les bonus : <b>${fcfa(S.prix)}</b></div>
         <div class="lancement">OFFRE DE LANCEMENT · ${S.nb_lancement} PREMIERS INSCRITS</div>
         <div class="gros acc">${fcfa(S.prix_lancement)}</div>
         <div>soit ${Math.round((1 - S.prix_lancement / S.prix) * 100)} % de réduction avec le code</div>
         <div class="code">${esc(j.code)}</div>
         <div class="mention" style="margin-top:4px">À saisir au moment du paiement, tant qu'il reste des places au tarif de lancement.</div>
-        <ul class="inclus"><li>Les 4 séminaires et leurs 4 livrables</li><li>L'outil prévisionnel Account's (valeur 24 900 FCFA)</li><li>Le kit dossier de financement</li><li>30 minutes de relecture individuelle</li><li>Le groupe WhatsApp des participants et une attestation</li></ul>
+        <ul class="inclus"><li>Le séminaire et ses 4 livrables</li><li>L'outil prévisionnel Account's (valeur 24 900 FCFA)</li><li>Le kit dossier de financement</li><li>30 minutes de relecture individuelle</li><li>Le groupe WhatsApp des participants et une attestation</li></ul>
       </div>
       <a class="cta plein" id="payer" href="${esc(j.paiement || '#')}"><b>Je réserve ma place</b><span>Paiement sécurisé sur Chariow · Mobile Money ou carte</span></a>
       <p class="mention">Juste après le paiement, vous accédez au groupe WhatsApp des participants.</p>`;
@@ -164,7 +164,7 @@ function resultat(j, d) {
   } else {
     z.innerHTML = `${ANNEAU(false)}<span class="pill">Liste d'attente</span>
       <h2 class="qz-q" style="margin-top:14px">Merci ${prenom}, votre candidature est enregistrée</h2>
-      <p class="lead">Cette session demande d'être présent aux 4 séminaires et de s'engager dans l'accompagnement. Votre profil ne correspond pas tout à fait à cette session, mais vous êtes inscrit sur la liste d'attente de la prochaine.</p>
+      <p class="lead">Cette session demande d'être présent le jour du séminaire et de s'engager dans l'accompagnement. Votre profil ne correspond pas tout à fait à cette session, mais vous êtes inscrit sur la liste d'attente de la prochaine.</p>
       <p class="lead" style="margin-top:14px">En attendant, vous pouvez déjà construire votre prévisionnel avec notre outil en ligne.</p>
       <div class="cta-zone"><a class="cta" href="https://dtrrneoe.mychariow.store"><b>Découvrir l'outil prévisionnel</b></a></div>`;
   }
