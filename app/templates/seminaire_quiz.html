@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Candidature · Séminaires business plan · Account's</title>
+<title>Candidature · Séminaire business plan · Account's</title>
 <meta name="description" content="Candidatez au séminaire business plan du {{ s.debut }}. {{ s.places }} places, réponse immédiate.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -62,7 +62,7 @@
 </main>
 
 <footer>
-  <p>ACCOUNT'S SARL · Séminaires business plan · <a href="/seminaire">Revoir le programme</a>{% if whatsapp %} · <a href="https://wa.me/{{ whatsapp }}">Nous écrire sur WhatsApp</a>{% endif %}</p>
+  <p>ACCOUNT'S SARL · Séminaire business plan · <a href="/seminaire">Revoir le programme</a>{% if whatsapp %} · <a href="https://wa.me/{{ whatsapp }}">Nous écrire sur WhatsApp</a>{% endif %}</p>
 </footer>
 
 <script>
@@ -145,7 +145,7 @@ const ANNEAU = (ok) => `<div class="anneau"><svg viewBox="0 0 120 120"><defs><li
 function resultat(j, d) {
   const prenom = esc(d.nom.trim().split(/\s+/)[0]), z = $('resultat');
   if (j.retenu) {
-    window.fbq && fbq('track', 'Lead', {content_name: 'Séminaires business plan'});
+    window.fbq && fbq('track', 'Lead', {content_name: 'Séminaire business plan'});
     z.innerHTML = `${ANNEAU(true)}<span class="pill">Profil retenu</span>
       <h2 class="qz-q" style="margin-top:14px">Félicitations ${prenom}, <span class="acc">votre place vous attend</span></h2>
       <p class="lead">Le séminaire business plan a lieu le ${S.debut}, avec ${S.places} participants au maximum. Votre place est confirmée dès votre paiement.</p>
