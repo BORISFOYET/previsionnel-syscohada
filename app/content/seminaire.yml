@@ -49,15 +49,16 @@ recit:
       l'expliquer.**
 formateur:
   etiquette: Le formateur
+  photo: /static/images/photo_2026-12-02_10-56-05.jpg
   initiales: RF
   nom: Rodney Fotsing
   sous_titre: Consultant - Expert comptable mémorialiste
   texte: >-
-    Professionnel du chiffre ayant travailler pendant plusieurs années en
+    Professionnel du chiffre ayant travaillé pendant plusieurs années en
     cabinets français d'expertise et d'audit, entrepreneur depuis 8 ans.
     Aujourd'hui, j'aide les porteurs d’idée à passer du stade d’idée à projet,
     et de projet à Business.   
-  badge: Lit les chiffres comme un financeur
+  badge: Il lit les chiffres comme un financeur
 organisateur:
   etiquette: L'organisateur
   nom: ACCOUNT'S SARL
