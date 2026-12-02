@@ -16,10 +16,11 @@ haut:
   pastille: Séminaires business plan · 1 journée
   titre: Construisez un business plan *qui convainc*, et qui vous guide
   intro: >-
-    En un séminaire, vous construisez votre business plan et votre prévisionnel
-    sur votre propre projet, avec un auditeur financier. Pour convaincre une
-    banque, un investisseur, un jury ou un associé, ou simplement savoir si
-    votre projet tient la route.
+    En un séminaire, nous construisons ensemble le business plan et le
+    prévisionnel d'un projet réel, avec un professionnel du chiffre. Vous
+    repartez avec la méthode pour faire le vôtre, que ce soit pour convaincre
+    une banque, un investisseur, un jury ou un associé, ou simplement pour
+    savoir si votre projet tient la route.
 bouton:
   texte: Oui, je candidate pour ma place
   sous_texte: "{places} places · Réponse immédiate · 2 minutes"
@@ -43,17 +44,19 @@ recit:
       chiffré, une rentabilité que personne n'a vérifiée. Et souvent, le porteur
       de projet lui-même ne sait pas si son projet est viable.
     - >-
-      Le séminaire est fait pour ça : **construire votre dossier vous-même,
-      accompagné, et repartir en sachant l'expliquer.**
+      Le séminaire est fait pour ça : **voir un dossier se construire de A à Z
+      sur un cas réel, et repartir capable de faire le vôtre et de
+      l'expliquer.**
 formateur:
   etiquette: Le formateur
   initiales: RF
   nom: Rodney Fotsing
-  sous_titre: Auditeur financier · candidat au DEC
+  sous_titre: Consultant - Expert comptable mémorialiste
   texte: >-
-    Auditeur financier chez KPMG France, audit interne au Crédit Agricole,
-    aujourd'hui en expertise comptable chez RYDGE Conseil. Débuts dans des
-    cabinets d'audit au Cameroun.
+    Professionnel du chiffre ayant travailler pendant plusieurs années en
+    cabinets français d'expertise et d'audit, entrepreneur depuis 8 ans.
+    Aujourd'hui, j'aide les porteurs d’idée à passer du stade d’idée à projet,
+    et de projet à Business.   
   badge: Lit les chiffres comme un financeur
 organisateur:
   etiquette: L'organisateur
@@ -62,14 +65,16 @@ organisateur:
   texte: >-
     Le cabinet qui a conçu l'outil de prévisionnel en ligne aux normes
     SYSCOHADA, pour les porteurs de projet des 17 pays OHADA.
-  badge: Normes SYSCOHADA
+  badge: "Normes SYSCOHADA "
 format:
   etiquette: Le format
   nom: Un petit groupe
   sous_titre: "{places} participants, sur candidature"
   texte: >-
-    Chacun travaille sur son propre projet, des exercices à chaque étape. C'est
-    ce qui permet d'aller au bout.
+    Ensemble, nous construisons pas à pas le business plan d'un vrai projet,
+    avec de vraies données. Vous voyez chaque calcul et chaque décision, puis
+    vous repartez avec la méthode et les modèles pour refaire la même chose sur
+    votre propre projet.
   badge: Démarrage le {debut}
 offre:
   titre: "Voici tout ce que vous recevez :"
@@ -167,13 +172,15 @@ faq:
         fournir les bons chiffres et à les expliquer.
     - question: Mon projet n'est encore qu'une idée, puis-je candidater ?
       reponse: >-
-        Oui. Le premier séminaire part de l'idée. Il faut seulement avoir choisi
-        le projet sur lequel vous voulez travailler.
+        Oui. Nous travaillons ensemble sur un cas réel, vous n'avez donc pas
+        besoin d'un projet avancé. Vous appliquerez ensuite la méthode à votre
+        idée.
     - question: Pourquoi faut-il candidater ?
       reponse: >-
-        Parce qu'il n'y a que {places} places et qu'on travaille vraiment sur
-        chaque projet. Les questions servent à vérifier que le séminaire vous
-        apportera quelque chose. La réponse s'affiche tout de suite.
+        Parce qu'il n'y a que {places} places et le groupe reste petit pour que
+        chacun puisse poser ses questions. Les questions servent à vérifier que
+        le séminaire vous apportera quelque chose. La réponse s'affiche tout de
+        suite.
     - question: Quel est le prix ?
       reponse: >-
         Le prix et l'offre de lancement réservée aux {nb_lancement} premiers
