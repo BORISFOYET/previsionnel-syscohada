@@ -66,8 +66,6 @@ def qualifier(d):
         motifs.append('indisponible')
     if d.get('engagement') == 'Non, je cherche du gratuit':
         motifs.append('cherche du gratuit')
-    if len((d.get('projet') or '').strip()) < 15:
-        motifs.append('projet trop vague')
     return not motifs, motifs
 
 
