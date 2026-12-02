@@ -55,7 +55,7 @@ img{max-width:100%}
 .pill{display:inline-block;border:1px solid rgba(var(--ac-rgb),.5);color:var(--ac-clair);border-radius:999px;padding:6px 16px;
   font-weight:900;font-size:13px;letter-spacing:.08em;text-transform:uppercase;background:rgba(var(--ac-rgb),.07)}
 .centre{text-align:center}
-h1,h2,h3{font-weight:900;letter-spacing:-.025em;line-height:1.08;margin:0}
+h1,h2,h3{font-family:'Montserrat','Nunito',system-ui,sans-serif;font-weight:800;letter-spacing:-.03em;line-height:1.08;margin:0}
 h1{font-size:clamp(34px,6.4vw,64px);margin:18px 0 16px}
 h2{font-size:clamp(28px,4.6vw,46px);margin-bottom:12px}
 h3{font-size:clamp(21px,2.6vw,27px);margin-bottom:12px}
