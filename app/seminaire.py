@@ -26,6 +26,13 @@ SURCHARGES = {'lien_paiement': 'SEMINAIRE_URL_CHARIOW', 'code_promo': 'SEMINAIRE
               'video_youtube': 'SEMINAIRE_VIDEO', 'whatsapp': 'SEMINAIRE_WHATSAPP'}
 
 
+def id_youtube(v):
+    """Accepte l'identifiant seul ou n'importe quel lien YouTube (youtu.be, watch?v=, shorts, embed)."""
+    v = (v or '').strip()
+    m = re.search(r'(?:youtu\.be/|[?&]v=|/shorts/|/embed/|/live/)([A-Za-z0-9_-]{11})', v)
+    return m.group(1) if m else v
+
+
 def contenu():
     """Relit le fichier à chaque appel : une modification dans Pages CMS s'applique dès le redéploiement."""
     c = yaml.safe_load(CONTENU.read_text(encoding='utf-8'))
@@ -35,7 +42,7 @@ def contenu():
             i[cle] = os.environ[var]
     s = {'debut': i['debut'], 'lieu': i.get('lieu') or '', 'places': int(i['places']), 'prix': int(i['prix']),
          'prix_lancement': int(i['prix_lancement']), 'nb_lancement': int(i['nb_lancement']),
-         'video': (i.get('video_youtube') or '').strip()}
+         'video': id_youtube(i.get('video_youtube'))}
     return c, s, i
 
 

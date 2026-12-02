@@ -41,9 +41,9 @@ content:
       label: Lien du produit Chariow
       type: string
     - name: video_youtube
-      label: Vidéo YouTube (identifiant)
+      label: Vidéo YouTube
       type: string
-      description: La partie après v= dans l'adresse YouTube. Laisser vide pour l'illustration.
+      description: Collez le lien de la vidéo (ex. https://youtu.be/...). Laisser vide pour l'illustration.
     - name: whatsapp
       label: Numéro WhatsApp de contact
       type: string
