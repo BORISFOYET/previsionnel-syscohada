@@ -102,7 +102,7 @@ function afficher() {
     $('t').value = R[Q.cle] || '';
     $('suite').onclick = () => {
       const v = $('t').value.trim();
-      if (v.length < 15) { $('terr').textContent = 'Dites-nous en un peu plus sur votre projet (quelques mots suffisent).'; return; }
+      if (!v) { $('terr').textContent = 'Écrivez quelques mots sur votre projet.'; return; }
       R[Q.cle] = v; suivant();
     };
   } else {
