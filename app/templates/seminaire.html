@@ -54,7 +54,7 @@
   </div>
 
   <div class="trio">
-    {% set p = c.formateur %}<div class="perso"><div class="cadre"><div class="fond"><span class="tag">{{ f(p.etiquette) }}</span><div class="initiales">{{ p.initiales }}</div></div></div>
+    {% set p = c.formateur %}<div class="perso"><div class="cadre"><div class="fond"><span class="tag">{{ f(p.etiquette) }}</span>{% if p.photo %}<img class="initiales photo" src="{{ p.photo }}" alt="{{ p.nom|striptags }}">{% else %}<div class="initiales">{{ p.initiales }}</div>{% endif %}</div></div>
       <h3>{{ f(p.nom) }}</h3><div class="sous">{{ f(p.sous_titre) }}</div><p>{{ f(p.texte) }}</p>{% if p.badge %}<span class="badge">{{ f(p.badge) }}</span>{% endif %}</div>
     {% set p = c.organisateur %}<div class="perso"><div class="cadre"><div class="fond"><span class="tag">{{ f(p.etiquette) }}</span><img class="logo-blanc" src="/static/logo_accounts.png" alt="Account's"></div></div>
       <h3>{{ f(p.nom) }}</h3><div class="sous">{{ f(p.sous_titre) }}</div><p>{{ f(p.texte) }}</p>{% if p.badge %}<span class="badge">{{ f(p.badge) }}</span>{% endif %}</div>

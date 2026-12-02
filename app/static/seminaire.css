@@ -222,3 +222,5 @@ footer p{max-width:720px;margin:6px auto}
 .etapes-an li.encours::before{border-color:var(--bord);border-top-color:var(--ac-clair);animation:tourne .8s linear infinite}
 .etapes-an li.fait{opacity:1}
 .etapes-an li.fait::before{content:"✓";display:grid;place-items:center;color:#fff;font-size:13px;font-weight:800;background:var(--ac-clair);border-color:var(--ac-clair)}
+
+.initiales.photo{object-fit:cover;padding:0;border:4px solid rgba(255,255,255,.85)}
