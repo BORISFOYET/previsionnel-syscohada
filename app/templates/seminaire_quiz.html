@@ -58,6 +58,17 @@
   </section>
 
   <!-- Résultat -->
+  <section class="qz-ecran" data-ecran="analyse"><div class="qz-carte centre analyse">
+    <div class="tourne" aria-hidden="true"></div>
+    <h2 class="qz-q">Analyse de votre candidature…</h2>
+    <p class="lead">Merci de patienter quelques secondes.</p>
+    <ul class="etapes-an" id="etapes-an">
+      <li>Vérification de votre disponibilité le {{ s.debut }}</li>
+      <li>Analyse de votre projet et de vos objectifs</li>
+      <li>Vérification des places restantes</li>
+    </ul>
+  </div></section>
+
   <section class="qz-ecran" data-ecran="resultat"><div class="qz-carte centre" id="resultat"></div></section>
 </main>
 
@@ -128,15 +139,29 @@ $('form').addEventListener('submit', async e => {
   if (!['nom', 'whatsapp', 'ville'].every(k => (d[k] || '').trim())) { $('erreur').textContent = 'Merci de remplir les trois champs.'; return; }
   $('erreur').textContent = ''; $('envoyer').disabled = true; $('envoyer').innerHTML = '<b>Envoi…</b>';
   try {
-    const r = await fetch('/seminaire/candidature', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(d)});
-    const j = await r.json();
-    if (!r.ok) throw new Error(j.erreur || 'Erreur');
+    const envoi = fetch('/seminaire/candidature', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(d)})
+      .then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.erreur || 'Erreur'); return j; });
+    envoi.catch(() => {});
+    const j = await analyse(envoi);
     resultat(j, d);
   } catch (x) {
+    ecran('coordonnees');
     $('erreur').textContent = x.message === 'Failed to fetch' ? 'Connexion impossible, réessayez.' : x.message;
     $('envoyer').disabled = false; $('envoyer').innerHTML = '<b>Voir ma réponse</b>';
   }
 });
+
+// Écran d'analyse : quelques secondes, les étapes se cochent une à une, pendant l'envoi.
+async function analyse(envoi) {
+  const li = [...document.querySelectorAll('#etapes-an li')];
+  li.forEach(l => l.className = '');
+  ecran('analyse');
+  const pause = ms => new Promise(r => setTimeout(r, ms));
+  for (const l of li) { l.className = 'encours'; await pause(1400); l.className = 'fait'; }
+  const j = await envoi;
+  await pause(400);
+  return j;
+}
 
 const ANNEAU = (ok) => `<div class="anneau"><svg viewBox="0 0 120 120"><defs><linearGradient id="ga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--i1)"/><stop offset="1" style="stop-color:var(--i2)"/></linearGradient></defs>
   <circle cx="60" cy="60" r="52" fill="none" style="stroke:var(--bord)" stroke-width="10"/>
