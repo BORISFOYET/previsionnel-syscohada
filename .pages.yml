@@ -1,5 +1,9 @@
 # Configuration de Pages CMS (app.pagescms.org) : rend la page /seminaire modifiable sans code.
 # Dans les textes : **mots** = gras ; *mots* = couleur dans les titres ; {places}, {debut}, {lieu}, {nb_lancement} sont remplacés automatiquement.
+media:
+  input: app/static/images
+  output: /static/images
+  extensions: [jpg, jpeg, png, webp]
 content:
 - name: seminaire
   label: Page séminaire
@@ -88,6 +92,10 @@ content:
     - name: etiquette
       label: Étiquette
       type: string
+    - name: photo
+      label: Photo (remplace les initiales)
+      type: image
+      description: Photo carrée de préférence, visage centré. Laisser vide pour afficher les initiales.
     - name: initiales
       label: Initiales
       type: string
