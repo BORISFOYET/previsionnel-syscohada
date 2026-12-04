@@ -27,7 +27,7 @@
     <div class="carte connexion" style="background:var(--lavande);border-color:#DED6F7">
       <h2>Première utilisation ?</h2>
       <p class="aide">Saisissez la clé de licence reçue après votre achat pour créer l'espace de votre société.</p>
-      <div class="actions" style="margin-top:12px"><a class="bouton secondaire" href="/activer">Activer ma clé {{ ic('fleche', 16) }}</a><a href="{{ BOUTIQUE }}" class="aide">Acheter le kit</a></div>
+      <div class="actions" style="margin-top:12px"><a class="bouton secondaire" href="/activer">Activer ma clé {{ ic('fleche', 16) }}</a>{% if not request.state.android %}<a href="{{ BOUTIQUE }}" class="aide">Acheter le kit</a>{% endif %}</div>
       {% if demo %}<p class="info" style="margin:14px 0 0">Mode démonstration : toute clé commençant par DEMO- est acceptée.</p>{% endif %}
     </div>
   </div>

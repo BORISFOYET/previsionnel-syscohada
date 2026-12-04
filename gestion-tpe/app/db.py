@@ -158,6 +158,23 @@ renouvellements = Table('renouvellements', meta, _id(), _soc(),
                         Column('ancienne_echeance', Date), Column('nouvelle_echeance', Date),
                         Column('cree_le', DateTime, server_default=func.now()))
 
+# notifications push du gérant : un abonnement par appareil, des préférences par utilisateur
+push_abonnements = Table('push_abonnements', meta, _id(), _soc(),
+                         Column('utilisateur_id', Integer, ForeignKey('utilisateurs.id', ondelete='CASCADE'), nullable=False, index=True),
+                         Column('endpoint', String(1000), nullable=False, unique=True),
+                         Column('p256dh', String(200), nullable=False),
+                         Column('auth', String(100), nullable=False),
+                         Column('appareil', String(120), default=''),
+                         Column('cree_le', DateTime, server_default=func.now()))
+
+notif_reglages = Table('notif_reglages', meta,
+                       Column('utilisateur_id', Integer, ForeignKey('utilisateurs.id', ondelete='CASCADE'), primary_key=True),
+                       _soc(),
+                       Column('ventes', Boolean, default=True),
+                       Column('depenses', Boolean, default=True),
+                       Column('ecarts', Boolean, default=True),
+                       Column('miennes', Boolean, default=False))
+
 Index('ix_doc_soc_type', documents.c.societe_id, documents.c.type, documents.c.date)
 Index('ix_treso_soc_date', tresorerie.c.societe_id, tresorerie.c.date)
 

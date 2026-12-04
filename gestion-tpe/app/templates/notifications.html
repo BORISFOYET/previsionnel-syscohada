@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block titre %}Notifications{% endblock %}
+{% block contenu %}
+<h1>Notifications</h1>
+<p class="sous">Soyez prévenu sur votre téléphone dès qu'une vente, un paiement ou une dépense est enregistré, même quand vous n'êtes pas à la boutique.</p>
+
+<div class="carte pile" id="appareil">
+  <h2>Sur cet appareil</h2>
+  {% if not push_actif %}
+  <p class="aide">Les notifications ne sont pas encore disponibles sur ce service.</p>
+  {% else %}
+  <p id="etat" class="aide">Vérification…</p>
+  <div class="actions">
+    <button class="bouton" id="activer" type="button" hidden>{{ ic('cloche', 18) }}<span>Activer les notifications</span></button>
+    <button class="ajout" id="couper" type="button" hidden>Désactiver sur cet appareil</button>
+  </div>
+  <p class="aide" id="ios" hidden>Sur iPhone : ouvrez ce site dans Safari, touchez « Partager » puis « Sur l'écran d'accueil », ouvrez l'application depuis l'écran d'accueil et revenez ici.</p>
+  {% endif %}
+</div>
+
+<form method="post" action="/notifications/reglages" class="carte pile">
+  <h2>Me prévenir pour</h2>
+  {% for k, lib in prefs.items() %}
+  <label class="case"><input type="checkbox" name="{{ k }}" value="1" {{ 'checked' if reglages[k] }}> {{ lib }}</label>
+  {% endfor %}
+  <label class="case"><input type="checkbox" name="miennes" value="1" {{ 'checked' if reglages.miennes }}> Aussi mes propres opérations (sinon, seulement celles de mes employés)</label>
+  <div class="actions"><button class="bouton">Enregistrer</button></div>
+</form>
+
+{% if appareils %}
+<div class="carte pile">
+  <h2>Appareils qui reçoivent les notifications</h2>
+  <table class="tableau">
+    {% for a in appareils %}<tr><td>{{ a.appareil or 'Appareil' }}</td><td class="aide">depuis le {{ a.cree_le|d }}</td></tr>{% endfor %}
+  </table>
+  <form method="post" action="/notifications/test"><button class="ajout">Envoyer une notification de test</button></form>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if push_actif %}
+<script>
+(function(){
+  const CLE = {{ cle_vapid|tojson }};
+  const etat = document.getElementById('etat'), on = document.getElementById('activer'), off = document.getElementById('couper');
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent), installe = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  function cle(b64){const p='='.repeat((4-b64.length%4)%4),s=atob((b64+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(s,c=>c.charCodeAt(0));}
+  function nomAppareil(){const ua=navigator.userAgent;const m=ua.match(/\(([^)]+)\)/);let os=/android/i.test(ua)?'Android':ios?'iPhone':/windows/i.test(ua)?'Windows':/mac/i.test(ua)?'Mac':'Appareil';
+    if(/android/i.test(ua)&&m){const p=m[1].split(';').map(x=>x.trim());const mod=p.find(x=>/build|SM-|Pixel|Redmi|TECNO|itel|Infinix|HUAWEI|moto/i.test(x));if(mod)os+=' · '+mod.replace(/ Build.*/,'');}
+    return os+(/chrome/i.test(ua)&&!/edg/i.test(ua)?' · Chrome':/firefox/i.test(ua)?' · Firefox':/edg/i.test(ua)?' · Edge':/safari/i.test(ua)?' · Safari':'');}
+  async function poster(url, d){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d),credentials:'same-origin'});if(!r.ok)throw new Error('serveur');}
+  async function maj(){
+    if(!('serviceWorker' in navigator)||!('PushManager' in window)){
+      etat.textContent = ios && !installe ? 'Sur iPhone, installez d’abord l’application sur l’écran d’accueil.' : 'Ce navigateur ne permet pas les notifications.';
+      document.getElementById('ios').hidden = !ios; return;}
+    if(Notification.permission==='denied'){etat.textContent='Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du navigateur, puis rechargez la page.';return;}
+    const reg = await navigator.serviceWorker.ready, abo = await reg.pushManager.getSubscription();
+    if(abo){etat.textContent='Activées sur cet appareil.';on.hidden=true;off.hidden=false;}
+    else{etat.textContent='Désactivées sur cet appareil.';on.hidden=false;off.hidden=true;}
+  }
+  on.onclick = async ()=>{
+    on.disabled=true;
+    try{
+      if(await Notification.requestPermission()!=='granted'){etat.textContent='Autorisation refusée.';return;}
+      const reg = await navigator.serviceWorker.ready;
+      const abo = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:cle(CLE)});
+      const j = abo.toJSON(); j.appareil = nomAppareil();
+      await poster('/notifications/abonnement', j);
+      location.href='/notifications?ok='+encodeURIComponent('Notifications activées sur cet appareil.');
+    }catch(e){etat.textContent='Activation impossible. Réessayez.';}
+    finally{on.disabled=false;}
+  };
+  off.onclick = async ()=>{
+    const reg = await navigator.serviceWorker.ready, abo = await reg.pushManager.getSubscription();
+    if(abo){await poster('/notifications/desabonnement',{endpoint:abo.endpoint}).catch(()=>{});await abo.unsubscribe();}
+    location.href='/notifications?ok='+encodeURIComponent('Notifications désactivées sur cet appareil.');
+  };
+  maj().catch(()=>{etat.textContent='Ce navigateur ne permet pas les notifications.';});
+})();
+</script>
+{% endif %}
+{% endblock %}

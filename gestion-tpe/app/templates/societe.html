@@ -31,4 +31,15 @@
   <p>Abonnement valable jusqu'au <strong>{{ soc.expire_le|d }}</strong>. <a href="/renouveler">Renouveler</a></p>
   <p><a class="ajout" href="/export/tout">Télécharger toutes mes données (Excel)</a></p>
 </div>
+<details class="carte">
+  <summary class="lien" style="color:var(--erreur)">Supprimer définitivement l'espace</summary>
+  <form method="post" action="/societe/supprimer" class="pile" style="margin-top:14px">
+    <p class="aide">Toutes les données de la société (ventes, factures, caisse, stocks, clients, employés) seront effacées immédiatement et ne pourront pas être récupérées. Téléchargez vos données avant. La clé de licence utilisée ne pourra pas servir à nouveau.</p>
+    <div class="grille">
+      <div><label for="confirmation">Recopiez le nom : {{ soc.raison_sociale }}</label><input id="confirmation" name="confirmation" required autocomplete="off"></div>
+      <div><label for="mdp-sup">Votre mot de passe</label><input id="mdp-sup" name="mot_de_passe" type="password" required></div>
+    </div>
+    <button class="bouton" style="background:var(--erreur);border-color:var(--erreur)">Supprimer définitivement</button>
+  </form>
+</details>
 {% endblock %}

@@ -13,13 +13,14 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy import func, insert, select, update
 from sqlalchemy.exc import IntegrityError
 
-from . import auth, db, exports, licences, metier
+from . import auth, db, exports, licences, metier, notifs
 from .metier import CATEGORIES_DEPENSES, CATEGORIES_RECETTES, MODES, PAYS, ErreurMetier, entier
 from .pdf import document_pdf, montant
 
 ICI = Path(__file__).resolve().parent
 BOUTIQUE = os.environ.get('URL_BOUTIQUE', 'https://chariow.com')
 NOM = os.environ.get('NOM_PRODUIT', "Kit Gestion TPE")
+CONTACT = os.environ.get('CONTACT_SUPPORT', '').strip()
 FORMES = ['', 'EI', 'SARL', 'SARLU', 'SA', 'SAS', 'SASU', 'SNC', 'GIE', 'Coopérative']
 LIBRE = {'/', '/connexion', '/deconnexion', '/activer', '/renouveler', '/manifest.webmanifest', '/sw.js'}
 
@@ -107,6 +108,11 @@ def tx():
     return db.moteur().begin()
 
 
+def _notifier(soc, u, pref, titre, texte, url='/tableau'):
+    """Notification push aux gérants (après l'enregistrement : un échec d'envoi ne bloque rien)."""
+    notifs.signaler(soc['id'], u['id'], pref, titre, f'{texte} · par {u["nom"]}', url)
+
+
 def _date(v, defaut=None):
     try:
         return date.fromisoformat(v) if v else defaut
@@ -137,11 +143,53 @@ def sante():
 
 @app.get('/manifest.webmanifest')
 def manifest():
-    return Response(json.dumps({'name': NOM + " · Account's", 'short_name': 'Gestion TPE', 'start_url': '/tableau',
-                                'display': 'standalone', 'background_color': '#F7F5FC', 'theme_color': '#331C77',
-                                'icons': [{'src': '/static/icone-192.png', 'sizes': '192x192', 'type': 'image/png'},
-                                          {'src': '/static/icone-512.png', 'sizes': '512x512', 'type': 'image/png'}]}),
-                    media_type='application/manifest+json')
+    return Response(json.dumps({
+        'id': '/', 'name': NOM + " · Account's", 'short_name': 'Gestion TPE', 'lang': 'fr', 'dir': 'ltr',
+        'description': 'Ventes, caisse, stocks, factures et livres SYSCOHADA de votre entreprise, sur téléphone et ordinateur.',
+        'start_url': '/tableau', 'scope': '/', 'display': 'standalone', 'orientation': 'any',
+        'background_color': '#F7F5FC', 'theme_color': '#331C77', 'categories': ['business', 'finance', 'productivity'],
+        'icons': [{'src': '/static/icone-192.png', 'sizes': '192x192', 'type': 'image/png', 'purpose': 'any'},
+                  {'src': '/static/icone-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any'},
+                  {'src': '/static/icone-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}],
+        'screenshots': [{'src': '/static/capture-mobile.jpg', 'sizes': '780x1580', 'type': 'image/jpeg', 'form_factor': 'narrow',
+                         'label': 'Tableau de bord sur téléphone'},
+                        {'src': '/static/capture-ordinateur.jpg', 'sizes': '1440x900', 'type': 'image/jpeg', 'form_factor': 'wide',
+                         'label': 'Tableau de bord sur ordinateur'}],
+        'shortcuts': [{'name': 'Nouvelle vente', 'url': '/vente', 'icons': [{'src': '/static/icone-192.png', 'sizes': '192x192'}]},
+                      {'name': 'Caisse', 'url': '/caisse', 'icons': [{'src': '/static/icone-192.png', 'sizes': '192x192'}]}],
+    }, ensure_ascii=False), media_type='application/manifest+json')
+
+
+@app.get('/.well-known/assetlinks.json')
+def assetlinks():
+    """Lien entre le site et l'application Android (Trusted Web Activity) : sans lui, la barre d'adresse s'affiche."""
+    paquet = os.environ.get('ANDROID_PACKAGE', '').strip()
+    empreintes = [e.strip().upper() for e in os.environ.get('ANDROID_SHA256', '').split(',') if e.strip()]
+    liens = [{'relation': ['delegate_permission/common.handle_all_urls'],
+              'target': {'namespace': 'android_app', 'package_name': paquet, 'sha256_cert_fingerprints': empreintes}}
+             ] if paquet and empreintes else []
+    return Response(json.dumps(liens), media_type='application/json')
+
+
+@app.middleware('http')
+async def canal_android(request: Request, call_next):
+    """Dans l'application Play Store, pas de lien d'achat externe (règles de paiement Google Play)."""
+    nouveau = request.query_params.get('canal') == 'android' or request.headers.get('referer', '').startswith('android-app://')
+    request.state.android = nouveau or request.cookies.get('canal') == 'android'
+    r = await call_next(request)
+    if nouveau and request.cookies.get('canal') != 'android':
+        r.set_cookie('canal', 'android', max_age=400 * 86400, httponly=True, samesite='lax', secure=os.environ.get('HTTPS', '1') == '1')
+    return r
+
+
+@app.get('/confidentialite', response_class=HTMLResponse)
+def confidentialite(request: Request):
+    return page(request, 'confidentialite.html', contact=CONTACT)
+
+
+@app.get('/suppression-compte', response_class=HTMLResponse)
+def suppression_compte(request: Request):
+    return page(request, 'suppression.html', contact=CONTACT)
 
 
 @app.get('/sw.js')
@@ -319,6 +367,28 @@ async def societe(request: Request):
         cx.execute(update(db.societes).where(db.societes.c.id == soc['id']).values(**vals))
         metier.tracer(cx, soc['id'], u['id'], 'societe_modifiee')
     return aller('/societe', ok='Informations enregistrées.')
+
+
+@app.post('/societe/supprimer')
+async def societe_supprimer(request: Request):
+    """Suppression définitive de l'espace et de toutes ses données (exigence Google Play)."""
+    u, soc = contexte(request, gerant=True)
+    f = await request.form()
+    if (f.get('confirmation') or '').strip().upper() != soc['raison_sociale'].strip().upper():
+        return aller('/societe', erreur='Pour supprimer, recopiez exactement le nom de la société.')
+    with tx() as cx:
+        stocke = cx.execute(select(db.utilisateurs.c.secret).where(db.utilisateurs.c.id == u['id'])).scalar()
+        if not auth.verifier(f.get('mot_de_passe') or '', stocke):
+            return aller('/societe', erreur='Mot de passe incorrect : rien n’a été supprimé.')
+        docs = select(db.documents.c.id).where(db.documents.c.societe_id == soc['id'])
+        cx.execute(db.lignes.delete().where(db.lignes.c.document_id.in_(docs)))
+        for t in reversed(db.meta.sorted_tables):
+            if t.name != 'societes' and 'societe_id' in t.c:
+                cx.execute(t.delete().where(t.c.societe_id == soc['id']))
+        cx.execute(db.societes.delete().where(db.societes.c.id == soc['id']))
+    r = aller('/', ok='Votre espace et toutes ses données ont été supprimés définitivement.')
+    r.delete_cookie(auth.COOKIE)
+    return r
 
 
 @app.get('/equipe', response_class=HTMLResponse)
@@ -512,6 +582,9 @@ async def vente(request: Request):
             doc, _ = metier.document(cx, soc['id'], fid)
     except ErreurMetier as e:
         return aller('/vente', erreur=str(e))
+    mode = f.get('mode') if f.get('mode') in MODES else 'especes'
+    _notifier(soc, u, 'ventes', f'Vente : {montant(doc["total_ttc"], soc["devise_lib"])}',
+              f'{doc["numero"]} · {MODES[mode]}', f'/documents/{fid}')
     return aller('/vente', ok=f'Vente {doc["numero"]} enregistrée : {montant(doc["total_ttc"], soc["devise_lib"])}.')
 
 
@@ -632,7 +705,7 @@ async def document_action(request: Request, doc_id: int, action: str):
     gerant_seul = action not in ('encaisser',)
     u, soc = contexte(request, gerant=gerant_seul)
     f = await request.form()
-    cible, ok = f'/documents/{doc_id}', ''
+    cible, ok, paiement = f'/documents/{doc_id}', '', None
     try:
         with tx() as cx:
             if action == 'valider':
@@ -652,10 +725,15 @@ async def document_action(request: Request, doc_id: int, action: str):
             elif action == 'encaisser':
                 metier.encaisser(cx, soc['id'], u['id'], doc_id, f.get('montant'), f.get('mode'), _date(f.get('date'), date.today()))
                 ok = 'Règlement enregistré.'
+                d, _ = metier.document(cx, soc['id'], doc_id)
+                paiement = (f'Paiement reçu : {montant(entier(f.get("montant")), soc["devise_lib"])}',
+                            f'{d["numero"]} · {d["client_nom"]} · {MODES.get(f.get("mode"), "")}')
             else:
                 raise ErreurMetier('Action inconnue.')
     except ErreurMetier as e:
         return aller(cible, erreur=str(e))
+    if paiement:
+        _notifier(soc, u, 'ventes', *paiement, url=f'/documents/{doc_id}')
     return aller(cible, ok=ok)
 
 
@@ -690,6 +768,11 @@ async def caisse_mouvement(request: Request):
                              tva=f.get('tva') or 0, tiers=(f.get('tiers') or '').strip())
     except ErreurMetier as e:
         return aller('/caisse', erreur=str(e))
+    cats = CATEGORIES_RECETTES if sens == 'recette' else CATEGORIES_DEPENSES
+    libelle = (f.get('libelle') or '').strip() or cats.get(f.get('categorie'), '')
+    _notifier(soc, u, 'ventes' if sens == 'recette' else 'depenses',
+              f'{"Recette" if sens == "recette" else "Dépense"} : {montant(entier(f.get("montant")), soc["devise_lib"])}',
+              f'{libelle[:80]} · {MODES.get(f.get("mode"), "")}', '/caisse')
     return aller('/caisse', ok=('Recette' if sens == 'recette' else 'Dépense') + ' enregistrée.')
 
 
@@ -703,6 +786,8 @@ async def caisse_cloture(request: Request):
     except ErreurMetier as e:
         return aller('/caisse', erreur=str(e))
     if ecart:
+        _notifier(soc, u, 'ecarts', f'Écart de caisse : {"+" if ecart > 0 else "−"}{montant(abs(ecart), soc["devise_lib"])}',
+                  'Excédent à la clôture' if ecart > 0 else 'Argent manquant à la clôture', '/caisse')
         return aller('/caisse', erreur=f'Caisse clôturée avec un écart de {montant(ecart, soc["devise_lib"])} '
                                        f'({"excédent" if ecart > 0 else "manquant"}). Le gérant est informé.')
     return aller('/caisse', ok='Caisse clôturée, aucun écart.')
@@ -781,6 +866,13 @@ async def stocks_entree(request: Request):
                                 (f.get('fournisseur') or '').strip(), f.get('paiement') or None)
     except ErreurMetier as e:
         return aller('/stocks', erreur=str(e))
+    if f.get('paiement') in MODES:
+        try:
+            total = round(float(str(f.get('quantite')).replace(',', '.')) * float(str(f.get('cout')).replace(',', '.')))
+        except ValueError:
+            total = 0
+        _notifier(soc, u, 'depenses', f'Achat de stock payé : {montant(total, soc["devise_lib"])}',
+                  f'{(f.get("fournisseur") or "Achat").strip()[:80]} · {MODES[f["paiement"]]}', '/stocks')
     return aller('/stocks', ok='Entrée en stock enregistrée.')
 
 
@@ -816,6 +908,68 @@ def tableau(request: Request, mois: str = ''):
         marges = metier.marges_articles(cx, soc['id'], tb['debut'], tb['fin'])[:10]
         vide = not cx.execute(select(db.articles.c.id).where(db.articles.c.societe_id == soc['id'])).first()
     return page(request, 'tableau.html', u, soc, tb=tb, marges=marges, vide=vide, mois_options=metier.options_mois(mois))
+
+
+# ------------------------------------------------------------------ notifications
+@app.get('/notifications', response_class=HTMLResponse)
+def notifications(request: Request):
+    u, soc = contexte(request, gerant=True)
+    with db.moteur().connect() as cx:
+        r = notifs.reglages(cx, u['id'])
+        apps = notifs.appareils(cx, u['id'])
+    return page(request, 'notifications.html', u, soc, reglages=r, appareils=apps, prefs=notifs.PREFS,
+                cle_vapid=notifs.cle_publique(), push_actif=notifs.actif())
+
+
+@app.post('/notifications/reglages')
+async def notifications_reglages(request: Request):
+    u, soc = contexte(request, gerant=True)
+    f = await request.form()
+    with tx() as cx:
+        notifs.enregistrer_reglages(cx, u['id'], soc['id'], {k: f.get(k) == '1' for k in (*notifs.PREFS, 'miennes')})
+    return aller('/notifications', ok='Préférences enregistrées.')
+
+
+@app.post('/notifications/abonnement')
+async def notifications_abonnement(request: Request):
+    u, soc = contexte(request, gerant=True)
+    try:
+        d = await request.json()
+        with tx() as cx:
+            notifs.abonner(cx, u['id'], soc['id'], str(d.get('endpoint') or ''), str((d.get('keys') or {}).get('p256dh') or ''),
+                           str((d.get('keys') or {}).get('auth') or ''), str(d.get('appareil') or ''))
+    except Exception:
+        return Response(json.dumps({'ok': False}), status_code=400, media_type='application/json')
+    return {'ok': True}
+
+
+@app.post('/notifications/desabonnement')
+async def notifications_desabonnement(request: Request):
+    u, soc = contexte(request, gerant=True)
+    try:
+        d = await request.json()
+    except Exception:
+        d = {}
+    with tx() as cx:
+        notifs.desabonner(cx, u['id'], str(d.get('endpoint') or ''))
+    return {'ok': True}
+
+
+@app.post('/notifications/test')
+async def notifications_test(request: Request):
+    u, soc = contexte(request, gerant=True)
+    with db.moteur().connect() as cx:
+        apps = notifs.appareils(cx, u['id'])
+    n = 0
+    for a in apps:
+        try:
+            n += notifs.pousser(a, {'titre': 'Notifications activées', 'texte': f'Vous serez prévenu ici pour {soc["raison_sociale"]}.',
+                                    'url': '/notifications', 'tag': 'test'}) < 300
+        except Exception:
+            pass
+    if not n:
+        return aller('/notifications', erreur='Aucun appareil n’a reçu la notification. Réactivez-les sur cet appareil.')
+    return aller('/notifications', ok=f'Notification de test envoyée sur {n} appareil{"s" if n > 1 else ""}.')
 
 
 @app.get('/historique', response_class=HTMLResponse)

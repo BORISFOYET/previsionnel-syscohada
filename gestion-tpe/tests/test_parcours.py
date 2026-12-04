@@ -2,6 +2,7 @@
 import io
 import os
 import re
+from urllib.parse import unquote
 import sys
 from datetime import date, timedelta
 from pathlib import Path
@@ -215,3 +216,92 @@ def test_stock_insuffisant_bloque(base):
 def test_arrondi_demi_superieur():
     from app.metier import calcul_ligne
     assert calcul_ligne(1, 25000, 0, 0.1925) == (25000, 4813)
+
+
+def test_notifications_gerant(base, monkeypatch):
+    from app import notifs
+    pub, priv = notifs.generer_cles()
+    monkeypatch.setenv('VAPID_PUBLIC_KEY', pub)
+    monkeypatch.setenv('VAPID_PRIVATE_KEY', priv)
+    recus = []
+    monkeypatch.setattr(notifs, 'pousser', lambda abo, charge: recus.append((abo['endpoint'], charge)) or 201)
+    c = espace()
+    a1 = article(c, 'Savon', 500, stock=20, cout=300)
+    assert 'Activer les notifications' in c.get('/notifications').text
+    # un vrai abonnement navigateur : clé P-256 publique + secret de 16 octets
+    ua_pub, _ = notifs.generer_cles()
+    abo = {'endpoint': 'https://fcm.googleapis.com/fcm/send/abc', 'keys': {'p256dh': ua_pub, 'auth': notifs._b64(b'0' * 16)},
+           'appareil': 'Android · Chrome'}
+    assert c.post('/notifications/abonnement', json=abo).json() == {'ok': True}
+    assert 'Android · Chrome' in c.get('/notifications').text
+    # mes propres ventes : pas de notification par défaut
+    c.post('/vente', data={'art': [a1], 'q': ['1'], 'mode': 'especes'})
+    assert recus == []
+    # l'employé vend et dépense : le gérant est prévenu
+    c.post('/equipe', data={'nom': 'Moussa', 'identifiant': 'moussa', 'pin': '4321'})
+    e = TestClient(app)
+    e.post('/connexion', data={'identifiant': 'moussa', 'secret': '4321'})
+    e.post('/vente', data={'art': [a1], 'q': ['2'], 'mode': 'mobile_money'})
+    e.post('/caisse/mouvement', data={'sens': 'depense', 'mode': 'especes', 'categorie': 'transport',
+                                      'libelle': 'Moto-taxi', 'montant': '1500'})
+    titres = [ch['titre'] for _, ch in recus]
+    assert titres[0].startswith('Vente : 1') and 'Mobile Money' in recus[0][1]['texte'] and 'Moussa' in recus[0][1]['texte']
+    assert titres[1].startswith('Dépense : 1') and 'Moto-taxi' in recus[1][1]['texte']
+    # l'employé ne peut pas gérer les notifications
+    assert e.post('/notifications/abonnement', json=abo, follow_redirects=False).status_code == 303
+    # préférences : plus de dépenses, mais mes propres opérations
+    c.post('/notifications/reglages', data={'ventes': '1', 'ecarts': '1', 'miennes': '1'})
+    e.post('/caisse/mouvement', data={'sens': 'depense', 'mode': 'especes', 'categorie': 'transport', 'montant': '700'})
+    c.post('/vente', data={'art': [a1], 'q': ['1'], 'mode': 'especes'})
+    assert len(recus) == 3 and recus[2][1]['titre'].startswith('Vente')
+    # écart à la clôture
+    e.post('/caisse/cloture', data={'compte': '0'})
+    assert recus[-1][1]['titre'].startswith('Écart de caisse')
+
+
+def test_chiffrement_push_rfc8291():
+    """Le message chiffré se déchiffre avec la clé privée de l'abonné (contrôle du format aes128gcm)."""
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    from app import notifs
+    ua = ec.generate_private_key(ec.SECP256R1())
+    ua_pub = ua.public_key().public_bytes(serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint)
+    auth = b'1234567890abcdef'
+    corps = notifs.chiffrer(b'{"titre":"Vente"}', notifs._b64(ua_pub), notifs._b64(auth))
+    sel, idlen = corps[:16], corps[20]
+    as_pub, chiffre = corps[21:21 + idlen], corps[21 + idlen:]
+    partage = ua.exchange(ec.ECDH(), ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), as_pub))
+    ikm = notifs._hkdf(auth, partage, b'WebPush: info\x00' + ua_pub + as_pub, 32)
+    cek = notifs._hkdf(sel, ikm, b'Content-Encoding: aes128gcm\x00', 16)
+    nonce = notifs._hkdf(sel, ikm, b'Content-Encoding: nonce\x00', 12)
+    assert AESGCM(cek).decrypt(nonce, chiffre, None) == b'{"titre":"Vente"}\x02'
+    import os as _os
+    pub, priv = notifs.generer_cles()
+    _os.environ['VAPID_PRIVATE_KEY'] = priv
+    try:
+        assert notifs._jwt('https://fcm.googleapis.com/fcm/send/x').count('.') == 2
+    finally:
+        _os.environ.pop('VAPID_PRIVATE_KEY')
+
+
+def test_suppression_espace_et_pages_play(base):
+    c = espace()
+    article(c, 'Savon', 500, stock=20, cout=300)
+    c2 = espace(cle='DEMO-2', ident='autre@test.cm', raison='AUTRE SARL')
+    article(c2, 'Riz', 900, stock=5)
+    r = c.post('/societe/supprimer', data={'confirmation': 'boutique test', 'mot_de_passe': 'faux'}, follow_redirects=False)
+    assert 'incorrect' in unquote(r.headers['location'])
+    r = c.post('/societe/supprimer', data={'confirmation': 'boutique test', 'mot_de_passe': 'motdepasse1'}, follow_redirects=False)
+    assert r.status_code == 303
+    with db.moteur().connect() as cx:
+        assert [n for (n,) in cx.execute(select(db.societes.c.raison_sociale))] == ['AUTRE SARL']
+        assert [n for (n,) in cx.execute(select(db.articles.c.nom))] == ['Riz']
+    assert 'Politique de confidentialité' in TestClient(app).get('/confidentialite').text
+    assert 'Supprimer mon compte' in TestClient(app).get('/suppression-compte').text
+    assert TestClient(app).get('/.well-known/assetlinks.json').json() == []
+    # dans l'application Android : pas de lien d'achat externe
+    a = TestClient(app)
+    assert 'Acheter le kit' in a.get('/').text
+    assert 'Acheter le kit' not in a.get('/?canal=android').text
+    assert 'Acheter le kit' not in a.get('/').text
