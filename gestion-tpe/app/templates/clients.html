@@ -1,8 +1,9 @@
 {% extends 'base.html' %}
 {% block titre %}Clients{% endblock %}
+{% from '_icones.html' import ic %}
 {% block contenu %}
-<h1>Clients</h1>
-<details class="carte" {{ 'open' if not clients }}>
+<div class="titre-actions"><h1>Clients</h1><a class="bouton" href="/clients?nouveau=1#nouveau" onclick="var d=document.getElementById('nouveau');if(d){d.open=true;d.scrollIntoView({behavior:'smooth'});d.querySelector('input').focus();return false}">{{ ic('plus', 18) }}<span>Nouveau client</span></a></div>
+<details class="carte" id="nouveau" {{ 'open' if not clients or request.query_params.get('nouveau') }}>
   <summary><span class="num">+</span><h2>Nouveau client</h2></summary>
   <form method="post" action="/clients" class="pile">
     <div class="grille">
