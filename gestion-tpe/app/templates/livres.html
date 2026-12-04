@@ -3,7 +3,7 @@
 {% block contenu %}
 <h1>Livre {{ 'des recettes' if sens == 'recette' else 'des dépenses' }}</h1>
 <form class="filtres" method="get">
-  <input type="month" name="mois" value="{{ mois }}" aria-label="Mois">
+  <select name="mois" class="mois-sel" aria-label="Mois">{% for v, l in mois_options %}<option value="{{ v }}" {{ 'selected' if v == mois }}>{{ l }}</option>{% endfor %}</select>
   <select name="sens" aria-label="Livre"><option value="recette" {{ 'selected' if sens == 'recette' }}>Recettes</option><option value="depense" {{ 'selected' if sens == 'depense' }}>Dépenses</option></select>
   <button class="ajout">Afficher</button>
   <a class="bouton" href="/livres/export?periode={{ mois }}">Excel du mois</a>

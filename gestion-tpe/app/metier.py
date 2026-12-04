@@ -592,6 +592,34 @@ def derniers_mouvements(cx, sid, n=7):
         .order_by(tresorerie.c.date.desc(), tresorerie.c.numero.desc()).limit(n)).mappings()]
 
 
+def echelle_ronde(v):
+    """Plus petite graduation « ronde » (1, 2, 2,5, 5 × 10^n) supérieure ou égale à v, pour l'axe du graphique."""
+    if v <= 0:
+        return 1000
+    p = 10 ** (len(str(int(v))) - 1)
+    for m in (1, 2, 2.5, 5, 10):
+        if m * p >= v:
+            return int(m * p)
+    return int(10 * p)
+
+
+MOIS_FR = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre',
+           'novembre', 'décembre']
+
+
+def options_mois(selection, n=18):
+    """Les n derniers mois (plus le mois choisi s'il est plus ancien), libellés en français."""
+    d = date.today().replace(day=1)
+    out = []
+    for _ in range(n):
+        out.append((d.strftime('%Y-%m'), f'{MOIS_FR[d.month - 1].capitalize()} {d.year}'))
+        d = (d - timedelta(days=1)).replace(day=1)
+    if selection not in [o[0] for o in out]:
+        a, m = (int(x) for x in selection.split('-'))
+        out.append((selection, f'{MOIS_FR[m - 1].capitalize()} {a}'))
+    return out
+
+
 def variation(actuel, precedent):
     """Variation relative, ou None s'il n'y a pas de base de comparaison."""
     return (actuel - precedent) / precedent if precedent else None
@@ -602,9 +630,15 @@ def complements_tableau(cx, sid, tb):
     debut, fin = tb['debut'], tb['fin']
     jour_ref = min(fin, date.today())
     tb['serie'] = serie_jours(cx, sid, jour_ref)
-    tb['max_serie'] = max([1] + [max(j['recettes'], j['depenses']) for j in tb['serie']])
+    tb['max_serie'] = echelle_ronde(max([0] + [max(j['recettes'], j['depenses']) for j in tb['serie']]))
     p_fin = debut - timedelta(days=1)
     p_debut = p_fin.replace(day=1)
+    if debut <= date.today() < fin:
+        # mois en cours : on compare à la même période du mois précédent (du 1er au même jour)
+        p_fin = min(p_debut + (date.today() - debut), p_fin)
+        tb['comparaison'] = f'vs même période de {MOIS_FR[p_debut.month - 1]}'
+    else:
+        tb['comparaison'] = f'vs {MOIS_FR[p_debut.month - 1]}'
     ca_prec = tva_periode(cx, sid, p_debut, p_fin)['ca_ht']
     tb['var'] = {'ca': variation(tb['ca_ht'], ca_prec),
                  'recettes': variation(tb['recettes'], _somme(cx, sid, 'recette', p_debut, p_fin)),

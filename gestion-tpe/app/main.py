@@ -29,6 +29,16 @@ tpl = Jinja2Templates(directory=ICI / 'templates')
 tpl.env.filters['m'] = lambda v: montant(v or 0)
 tpl.env.filters['q'] = lambda v: f'{(v or 0):g}'.replace('.', ',')
 tpl.env.filters['d'] = lambda v: v.strftime('%d/%m/%Y') if v else ''
+def _court(v):
+    v = v or 0
+    if abs(v) >= 1_000_000:
+        return f'{v / 1_000_000:.1f} M'.replace('.0 M', ' M').replace('.', ',')
+    if abs(v) >= 1000:
+        return f'{v / 1000:.0f} k'
+    return f'{v:.0f}'
+
+
+tpl.env.filters['court'] = _court
 tpl.env.filters['pct'] = lambda v: f'{(v or 0) * 100:g} %'.replace('.', ',')
 tpl.env.globals.update(MODES=MODES, NOM=NOM, BOUTIQUE=BOUTIQUE, arrondi=metier.arrondi)
 
@@ -707,7 +717,7 @@ def livres(request: Request, mois: str = '', sens: str = 'recette'):
         mvts = metier.livre(cx, soc['id'], sens, debut, fin)
         tva = metier.tva_periode(cx, soc['id'], debut, fin)
     cats = CATEGORIES_RECETTES if sens == 'recette' else CATEGORIES_DEPENSES
-    return page(request, 'livres.html', u, soc, mois=mois, sens=sens, mvts=mvts, cats=cats, tva=tva,
+    return page(request, 'livres.html', u, soc, mois=mois, sens=sens, mois_options=metier.options_mois(mois), mvts=mvts, cats=cats, tva=tva,
                 total=sum(m['montant'] for m in mvts))
 
 
@@ -793,7 +803,7 @@ def tableau(request: Request, mois: str = ''):
         tb = metier.complements_tableau(cx, soc['id'], metier.tableau_de_bord(cx, soc['id'], mois))
         marges = metier.marges_articles(cx, soc['id'], tb['debut'], tb['fin'])[:10]
         vide = not cx.execute(select(db.articles.c.id).where(db.articles.c.societe_id == soc['id'])).first()
-    return page(request, 'tableau.html', u, soc, tb=tb, marges=marges, vide=vide)
+    return page(request, 'tableau.html', u, soc, tb=tb, marges=marges, vide=vide, mois_options=metier.options_mois(mois))
 
 
 @app.get('/historique', response_class=HTMLResponse)
