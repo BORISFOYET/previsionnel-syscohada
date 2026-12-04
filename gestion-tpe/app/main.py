@@ -938,8 +938,22 @@ async def notifications_abonnement(request: Request):
         with tx() as cx:
             notifs.abonner(cx, u['id'], soc['id'], str(d.get('endpoint') or ''), str((d.get('keys') or {}).get('p256dh') or ''),
                            str((d.get('keys') or {}).get('auth') or ''), str(d.get('appareil') or ''))
-    except Exception:
+    except Exception as e:
+        print('push abonnement refusé', json.dumps({'u': u['id'], 'erreur': repr(e)[:300]}), flush=True)
         return Response(json.dumps({'ok': False}), status_code=400, media_type='application/json')
+    return {'ok': True}
+
+
+@app.post('/notifications/journal')
+async def notifications_journal(request: Request):
+    """Le navigateur signale ici un échec d'activation, visible dans les journaux du serveur."""
+    u, soc = contexte(request, gerant=True)
+    try:
+        d = await request.json()
+    except Exception:
+        d = {}
+    print('push echec client', json.dumps({'u': u['id'], 'etape': str(d.get('etape'))[:40], 'erreur': str(d.get('erreur'))[:300],
+                                           'ua': str(d.get('ua'))[:200]}, ensure_ascii=False), flush=True)
     return {'ok': True}
 
 
@@ -963,10 +977,13 @@ async def notifications_test(request: Request):
     n = 0
     for a in apps:
         try:
-            n += notifs.pousser(a, {'titre': 'Notifications activées', 'texte': f'Vous serez prévenu ici pour {soc["raison_sociale"]}.',
-                                    'url': '/notifications', 'tag': 'test'}) < 300
-        except Exception:
-            pass
+            code = notifs.pousser(a, {'titre': 'Notifications activées', 'texte': f'Vous serez prévenu ici pour {soc["raison_sociale"]}.',
+                                      'url': '/notifications', 'tag': 'test'})
+            n += code < 300
+            if code >= 300:
+                print('push test refusé', code, a['endpoint'][:40], flush=True)
+        except Exception as e:
+            print('push test échoué', repr(e)[:300], flush=True)
     if not n:
         return aller('/notifications', erreur='Aucun appareil n’a reçu la notification. Réactivez-les sur cet appareil.')
     return aller('/notifications', ok=f'Notification de test envoyée sur {n} appareil{"s" if n > 1 else ""}.')

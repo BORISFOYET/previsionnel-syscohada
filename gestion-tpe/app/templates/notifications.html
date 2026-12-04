@@ -45,38 +45,58 @@
   const CLE = {{ cle_vapid|tojson }};
   const etat = document.getElementById('etat'), on = document.getElementById('activer'), off = document.getElementById('couper');
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent), installe = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const appareilsServeur = {{ appareils|length }};
   function cle(b64){const p='='.repeat((4-b64.length%4)%4),s=atob((b64+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(s,c=>c.charCodeAt(0));}
   function nomAppareil(){const ua=navigator.userAgent;const m=ua.match(/\(([^)]+)\)/);let os=/android/i.test(ua)?'Android':ios?'iPhone':/windows/i.test(ua)?'Windows':/mac/i.test(ua)?'Mac':'Appareil';
     if(/android/i.test(ua)&&m){const p=m[1].split(';').map(x=>x.trim());const mod=p.find(x=>/build|SM-|Pixel|Redmi|TECNO|itel|Infinix|HUAWEI|moto/i.test(x));if(mod)os+=' · '+mod.replace(/ Build.*/,'');}
     return os+(/chrome/i.test(ua)&&!/edg/i.test(ua)?' · Chrome':/firefox/i.test(ua)?' · Firefox':/edg/i.test(ua)?' · Edge':/safari/i.test(ua)?' · Safari':'');}
-  async function poster(url, d){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d),credentials:'same-origin'});if(!r.ok)throw new Error('serveur');}
+  async function poster(url, d){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d),credentials:'same-origin'});if(!r.ok)throw new Error('réponse du serveur '+r.status);}
+  function journal(etape, e){poster('/notifications/journal',{etape:etape,erreur:((e&&e.name)||'')+' '+((e&&e.message)||String(e)),ua:navigator.userAgent}).catch(()=>{});}
+  function delai(ms, quoi){return new Promise((_,rej)=>setTimeout(()=>rej(new Error(quoi+' ne répond pas')),ms));}
+  async function travailleur(){
+    let reg = await navigator.serviceWorker.getRegistration('/');
+    if(!reg) reg = await navigator.serviceWorker.register('/sw.js');
+    return Promise.race([navigator.serviceWorker.ready, delai(15000, 'Le service de l’application')]);
+  }
+  async function envoyer(abo){const j=abo.toJSON(); j.appareil=nomAppareil(); await poster('/notifications/abonnement', j);}
   async function maj(){
-    if(!('serviceWorker' in navigator)||!('PushManager' in window)){
-      etat.textContent = ios && !installe ? 'Sur iPhone, installez d’abord l’application sur l’écran d’accueil.' : 'Ce navigateur ne permet pas les notifications.';
+    if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
+      etat.textContent = ios && !installe ? 'Sur iPhone, installez d’abord l’application sur l’écran d’accueil.' : 'Ce navigateur ne permet pas les notifications. Ouvrez ce site dans Chrome (et non depuis WhatsApp ou Facebook).';
       document.getElementById('ios').hidden = !ios; return;}
-    if(Notification.permission==='denied'){etat.textContent='Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du navigateur, puis rechargez la page.';return;}
-    const reg = await navigator.serviceWorker.ready, abo = await reg.pushManager.getSubscription();
-    if(abo){etat.textContent='Activées sur cet appareil.';on.hidden=true;off.hidden=false;}
+    if(Notification.permission==='denied'){etat.textContent='Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du navigateur (cadenas à côté de l’adresse), puis rechargez la page.';return;}
+    const reg = await travailleur(), abo = await reg.pushManager.getSubscription();
+    if(abo && Notification.permission==='granted'){
+      if(!appareilsServeur){
+        // Abonné côté téléphone mais inconnu du serveur : on le renvoie (cas d'une activation interrompue).
+        try{await envoyer(abo); location.reload(); return;}catch(e){journal('resynchro', e);}
+      }
+      etat.textContent='Activées sur cet appareil.';on.hidden=true;off.hidden=false;}
     else{etat.textContent='Désactivées sur cet appareil.';on.hidden=false;off.hidden=true;}
   }
   on.onclick = async ()=>{
-    on.disabled=true;
+    on.disabled=true; let etape='autorisation';
     try{
-      if(await Notification.requestPermission()!=='granted'){etat.textContent='Autorisation refusée.';return;}
-      const reg = await navigator.serviceWorker.ready;
-      const abo = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:cle(CLE)});
-      const j = abo.toJSON(); j.appareil = nomAppareil();
-      await poster('/notifications/abonnement', j);
-      location.href='/notifications?ok='+encodeURIComponent('Notifications activées sur cet appareil.');
-    }catch(e){etat.textContent='Activation impossible. Réessayez.';}
+      etat.textContent='Activation en cours…';
+      if(await Notification.requestPermission()!=='granted'){etat.textContent='Autorisation refusée. Touchez le cadenas à côté de l’adresse, autorisez les notifications puis réessayez.';return;}
+      etape='service'; const reg = await travailleur();
+      etape='abonnement';
+      let abo = await reg.pushManager.getSubscription();
+      if(abo){ await abo.unsubscribe().catch(()=>{}); }
+      abo = await Promise.race([reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:cle(CLE)}), delai(20000, 'Le service de notifications du téléphone')]);
+      etape='serveur'; await envoyer(abo);
+      location.href='/notifications?ok='+encodeURIComponent('Notifications activées sur cet appareil. Envoyez-vous un test ci-dessous.');
+    }catch(e){
+      journal(etape, e);
+      etat.textContent='Activation impossible (étape « '+etape+' » : '+(e&&e.message||e)+'). Faites une capture de ce message et envoyez-la.';
+    }
     finally{on.disabled=false;}
   };
   off.onclick = async ()=>{
-    const reg = await navigator.serviceWorker.ready, abo = await reg.pushManager.getSubscription();
+    const reg = await travailleur(), abo = await reg.pushManager.getSubscription();
     if(abo){await poster('/notifications/desabonnement',{endpoint:abo.endpoint}).catch(()=>{});await abo.unsubscribe();}
     location.href='/notifications?ok='+encodeURIComponent('Notifications désactivées sur cet appareil.');
   };
-  maj().catch(()=>{etat.textContent='Ce navigateur ne permet pas les notifications.';});
+  maj().catch(e=>{journal('verification', e);etat.textContent='Vérification impossible : '+(e&&e.message||e);on.hidden=false;});
 })();
 </script>
 {% endif %}
