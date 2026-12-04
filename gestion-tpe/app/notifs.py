@@ -153,6 +153,8 @@ def signaler(sid, auteur_id, pref, titre, texte, url='/tableau'):
                 code = pousser(abo, {'titre': titre, 'texte': texte, 'url': url, 'tag': pref})
             except Exception:
                 continue
+            if code >= 300:
+                print('push refusé', code, abo['endpoint'][:40], flush=True)
             if code in (404, 410):
                 perimes.append(abo['endpoint'])
             elif code < 300:
