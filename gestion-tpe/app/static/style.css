@@ -331,3 +331,10 @@ main>h1+.sous{margin:-12px 0 20px}
   .panier{position:static}
   .kpis{border-left:0;padding-left:0;border-top:1px solid var(--bord);padding-top:14px}
 }
+.case{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font-size:14px;cursor:pointer}
+.case input{margin-top:3px}
+.texte-legal{max-width:760px}
+.texte-legal h2{margin-top:26px}
+.texte-legal li{margin:6px 0;line-height:1.5}
+.texte-legal p{line-height:1.6}
+[hidden]{display:none!important}

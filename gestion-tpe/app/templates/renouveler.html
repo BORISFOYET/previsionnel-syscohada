@@ -7,7 +7,7 @@
   <form method="post" action="/renouveler" class="carte pile">
     <div><label for="cle">Nouvelle clé de licence</label><input id="cle" name="cle" required autocomplete="off"></div>
     <button class="bouton">Prolonger d'un an</button>
-    <p class="aide"><a href="{{ BOUTIQUE }}">Acheter un renouvellement</a> · <a href="/export/tout">Télécharger toutes mes données</a></p>
+    <p class="aide">{% if request.state.android %}Pas encore de clé ? Achetez un renouvellement sur notre site web.{% else %}<a href="{{ BOUTIQUE }}">Acheter un renouvellement</a>{% endif %} · <a href="/export/tout">Télécharger toutes mes données</a></p>
   </form>
 </div>
 {% endblock %}

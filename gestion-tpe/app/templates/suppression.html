@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block titre %}Supprimer mon compte{% endblock %}
+{% block contenu %}
+<div class="texte-legal">
+<h1>Supprimer mon compte et mes données</h1>
+<p class="sous">{{ NOM }} · ACCOUNT'S SARL</p>
+<h2>Depuis l'application (immédiat)</h2>
+<ol>
+  <li>Connectez-vous avec le compte du gérant.</li>
+  <li>Ouvrez <strong>Ma société</strong>, puis <strong>Supprimer définitivement l'espace</strong> en bas de la page.</li>
+  <li>Recopiez le nom de la société, saisissez votre mot de passe et confirmez.</li>
+</ol>
+<p>Sont supprimés immédiatement et définitivement : la société, les comptes du gérant et des employés, les clients, articles, devis, factures, ventes, mouvements de caisse, stocks, historique et abonnements aux notifications. Pensez à télécharger vos données (Excel) avant. Rien n'est conservé, sauf les traces de la vente de la licence chez Chariow (preuve d'achat).</p>
+<p>Un employé ne peut pas supprimer l'espace : le gérant peut le désactiver depuis <strong>Équipe</strong>.</p>
+<h2>Sans accès à l'application</h2>
+<p>{% if contact %}Écrivez à <a href="mailto:{{ contact }}">{{ contact }}</a>{% else %}Écrivez à l'adresse de support indiquée sur votre certificat de licence{% endif %} depuis l'e-mail utilisé pour l'achat, en indiquant le nom de la société. La suppression est faite sous 7 jours.</p>
+</div>
+{% endblock %}
