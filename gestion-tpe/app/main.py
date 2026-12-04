@@ -123,6 +123,18 @@ def _mois(v):
 
 
 # ------------------------------------------------------------------ PWA
+@app.get('/sante')
+def sante():
+    """Vérifie que la base répond (supervision et contrôle après déploiement)."""
+    try:
+        with db.moteur().connect() as cx:
+            cx.execute(select(func.count()).select_from(db.societes)).scalar()
+        return {'statut': 'ok'}
+    except Exception as e:  # noqa: BLE001
+        return Response(json.dumps({'statut': 'erreur', 'detail': type(e).__name__ + ': ' + str(e).split('\n')[0][:200]}),
+                        status_code=503, media_type='application/json')
+
+
 @app.get('/manifest.webmanifest')
 def manifest():
     return Response(json.dumps({'name': NOM + " · Account's", 'short_name': 'Gestion TPE', 'start_url': '/tableau',
