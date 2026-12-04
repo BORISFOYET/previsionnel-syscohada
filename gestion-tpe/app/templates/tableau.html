@@ -21,10 +21,10 @@
 {% endif %}
 
 <div class="kpi-ligne">
-  <div class="kpi-carte"><span class="lib">{{ ic('facture') }}Chiffre d'affaires HT</span><strong>{{ tb.ca_ht|m }}</strong>{{ tendance(tb.var.ca) }}</div>
-  <div class="kpi-carte k-ok"><span class="lib">{{ ic('haut') }}Encaissé</span><strong>{{ tb.recettes|m }}</strong>{{ tendance(tb.var.recettes) }}</div>
-  <div class="kpi-carte k-dep"><span class="lib">{{ ic('bas') }}Dépensé</span><strong>{{ tb.depenses|m }}</strong>{{ tendance(tb.var.depenses, inverse=True) }}</div>
-  <div class="kpi-carte k-att {{ 'alerte-k' if tb.impayes|selectattr('echeance')|selectattr('echeance', 'lt', aujourdhui)|list }}"><span class="lib">{{ ic('alerte') }}Reste à encaisser</span><strong>{{ tb.total_impayes|m }}</strong><span class="pied">{{ tb.impayes|length }} facture{{ 's' if tb.impayes|length > 1 }} non soldée{{ 's' if tb.impayes|length > 1 }}</span></div>
+  <div class="kpi-carte"><span class="lib">{{ ic('facture') }}Chiffre d'affaires HT</span><strong>{{ tb.ca_ht|m }} <small>{{ soc.devise_lib }}</small></strong>{{ tendance(tb.var.ca) }}</div>
+  <div class="kpi-carte k-ok"><span class="lib">{{ ic('haut') }}Encaissé</span><strong>{{ tb.recettes|m }} <small>{{ soc.devise_lib }}</small></strong>{{ tendance(tb.var.recettes) }}</div>
+  <div class="kpi-carte k-dep"><span class="lib">{{ ic('bas') }}Dépensé</span><strong>{{ tb.depenses|m }} <small>{{ soc.devise_lib }}</small></strong>{{ tendance(tb.var.depenses, inverse=True) }}</div>
+  <div class="kpi-carte k-att {{ 'alerte-k' if tb.impayes|selectattr('echeance')|selectattr('echeance', 'lt', aujourdhui)|list }}"><span class="lib">{{ ic('alerte') }}Reste à encaisser</span><strong>{{ tb.total_impayes|m }} <small>{{ soc.devise_lib }}</small></strong><span class="pied">{{ tb.impayes|length }} facture{{ 's' if tb.impayes|length > 1 }} non soldée{{ 's' if tb.impayes|length > 1 }}</span></div>
 </div>
 
 <div class="grille-tb">
