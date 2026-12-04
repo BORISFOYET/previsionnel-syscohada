@@ -281,6 +281,8 @@ details summary.lien{list-style:none}
 .tuile span{color:var(--texte);font-weight:600;font-variant-numeric:tabular-nums}
 .tuile small{color:var(--gris);font-size:12px}
 .tuile small.bas{color:var(--erreur)}
+.tuile-ajout{border:1.5px dashed var(--violet-4);border-radius:12px;padding:12px 14px;min-height:88px;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--violet);font-weight:600;font-size:13px;text-decoration:none}
+.tuile-ajout:hover{background:var(--doux)}
 .panier{position:sticky;top:76px;display:flex;flex-direction:column;gap:12px}
 .ligne-panier{display:grid;grid-template-columns:1fr 32px 56px 32px auto;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--bord);font-size:13px;font-weight:500}
 .ligne-panier strong{font-weight:600;font-variant-numeric:tabular-nums}

@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% from '_icones.html' import ic %}
 {% block titre %}Vente{% endblock %}
 {% block contenu %}
 <h1>Vente au comptoir</h1>
@@ -9,6 +10,7 @@
     <div id="catalogue" class="tuiles">
       {% for a in catalogue %}<button type="button" class="tuile" data-id="{{ a.id }}"><strong>{{ a.nom }}</strong><span>{{ (a.prix_vente + arrondi(a.prix_vente * a.tva))|m }} TTC</span>{% if a.type == 'produit' %}<small class="{{ 'bas' if a.stock <= a.seuil_alerte }}">Stock : {{ a.stock|q }}</small>{% endif %}</button>
       {% else %}<p class="vide">Aucun article. {% if u.role == 'gerant' %}<a href="/articles">Créer le catalogue</a>{% else %}Demandez au gérant de créer le catalogue.{% endif %}</p>{% endfor %}
+      {% if catalogue and u.role == 'gerant' %}<a class="tuile-ajout" href="/articles?nouveau=1#nouveau">{{ ic('plus', 18) }}<span>Nouvel article</span></a>{% endif %}
     </div>
   </div>
   <form method="post" action="/vente" class="carte panier" id="panier">
