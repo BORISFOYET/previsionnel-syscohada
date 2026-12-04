@@ -177,6 +177,12 @@ def moteur():
             kw.update(poolclass=NullPool, connect_args={'prepare_threshold': None})
         _moteur = create_engine(url, **kw)
         meta.create_all(_moteur)
+        if _moteur.dialect.name == 'postgresql':
+            # défense en profondeur (Supabase) : RLS activé, le rôle propriétaire de l'appli n'est pas concerné
+            from sqlalchemy import text
+            with _moteur.begin() as cx:
+                for t in meta.sorted_tables:
+                    cx.execute(text(f'alter table {t.name} enable row level security'))
     return _moteur
 
 
