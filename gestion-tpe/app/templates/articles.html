@@ -1,9 +1,10 @@
 {% extends 'base.html' %}
 {% block titre %}Articles{% endblock %}
+{% from '_icones.html' import ic %}
 {% block contenu %}
-<h1>Articles et services</h1>
+<div class="titre-actions"><h1>Articles et services</h1>{% if u.role == 'gerant' %}<a class="bouton" href="/articles?nouveau=1#nouveau" onclick="var d=document.getElementById('nouveau');if(d){d.open=true;d.scrollIntoView({behavior:'smooth'});d.querySelector('input').focus();return false}">{{ ic('plus', 18) }}<span>Nouvel article</span></a>{% endif %}</div>
 {% if u.role == 'gerant' %}
-<details class="carte" {{ 'open' if not articles }}>
+<details class="carte" id="nouveau" {{ 'open' if not articles or request.query_params.get('nouveau') }}>
   <summary><span class="num">+</span><h2>Nouvel article</h2></summary>
   <form method="post" action="/articles" class="pile">
     <div class="grille">
