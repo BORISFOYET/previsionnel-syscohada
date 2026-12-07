@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block titre %}Accès{% endblock %}
+{% block corps %}
+<form method="post" action="/acces" class="carte boite">
+  <h1>Accès au calendrier</h1>
+  <p class="sous">Entrez le code de consultation qui vous a été communiqué.</p>
+  {% if erreur %}<div class="note erreur">{{ erreur }}</div>{% endif %}
+  <label>Code<input name="code" required autocomplete="off"></label>
+  <button class="btn">Entrer</button>
+</form>
+{% endblock %}

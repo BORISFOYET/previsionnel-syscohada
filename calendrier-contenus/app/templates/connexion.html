@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block titre %}Modifier{% endblock %}
+{% block corps %}
+<form method="post" action="/connexion" class="carte boite">
+  <h1>Mode édition</h1>
+  <p class="sous">Entrez votre prénom (il apparaîtra sur vos modifications) et le mot de passe de l'équipe.</p>
+  {% if not actif %}<div class="note erreur">La modification n'est pas encore activée sur ce site.</div>{% endif %}
+  {% if erreur %}<div class="note erreur">{{ erreur }}</div>{% endif %}
+  <input type="hidden" name="suite" value="{{ suite }}">
+  <label>Votre prénom<input name="nom" required maxlength="40" autocomplete="given-name"></label>
+  <label>Mot de passe<input name="mot_de_passe" type="password" required autocomplete="current-password"></label>
+  <button class="btn">Entrer</button>
+</form>
+{% endblock %}

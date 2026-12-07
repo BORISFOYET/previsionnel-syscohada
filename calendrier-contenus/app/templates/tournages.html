@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block titre %}Tournages{% endblock %}
+{% block corps %}
+<div class="titre-page"><div><h1>Planning de tournage</h1>
+<p class="sous">Deux jours par semaine, au bureau, une semaine d'avance : le mardi pour les vidéos du lundi au mercredi suivants, le jeudi pour celles du jeudi et du vendredi. Chaque date se change dans la fiche de la vidéo.</p></div></div>
+{% for jour, liste in jours.items() %}
+<section class="semaine {{ 'passe' if jour and jour < aujourdhui }}">
+  <div class="entete-jour"><h2>{% if jour %}{{ jour|date_fr(True) }}{% else %}Sans date de tournage{% endif %} · {{ liste|length }} vidéo(s)</h2>
+  {% if jour %}<a class="btn btn-sec btn-s" href="/tournage/{{ jour }}">Fiches à imprimer</a>{% endif %}</div>
+  <div class="liste">
+  {% for v in liste %}
+    <a class="ligne" href="/video/{{ v.id }}">
+      <div class="quand"><strong>Publication</strong><small>{{ v.date_publication|date_fr }}</small></div>
+      <div class="quoi"><strong>{{ v.titre }}</strong><small>{{ v.lieu }} · {{ duree(v) }}</small></div>
+      <div class="etiquettes">{% include '_badges.html' %}</div>
+    </a>
+  {% endfor %}
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,19 @@
+@page{size:A4;margin:16mm 15mm}
+body{font-family:Inter,Arial,sans-serif;color:#1f1a33;font-size:11.5pt;line-height:1.45;max-width:800px;margin:20px auto;padding:0 16px}
+h1{font-family:Nunito,Arial;color:#331C77;font-size:22pt;margin:0 0 4px}
+.st{color:#6b6680;margin-bottom:14px}
+.video{margin-top:28px}
+table+.video,.video+.video{page-break-before:always}
+.meta{color:#6b6680;font-size:10pt;margin-bottom:6px}
+.tag{display:inline-block;border:1px solid #331C77;color:#331C77;border-radius:10px;padding:1px 8px;font-size:9pt;margin-right:6px}
+h2{font-family:Nunito,Arial;color:#331C77;font-size:16pt;margin:4px 0 6px}
+h3{font-size:10pt;letter-spacing:.06em;text-transform:uppercase;color:#331C77;margin:12px 0 2px}
+.hook{font-size:14pt;font-weight:700;border-left:4px solid #331C77;padding-left:10px}
+p{margin:0 0 4px}
+.ecran p{color:#4a4560}
+table{border-collapse:collapse;width:100%;font-size:10.5pt}
+td,th{border-bottom:1px solid #e4e1ee;padding:5px 4px;text-align:left;vertical-align:top}
+th{color:#331C77}
+.outils{background:#F1EEFA;padding:10px 14px;border-radius:10px;margin-bottom:16px}
+.outils button{background:#331C77;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer}
+@media print{.outils{display:none}body{margin:0;max-width:none;padding:0}}

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{% block titre %}Calendrier de contenus{% endblock %} · Account's</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css?v=1">
+</head>
+<body>
+<header class="entete">
+  <a class="marque" href="/"><img src="/static/logo_accounts.jpg" alt="Account's"><span>Calendrier de contenus</span></a>
+  <nav>
+    <a href="/" class="{{ 'actif' if chemin == '/' }}">Calendrier</a>
+    <a href="/tournages" class="{{ 'actif' if chemin.startswith('/tournage') }}">Tournages</a>
+    {% if editeur %}<a href="/ajouter" class="{{ 'actif' if chemin == '/ajouter' }}">Ajouter</a>{% endif %}
+  </nav>
+  <div class="qui">
+    {% if editeur %}<span class="pastille">Mode édition · {{ editeur }}</span> <a href="/deconnexion">Quitter</a>
+    {% else %}<a class="btn btn-s" href="/connexion?suite={{ chemin }}">Modifier</a>{% endif %}
+  </div>
+</header>
+<main class="contenu">
+{% block corps %}{% endblock %}
+</main>
+<footer class="pied">Account's · cabinet de conseil</footer>
+</body>
+</html>
