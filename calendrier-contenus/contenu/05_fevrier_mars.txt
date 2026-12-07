@@ -1,0 +1,544 @@
+=== 2027-02-15 | entrepreneurs | 5 chiffres à regarder chaque semaine | Sénégal | Marché Colobane, Dakar | kit
+HOOK:
+Tu passes ta semaine à travailler dans ton business, et pas une minute à le regarder. C'est comme conduire la nuit sans phares.
+PRESENTATION:
+Je suis Rodney, consultant, expert-comptable mémorialiste et entrepreneur. Tu te souviens de Moussa, le vendeur de chaussures du marché Colobane, à Dakar ? Il revient aujourd'hui avec son tableau de bord.
+PROBLEME:
+Depuis notre première vidéo, Moussa tient son cahier de caisse. C'est un grand progrès. Mais il a maintenant des pages et des pages de chiffres, et il ne sait pas quoi en faire.
+Trop de chiffres, c'est comme pas de chiffres. Il faut savoir lesquels regarder.
+SOLUTION:
+Chaque samedi soir, Moussa prend dix minutes et remplit une petite fiche avec cinq chiffres seulement.
+Chiffre 1 : les ventes de la semaine. 560 000 FCFA. Il compare avec la semaine dernière et avec la même semaine du mois précédent.
+Chiffre 2 : la marge de la semaine. Les ventes moins le prix d'achat des chaussures vendues. 170 000 FCFA.
+Chiffre 3 : l'argent disponible. Caisse plus mobile money plus compte. Est-ce qu'il y a assez pour le prochain réapprovisionnement ?
+Chiffre 4 : le stock. Combien de paires en boutique, et combien de paires qui n'ont pas bougé depuis un mois.
+Chiffre 5 : le crédit client. Combien les clients lui doivent. Et qui est en retard.
+Avec ces cinq chiffres, Moussa voit tout de suite si une semaine est mauvaise, si son stock gonfle, ou si les crédits dérapent. Et il réagit la semaine même, pas à la fin du mois.
+Ces cinq chiffres, le kit de gestion en ligne conçu par les experts d'Account's te les affiche directement sur ton tableau de bord, sur ton téléphone. Le lien est dans la bio.
+CTA:
+Abonne-toi pour d'autres outils de pilotage simples. Et dis-moi en commentaire : quel chiffre tu regardes en premier dans ton business ?
+ECRAN:
+Conduire la nuit sans phares
+Moussa est de retour · Colobane, Dakar
+Chaque samedi, 10 minutes, 5 chiffres :
+1. Ventes de la semaine
+2. Marge de la semaine
+3. Argent disponible
+4. Stock (et stock dormant)
+5. Crédit client
+Réagir la semaine même
+
+=== 2027-02-16 | formation | Comment le banquier calcule si tu peux rembourser | Afrique (OHADA) | Bureau Account's | -
+HOOK:
+Le banquier ne regarde pas ton bénéfice pour savoir si tu peux rembourser. Il regarde un autre chiffre. Et si tu ne le connais pas, tu ne sais pas pourquoi on te dit non.
+PRESENTATION:
+Je suis Rodney, consultant et expert-comptable mémorialiste, et entrepreneur. Épisode 20 de la série business plan : la capacité d'autofinancement et la capacité de remboursement.
+PROBLEME:
+Beaucoup d'entrepreneurs pensent : « J'ai un bénéfice de 5 millions par an, je peux rembourser 5 millions par an. » C'est faux, dans les deux sens.
+D'abord, le bénéfice contient des charges qui ne sortent pas de ta poche, comme l'amortissement du matériel. Ensuite, tu ne peux pas tout consacrer au remboursement : il faut vivre, et garder une marge pour les imprévus.
+SOLUTION:
+Le chiffre que regarde le banquier, c'est la capacité d'autofinancement, la CAF. C'est l'argent que ton activité génère vraiment chaque année.
+La formule simplifiée : le résultat net, plus les amortissements. Parce que l'amortissement est une charge comptable, mais l'argent reste dans l'entreprise.
+Exemple : une entreprise de transport de marchandises à Douala. Résultat net : 4 millions de FCFA. Amortissement des camions : 6 millions. La CAF est de 10 millions par an.
+Ensuite, le banquier compare la CAF aux remboursements annuels du prêt, le capital. Si tu dois rembourser 5 millions par an, ta CAF couvre deux fois tes remboursements. C'est confortable.
+La règle souvent utilisée : les remboursements ne doivent pas dépasser 50 à 70 % de la CAF. Au-delà, le moindre problème t'empêche de payer.
+Et il regarde aussi le taux d'endettement : tes dettes comparées à tes fonds propres.
+Dans ton business plan, calcule ta CAF pour chaque année, et montre qu'elle couvre largement tes remboursements. C'est l'argument le plus fort de ton dossier.
+CTA:
+Abonne-toi pour la suite de la série. Et dis-moi en commentaire si tu connaissais la CAF avant cette vidéo.
+ECRAN:
+Le chiffre que regarde le banquier
+CAF = résultat net + amortissements
+Transport · Douala
+Résultat 4 M + amortissements 6 M = CAF 10 M
+Remboursements : 5 M par an → couverts ×2
+Remboursements ≤ 50 à 70 % de la CAF
+
+=== 2027-02-17 | entrepreneurs | Tes fournisseurs augmentent, toi tu n'oses pas | Comores | Marché Volo-Volo, Moroni | -
+HOOK:
+Ton fournisseur augmente ses prix, et toi tu gardes les tiens par peur de perdre tes clients ? Tu es en train de financer leur pain avec ton salaire.
+PRESENTATION:
+Je suis Rodney, consultant, expert-comptable mémorialiste et entrepreneur. Aujourd'hui : comment répercuter une hausse de prix sans faire fuir tes clients.
+PROBLEME:
+Bertrand a une petite boulangerie près du marché Volo-Volo, à Moroni. En un an, le sac de farine est passé de 17 500 à 22 000 francs comoriens. Le sucre, l'huile et le gaz ont aussi augmenté.
+Mais Bertrand vend toujours son pain au même prix. Il a peur que ses clients aillent chez le boulanger d'à côté. Résultat : il gagnait environ 45 francs par pain. Aujourd'hui, il en gagne moins de 15. Il fait le même travail, pour trois fois moins.
+SOLUTION:
+Bertrand a quatre options, et il peut les combiner.
+Option 1 : calculer l'impact exact. La hausse de la farine lui coûte environ 30 francs par pain. Ce n'est pas une impression, c'est un chiffre.
+Option 2 : augmenter un peu, et l'expliquer. Il affiche un petit mot au comptoir : « La farine a augmenté de 25 %. Pour garder la même qualité, le pain passe à… » Les clients acceptent mieux une hausse qu'on leur explique.
+Option 3 : augmenter surtout là où le client est moins sensible. Les viennoiseries et les gâteaux du week-end augmentent un peu plus. Le pain de tous les jours, un peu moins.
+Option 4 : réduire ses coûts. Il négocie avec deux autres boulangers pour acheter la farine ensemble, en plus grande quantité.
+Et il observe : souvent, le voisin aussi subit la hausse, et il finit par augmenter aussi.
+Garder ses prix quand les coûts montent, ce n'est pas de la générosité. C'est une perte qui s'accumule.
+CTA:
+Abonne-toi pour d'autres conseils sur les prix. Et dis-moi en commentaire : quel produit a le plus augmenté pour ton business cette année ?
+ECRAN:
+Tu finances le pain de tes clients
+Bertrand · boulangerie · Volo-Volo, Moroni
+Farine : 17 500 → 22 000 KMF le sac
+Gain par pain : 45 → moins de 15 KMF
+1. Calculer l'impact exact
+2. Augmenter un peu, et expliquer
+3. Plus sur les produits « plaisir »
+4. Acheter ensemble, moins cher
+
+=== 2027-02-18 | formation | Trois scénarios, sinon ton prévisionnel est un rêve | Afrique (OHADA) | Bureau Account's | -
+HOOK:
+Ton prévisionnel ne montre qu'un seul scénario ? Alors il montre le meilleur. Et le banquier va se demander ce qui se passe si ça va moins bien.
+PRESENTATION:
+Je suis Rodney, consultant et expert-comptable mémorialiste, et entrepreneur. Épisode 21 de la série business plan : les scénarios.
+PROBLEME:
+Un prévisionnel, c'est une prévision. Et une prévision, par définition, sera fausse. La seule question, c'est : de combien, et dans quel sens ?
+Si ton dossier ne montre qu'un seul chemin, le lecteur fait lui-même le calcul pessimiste, dans sa tête. Et en général, il est plus pessimiste que toi.
+SOLUTION:
+Présente trois scénarios. Exemple : une station de lavage auto à Lomé, sur le boulevard du 13 janvier.
+Le scénario réaliste : celui de ton dossier. 40 voitures par jour, 2 500 FCFA par lavage.
+Le scénario pessimiste : on enlève 30 % aux ventes. 28 voitures par jour. Est-ce que l'entreprise survit ? Est-ce qu'elle peut toujours rembourser son prêt ? Si la réponse est oui, c'est un argument très fort.
+Le scénario optimiste : 50 voitures par jour. Ça montre le potentiel, mais ce n'est pas sur lui qu'on fonde la décision.
+Pour chaque scénario, regarde trois chiffres : le résultat, la trésorerie au pire mois, et la capacité de remboursement.
+Si le scénario pessimiste montre que tu ne peux plus rembourser, ne le cache pas. Trouve une solution : un prêt plus long, un apport plus important, des charges plus légères au démarrage.
+Et écris ce que tu ferais concrètement si les ventes étaient plus faibles : réduire les horaires, décaler une embauche, ajouter un service.
+Un porteur de projet qui a prévu le pire inspire beaucoup plus confiance que celui qui ne voit que le meilleur.
+CTA:
+Abonne-toi pour la suite de la série. Et dis-moi en commentaire : dans ton projet, qu'est-ce qui pourrait mal tourner ?
+ECRAN:
+Un seul scénario = le meilleur
+Station de lavage · Lomé
+Pessimiste : 28 voitures/jour (−30 %)
+Réaliste : 40 voitures/jour
+Optimiste : 50 voitures/jour
+Pour chacun : résultat · trésorerie au pire mois · remboursement
+Prévoir le pire inspire confiance
+
+=== 2027-02-19 | entrepreneurs | Avant d'acheter cette machine, fais ce calcul | Guinée-Bissau | Marché de Bandim, Bissau | -
+HOOK:
+Une nouvelle machine ne te fait pas gagner de l'argent. Elle te coûte de l'argent, tous les mois. Elle n'est rentable que si elle rapporte plus qu'elle ne coûte.
+PRESENTATION:
+Je suis Rodney, consultant, expert-comptable mémorialiste et entrepreneur. Aujourd'hui : calculer si un investissement vaut le coup, avant de l'acheter.
+PROBLEME:
+Mariama vend des jus de fruits et de l'eau fraîche au marché de Bandim, à Bissau. Elle achète la glace chaque jour pour garder ses boissons au frais : 2 500 FCFA par jour.
+Un vendeur lui propose un congélateur à 400 000 FCFA. « Tu ne paieras plus la glace, et tu pourras vendre des glaces et du yaourt. » Elle est tentée. Mais 400 000 FCFA, c'est toutes ses économies.
+SOLUTION:
+On fait le calcul en quatre lignes.
+Ligne 1, ce qu'elle économise. La glace : 2 500 FCFA par jour, 26 jours, soit 65 000 FCFA par mois.
+Ligne 2, ce que la machine coûte chaque mois. L'électricité : environ 20 000 FCFA par mois. Et l'usure : un congélateur dure environ 5 ans, soit environ 6 700 FCFA par mois.
+Ligne 3, ce qu'elle peut vendre en plus. Des glaces et des yaourts : elle estime 30 000 FCFA de marge en plus par mois, au début.
+Ligne 4, le bilan. 65 000 d'économie plus 30 000 de ventes en plus, moins 26 700 de coûts : il reste environ 68 000 FCFA de gain par mois.
+Le congélateur se rembourse en six mois environ. C'est un bon investissement.
+Mais attention aux deux pièges : les coupures d'électricité, qu'elle vérifie dans son quartier. Et ses économies : si elle met tout dedans, elle n'a plus de réserve. Elle choisit donc de payer en trois fois chez le vendeur.
+Un investissement, c'est bien quand il se rembourse vite, et quand il ne te laisse pas sans réserve.
+CTA:
+Abonne-toi pour d'autres calculs avant de grosses dépenses. Et dis-moi en commentaire quel équipement tu rêves d'acheter pour ton business.
+ECRAN:
+Une machine coûte avant de rapporter
+Mariama · jus & eau fraîche · marché de Bandim, Bissau
+Congélateur : 400 000 FCFA
++65 000 (glace économisée) +30 000 (ventes en plus)
+−20 000 (électricité) −6 700 (usure)
+= +68 000 FCFA par mois
+Remboursé en ~6 mois
+Payer en 3 fois, garder une réserve
+
+=== 2027-02-22 | entrepreneurs | Ton ami n'est pas ton associé tant que rien n'est écrit | Cameroun | Odza, Yaoundé | -
+HOOK:
+S'associer avec son meilleur ami, c'est le meilleur moyen de perdre… son meilleur ami. Sauf si vous faites ça avant de commencer.
+PRESENTATION:
+Je suis Rodney, consultant, expert-comptable mémorialiste et entrepreneur. Aujourd'hui : s'associer sans se disputer.
+PROBLEME:
+Arnaud et Bertin sont amis depuis le lycée. Ils ouvrent un pressing à Odza, à Yaoundé. Arnaud met 3 millions de FCFA. Bertin n'a pas d'argent, mais il travaille au pressing tous les jours.
+Au début, tout va bien. Puis les questions arrivent. Bertin travaille tous les jours : il veut un salaire. Arnaud a mis l'argent : il veut récupérer sa mise. Les bénéfices, on les partage comment ? Moitié-moitié ? Et quand Arnaud prend de l'argent dans la caisse pour un besoin personnel, Bertin se fâche.
+Rien n'a été écrit au départ. Chacun a sa version. L'amitié se fissure.
+SOLUTION:
+Avant de commencer, mettez par écrit cinq choses.
+Un : qui apporte quoi. L'argent, le travail, le local, le matériel, le carnet d'adresses. Et combien vaut chaque apport.
+Deux : qui possède combien. Arnaud apporte l'argent, Bertin le travail au démarrage. Ils décident 60 % pour Arnaud, 40 % pour Bertin.
+Trois : qui fait quoi, et qui est payé. Bertin gère le pressing et touche un salaire fixe de 100 000 FCFA. Arnaud s'occupe des clients entreprises, sans salaire.
+Quatre : comment on partage les bénéfices. Après le salaire de Bertin et une réserve pour l'entreprise, le reste selon les parts.
+Cinq : comment on se sépare. Si l'un veut partir, comment on calcule la valeur de ses parts, et qui peut les racheter.
+L'idéal, c'est de créer une société et de faire rédiger les statuts et un pacte d'associés par un professionnel.
+Les bons comptes font les bons amis. Et les bons contrats font les bons associés.
+CTA:
+Abonne-toi pour d'autres conseils pratiques. Et dis-moi en commentaire : tu préfères entreprendre seul ou avec un associé ?
+ECRAN:
+S'associer avec son meilleur ami ?
+Arnaud & Bertin · pressing · Odza, Yaoundé
+1. Qui apporte quoi
+2. Qui possède combien (60 / 40)
+3. Qui fait quoi, qui est payé
+4. Comment on partage les bénéfices
+5. Comment on se sépare
+Les bons contrats font les bons associés
+
+=== 2027-02-23 | formation | Les 5 erreurs qui font rejeter ton dossier | Afrique (OHADA) | Bureau Account's | previsionnel
+HOOK:
+Ton dossier de crédit a été refusé, et on ne t'a pas vraiment dit pourquoi ? Il y a de fortes chances que ce soit l'une de ces cinq erreurs.
+PRESENTATION:
+Je suis Rodney, consultant et expert-comptable mémorialiste, et entrepreneur. Épisode 22 de la série business plan : les erreurs qui font échouer un dossier de financement.
+PROBLEME:
+Les banquiers et les microfinances reçoivent beaucoup de dossiers. Ils les lisent vite. Et certaines erreurs suffisent à mettre un dossier de côté, même si le projet est bon.
+SOLUTION:
+Erreur 1 : des chiffres sans explication. Un chiffre d'affaires sorti de nulle part, sans prix, sans quantités, sans clients identifiés. Le lecteur ne peut pas vérifier, donc il ne croit pas.
+Erreur 2 : pas d'apport personnel. Tu demandes 100 % du financement. Le message envoyé, c'est que tu ne prends aucun risque toi-même.
+Erreur 3 : une trésorerie oubliée. Le prévisionnel montre un bénéfice, mais pas de plan de trésorerie mensuel. Le banquier ne sait pas si tu pourras payer les échéances au début.
+Erreur 4 : des incohérences entre les tableaux. Le nombre d'employés n'est pas le même dans la partie organisation et dans les charges. Le matériel du plan d'investissement n'apparaît pas dans les amortissements. Chaque incohérence fait perdre de la crédibilité.
+Erreur 5 : un porteur qui ne connaît pas son dossier. Il a fait faire son prévisionnel, et ne sait pas répondre aux questions pendant l'entretien.
+La bonne nouvelle : ces cinq erreurs se corrigent toutes avant de déposer le dossier.
+Pour l'erreur 4, les incohérences, nos experts ont conçu le prévisionnel en ligne d'Account's pour que tous les tableaux soient reliés entre eux, au format SYSCOHADA. Tu changes une hypothèse, tout se met à jour. Le lien est dans la bio.
+CTA:
+Abonne-toi pour la suite de la série. Et si ton dossier a déjà été refusé, dis-moi en commentaire ce qu'on t'a répondu.
+ECRAN:
+5 erreurs qui font rejeter ton dossier
+1. Des chiffres sans explication
+2. Pas d'apport personnel
+3. Pas de plan de trésorerie
+4. Des tableaux incohérents
+5. Un porteur qui ne connaît pas son dossier
+Toutes se corrigent avant le dépôt
+
+=== 2027-02-24 | entrepreneurs | Le client qui négocie tout te coûte plus que tu crois | Cameroun | Marché Mokolo, Yaoundé | -
+HOOK:
+Chaque fois que tu baisses ton prix pour un client qui négocie, ce n'est pas lui que tu paies. C'est ton bénéfice que tu donnes.
+PRESENTATION:
+Je suis Rodney, consultant, expert-comptable mémorialiste et entrepreneur. Aujourd'hui : résister à la négociation sans perdre tes clients.
+PROBLEME:
+Nadège vend des mèches et des perruques au marché Mokolo, à Yaoundé. Ici, tout se négocie. La cliente demande le prix, Nadège dit 15 000. La cliente dit 10 000. Elles finissent à 12 000.
+Nadège achète la mèche 9 000. À 15 000, elle gagne 6 000. À 12 000, elle gagne 3 000. Elle a perdu la moitié de son bénéfice en trente secondes.
+Et elle fait ça trente fois par semaine.
+SOLUTION:
+Négocier fait partie de notre culture. Mais on peut négocier intelligemment.
+Astuce 1 : annonce un prix qui laisse de la place. Si ton vrai prix est 13 000, annonce 15 000. Tu sais jusqu'où tu peux descendre, et tu ne vas jamais en dessous.
+Astuce 2 : connais ton prix plancher par cœur. Pour Nadège, en dessous de 11 000, elle ne vend pas. Elle préfère laisser partir la cliente.
+Astuce 3 : donne autre chose que de l'argent. Au lieu de baisser le prix, elle offre un élastique, un bonnet de nuit, ou la pose d'une petite tresse. Ça lui coûte 500 FCFA, pas 3 000.
+Astuce 4 : récompense la fidélité, pas la négociation. Une carte : à la cinquième mèche, une remise de 2 000. La cliente qui revient gagne plus que celle qui négocie fort une seule fois.
+Astuce 5 : affiche certains prix. Un prix affiché se négocie beaucoup moins.
+Résultat : Nadège vend en moyenne à 13 500 au lieu de 12 000. Sur 120 mèches par mois, c'est 180 000 FCFA de plus.
+CTA:
+Abonne-toi pour d'autres techniques de vente. Et dis-moi en commentaire : c'est quoi la phrase que tes clients utilisent le plus pour négocier ?
+ECRAN:
+Ton bénéfice part en négociation
+Nadège · mèches & perruques · marché Mokolo, Yaoundé
+Achat 9 000 · annoncé 15 000 · vendu 12 000
+1. Un prix qui laisse de la place
+2. Un prix plancher par cœur
+3. Offrir un petit plus, pas une remise
+4. Récompenser la fidélité
+5. Afficher certains prix
++1 500 par mèche = +180 000 FCFA/mois
+
+=== 2027-02-25 | formation | Banquier, investisseur, subvention : ils ne lisent pas la même chose | Afrique (OHADA) | Bureau Account's | -
+HOOK:
+Tu envoies le même business plan à la banque, à un investisseur et pour une subvention ? Alors il est mauvais pour au moins deux des trois.
+PRESENTATION:
+Je suis Rodney, consultant et expert-comptable mémorialiste, et entrepreneur. Épisode 23 de la série business plan : adapter ton dossier à ton lecteur.
+PROBLEME:
+Les trois veulent un business plan solide. Mais ils ne cherchent pas la même chose. Et si ton dossier insiste sur ce qui ne les intéresse pas, ils passent à côté de ce qui compte pour eux.
+SOLUTION:
+Le banquier veut être remboursé. C'est tout. Il regarde ta capacité de remboursement, tes garanties, ton apport, ton plan de trésorerie, et ton expérience. Un projet prudent, avec des chiffres solides, le rassure. La croissance spectaculaire ne l'intéresse pas beaucoup.
+L'investisseur veut que son argent se multiplie. Il entre dans ton capital, il devient associé. Il regarde la taille du marché, ton potentiel de croissance, ton équipe, et comment il pourra récupérer son argent un jour, avec un gain. Un projet trop prudent ne l'intéresse pas.
+Le jury d'une subvention ou d'un concours veut un impact. Des emplois créés, des femmes ou des jeunes accompagnés, une production locale, un effet sur l'environnement. Et il veut être sûr que l'argent sera bien utilisé. Il regarde le plan d'utilisation des fonds et tes indicateurs de suivi.
+Donc garde la même base, les mêmes chiffres, mais adapte trois choses : le résumé, l'ordre des parties, et ce que tu mets en avant.
+Pour l'associé, c'est encore autre chose : il veut savoir comment vous allez travailler ensemble, et comment vous partagerez les résultats.
+CTA:
+Abonne-toi pour le dernier épisode de la série. Et dis-moi en commentaire à qui tu comptes présenter ton projet.
+ECRAN:
+Un seul BP pour tous = mauvais pour deux
+Banquier → être remboursé (CAF, garanties, apport, trésorerie)
+Investisseur → multiplier son argent (marché, croissance, sortie)
+Subvention → l'impact (emplois, utilisation des fonds)
+Mêmes chiffres · autre résumé · autre ordre · autres arguments
+
+=== 2027-02-26 | entrepreneurs | Ouvrir une deuxième boutique : le piège | Sénégal | Marché Ocass, Touba | -
+HOOK:
+Ta boutique marche bien, alors tu en ouvres une deuxième ? C'est souvent comme ça qu'on finit avec deux boutiques qui marchent mal.
+PRESENTATION:
+Je suis Rodney, consultant, expert-comptable mémorialiste et entrepreneur. Aujourd'hui : les conditions pour ouvrir un deuxième point de vente.
+PROBLEME:
+Cheikh vend des téléphones et des accessoires au marché Ocass, à Touba. Sa boutique marche très bien. Il est là de 8 heures à 21 heures, il connaît tous ses clients, il négocie avec tous les fournisseurs.
+Il ouvre une deuxième boutique à Mbacké, et met son jeune frère dedans. Six mois plus tard : la deuxième boutique perd de l'argent, et la première marche moins bien, parce que Cheikh passe son temps sur la route entre les deux.
+SOLUTION:
+Avant d'ouvrir une deuxième boutique, vérifie quatre conditions.
+Condition 1 : ta première boutique peut tourner sans toi. Si tes ventes baissent dès que tu t'absentes une semaine, tu n'es pas prêt. Commence par former quelqu'un dans la première boutique.
+Condition 2 : tu as des règles écrites. Comment on encaisse, comment on note les ventes, comment on fait le stock, comment on traite un client. Ce qui est dans ta tête ne se copie pas. Ce qui est écrit, oui.
+Condition 3 : tu peux suivre la deuxième boutique à distance. Une caisse organisée, des chiffres envoyés chaque soir, un inventaire mensuel.
+Condition 4 : tu as l'argent pour tenir. Une nouvelle boutique met souvent six mois à un an pour trouver ses clients. Prévois de quoi couvrir ses charges pendant ce temps, sans prendre dans la caisse de la première.
+Cheikh a fermé Mbacké, formé son frère pendant six mois à Touba, et il rouvrira avec des règles. Grandir, ce n'est pas faire deux fois la même chose. C'est créer un système qui fonctionne sans toi.
+CTA:
+Abonne-toi pour d'autres conseils pour grandir. Et dis-moi en commentaire : tu rêves d'ouvrir combien de boutiques ?
+ECRAN:
+Deux boutiques qui marchent mal
+Cheikh · téléphones · marché Ocass, Touba
+1. La première tourne sans toi ?
+2. Des règles écrites
+3. Un suivi à distance
+4. De quoi tenir 6 à 12 mois
+Grandir = un système qui marche sans toi
+
+=== 2027-03-01 | entrepreneurs | Un client fidèle vaut dix nouveaux | Guinée équatoriale | Malabo | -
+HOOK:
+Tu dépenses de l'argent pour attirer de nouveaux clients, et tu laisses partir ceux que tu as déjà ? C'est comme remplir un seau percé.
+PRESENTATION:
+Je suis Rodney, consultant, expert-comptable mémorialiste et entrepreneur. Aujourd'hui : faire revenir tes clients, encore et encore.
+PROBLEME:
+Celestino tient un petit restaurant à Malabo, en Guinée équatoriale. Le midi, des employés de bureau viennent manger. Il fait de la publicité, il distribue des flyers, il propose des promotions pour attirer de nouveaux clients.
+Mais il n'a jamais compté combien de clients reviennent. Et quand il regarde de près, la plupart viennent une ou deux fois, puis disparaissent.
+SOLUTION:
+Un client qui revient chaque semaine pendant un an, c'est 50 repas. À 3 000 FCFA le repas, c'est 150 000 FCFA de chiffre d'affaires. Un client qui vient une fois, c'est 3 000 FCFA.
+Voici ce que Celestino met en place.
+Un : il connaît ses clients. Il note le prénom et le numéro des habitués, avec leur plat préféré. Le jour où il les appelle par leur prénom, ils se sentent chez eux.
+Deux : une carte de fidélité. Le dixième repas est offert. Ça lui coûte environ 1 200 FCFA d'ingrédients pour 27 000 FCFA de ventes.
+Trois : il demande l'avis. Une fois par semaine, il demande à trois clients ce qu'ils changeraient. Il corrige vite : le temps d'attente, une sauce trop pimentée, le service.
+Quatre : il garde le contact. Un message WhatsApp le lundi avec le menu de la semaine. Les clients qui ne sont pas venus depuis deux semaines reçoivent un petit message personnel.
+Résultat : en trois mois, il a 60 clients réguliers qui viennent au moins une fois par semaine. 60 fois 3 000 FCFA, chaque semaine, assurés.
+Garde tes clients avant d'en chercher d'autres.
+CTA:
+Abonne-toi pour d'autres idées pour fidéliser. Et dis-moi en commentaire : qu'est-ce qui te fait revenir dans un commerce ?
+ECRAN:
+Un seau percé
+Celestino · restaurant · Malabo
+Client fidèle : 50 repas × 3 000 = 150 000 FCFA/an
+Client de passage : 3 000 FCFA
+1. Connaître ses clients par leur prénom
+2. Carte de fidélité : 10e repas offert
+3. Demander l'avis, corriger vite
+4. Garder le contact sur WhatsApp
+60 clients réguliers en 3 mois
+
+=== 2027-03-02 | formation | Apport et garanties : ce que la banque te demandera | Afrique (OHADA) | Bureau Account's | -
+HOOK:
+Tu as un excellent projet, mais tu n'as ni apport ni garantie ? Pour la banque, tu n'as pas encore de dossier. Voici comment en construire un.
+PRESENTATION:
+Je suis Rodney, consultant et expert-comptable mémorialiste, et entrepreneur. Épisode 24 de la série business plan : l'apport personnel et les garanties.
+PROBLEME:
+C'est la frustration numéro un des porteurs de projet : « Les banques ne prêtent qu'à ceux qui ont déjà de l'argent. » C'est en partie vrai. Une banque prête l'argent de ses déposants. Elle doit limiter son risque.
+Mais beaucoup d'entrepreneurs ne savent pas que l'apport et les garanties peuvent prendre plusieurs formes.
+SOLUTION:
+L'apport personnel, d'abord. Les banques demandent souvent entre 20 et 30 % du projet. Mais l'apport, ce n'est pas que de l'argent liquide. Ça peut être du matériel que tu possèdes déjà, un terrain, un local, le stock que tu as déjà constitué, ou l'argent des associés et de la famille, en capital.
+Les garanties, ensuite. Ce qui protège la banque si tu ne rembourses pas. Une hypothèque sur un terrain ou une maison titrée. Le nantissement du matériel financé. La caution d'une personne, qui s'engage à payer à ta place. Ou la garantie d'un fonds de garantie, public ou privé, qui couvre une partie du prêt. Renseigne-toi auprès des organismes d'appui aux PME de ton pays.
+Et si tu n'as rien de tout ça : commence plus petit. Une microfinance, un prêt de groupe, un premier crédit modeste que tu rembourses parfaitement. Ton historique de remboursement deviendra ta meilleure garantie pour le crédit suivant.
+Dans ton business plan, consacre une section claire à ton apport et aux garanties proposées. Le banquier ne doit pas avoir à te les demander.
+CTA:
+Abonne-toi pour la suite. Et dis-moi en commentaire : quelle garantie pourrais-tu proposer pour ton projet ?
+ECRAN:
+Ni apport ni garantie ?
+Apport : 20 à 30 % du projet
+= argent · matériel · terrain · stock · associés
+Garanties : hypothèque · nantissement · caution · fonds de garantie
+Sinon : commencer petit, rembourser parfaitement
+Ton historique = ta meilleure garantie
+
+=== 2027-03-03 | entrepreneurs | Ton stock fuit, et tu ne le vois pas | RD Congo | Marché Mzee Kabila, Lubumbashi | kit
+HOOK:
+Tu ne te fais pas forcément voler. Mais ton stock fuit quand même. Produits périmés, cassés, mal rangés, oubliés. Et chaque mois, c'est ton bénéfice qui part avec.
+PRESENTATION:
+Je suis Rodney, consultant, expert-comptable mémorialiste et entrepreneur. Aujourd'hui : boucher les fuites de ton stock.
+PROBLEME:
+Patience tient une alimentation générale au marché Mzee Kabila, à Lubumbashi. Conserves, lait, biscuits, boissons, produits d'entretien. Elle vend bien, mais son bénéfice ne suit pas.
+Un jour, elle vide une étagère du fond. Elle trouve des boîtes de lait périmées, des paquets de biscuits écrasés, des bouteilles cassées. Pour plus de 300 dollars de marchandise perdue. Et elle ne s'en était jamais rendu compte.
+SOLUTION:
+Patience met en place quatre habitudes.
+Habitude 1 : premier entré, premier sorti. Quand une nouvelle livraison arrive, les nouveaux produits vont derrière, les anciens devant. On vend toujours d'abord ce qui est arrivé en premier.
+Habitude 2 : la date de péremption, chaque semaine. Le lundi matin, elle passe dix minutes à vérifier les dates. Tout ce qui périme dans moins d'un mois part en promotion, au prix d'achat s'il le faut.
+Habitude 3 : un cahier des pertes. Chaque produit cassé, périmé ou abîmé est noté, avec sa valeur. À la fin du mois, elle sait combien elle a perdu, et sur quels produits.
+Habitude 4 : commander selon les ventes. Elle découvre que certains produits restent trois mois sur l'étagère. Elle en commande moins, plus souvent.
+Après trois mois, ses pertes passent de plus de 300 dollars à moins de 50 dollars par mois. C'est du bénéfice récupéré, sans vendre un article de plus.
+Avec le kit de gestion en ligne conçu par les experts d'Account's, ton stock se met à jour à chaque vente, et tu vois tout de suite les produits qui ne bougent plus. Le lien est dans la bio.
+CTA:
+Abonne-toi pour d'autres conseils de gestion de stock. Et dis-moi en commentaire : quel produit tu perds le plus souvent ?
+ECRAN:
+Ton stock fuit
+Patience · alimentation · marché Mzee Kabila, Lubumbashi
+Pertes découvertes : plus de 300 $
+1. Premier entré, premier sorti
+2. Dates vérifiées chaque lundi
+3. Un cahier des pertes
+4. Commander selon les ventes
+Pertes : 300 $ → moins de 50 $ par mois
+
+=== 2027-03-04 | formation | Présenter ton projet en 3 minutes | Afrique (OHADA) | Bureau Account's | -
+HOOK:
+Ton business plan fait 40 pages, mais le jour où tu rencontres l'investisseur, tu as trois minutes. Et la plupart des gens les gâchent dans la première minute.
+PRESENTATION:
+Je suis Rodney, consultant et expert-comptable mémorialiste, et entrepreneur. Épisode 25 de la série business plan : le pitch, présenter son projet à l'oral.
+PROBLEME:
+À l'oral, la plupart des porteurs de projet commencent par leur parcours, puis l'histoire de leur idée, puis le contexte économique du pays. Au bout de deux minutes, on ne sait toujours pas ce qu'ils vendent ni ce qu'ils demandent.
+Et à la fin, la personne en face a perdu le fil.
+SOLUTION:
+Un pitch de trois minutes se construit en cinq temps.
+Temps 1, trente secondes : le problème. Une situation concrète que tout le monde comprend. « À Douala, une maman qui travaille passe deux heures par jour à préparer les repas de la semaine. »
+Temps 2, trente secondes : ta solution. Ce que tu vends, simplement. « Nous livrons des repas faits maison pour la semaine, le dimanche, à 15 000 FCFA. »
+Temps 3, quarante-cinq secondes : la preuve. Ce que tu as déjà fait. « Nous avons testé pendant deux mois : 45 familles clientes, 80 % reviennent chaque semaine. »
+Temps 4, quarante-cinq secondes : les chiffres et l'équipe. Le chiffre d'affaires prévu, le moment où le projet est rentable, et pourquoi vous êtes capables de le faire.
+Temps 5, trente secondes : la demande. Combien, pour faire quoi, et ce que la personne y gagne.
+Et répète. À voix haute, chronomètre en main, dix fois. Devant un ami qui n'y connaît rien. Le jour J, tu ne liras rien : tu raconteras.
+CTA:
+Abonne-toi pour le dernier épisode de la série. Et entraîne-toi : écris en commentaire ton problème et ta solution en deux phrases.
+ECRAN:
+3 minutes pour convaincre
+1. Le problème · 30 s
+2. Ta solution · 30 s
+3. La preuve · 45 s
+4. Les chiffres et l'équipe · 45 s
+5. La demande · 30 s
+Répéter 10 fois, chronomètre en main
+
+=== 2027-03-05 | entrepreneurs | Le pagne du 8 mars peut te faire perdre de l'argent | Cameroun | Grand marché, Garoua | -
+HOOK:
+Le 8 mars, c'est la plus grosse semaine de l'année pour les couturières. Et pourtant, beaucoup finissent la semaine épuisées, avec moins d'argent qu'elles ne pensaient.
+PRESENTATION:
+Je suis Rodney, consultant, expert-comptable mémorialiste et entrepreneur. Lundi, c'est la Journée internationale des droits des femmes. Aujourd'hui : gérer le rush du pagne du 8 mars.
+PROBLEME:
+Esther est couturière près du Grand marché de Garoua. Chaque année, à l'approche du 8 mars, les clientes arrivent avec leur pagne. Elle accepte tout le monde, sans acompte, avec la promesse de livrer avant le 8.
+Résultat : la dernière semaine, elle coud jour et nuit. Elle paie des couturières en renfort au prix fort. Certaines tenues sont en retard, les clientes se fâchent et refusent de payer le prix convenu. Et quelques-unes ne viennent jamais récupérer leur tenue.
+SOLUTION:
+Cette année, Esther s'organise.
+Règle 1 : elle calcule sa capacité. Avec ses deux apprenties, elle peut coudre 12 tenues par jour. D'ici le 7 mars, ça fait environ 120 tenues. Au-delà, elle refuse ou elle majore.
+Règle 2 : un acompte à la commande. 50 % au dépôt du pagne. Sans acompte, pas de place dans le planning. Les clientes qui paient d'avance viennent toujours chercher leur tenue.
+Règle 3 : deux prix. Le prix normal pour les commandes déposées avant le 25 février. Le prix urgent, plus élevé, pour les commandes de la dernière semaine.
+Règle 4 : un cahier de commandes, avec le nom, le numéro, le modèle, la date de livraison promise et l'acompte reçu.
+Avec ça, Esther travaille autant, mais elle encaisse plus, elle livre à l'heure, et elle n'a plus de tenues oubliées.
+Bonne fête du 8 mars à toutes les femmes entrepreneures qui nous regardent.
+CTA:
+Abonne-toi pour d'autres conseils pour tes saisons. Et dis-moi en commentaire : quelle est la grosse saison de ton métier ?
+ECRAN:
+Le rush du 8 mars
+Esther · couture · Grand marché, Garoua
+1. Capacité : 12 tenues/jour → ~120 tenues
+2. Acompte : 50 % au dépôt
+3. Deux prix : normal avant le 25 février, urgent après
+4. Un cahier de commandes
+Travailler autant, encaisser plus
+
+=== 2027-03-08 | entrepreneurs | Seules, elles achètent cher. Ensemble, elles négocient | Côte d'Ivoire | Marché de Treichville, Abidjan | -
+HOOK:
+Tu achètes seule, en petite quantité, au prix fort. La vendeuse d'à côté aussi. Et vous êtes dix comme ça dans la même allée. Vous laissez de l'argent sur la table chaque semaine.
+PRESENTATION:
+Je suis Rodney, consultant, expert-comptable mémorialiste et entrepreneur. En ce 8 mars, une vidéo pour les femmes commerçantes : la force de l'achat groupé.
+PROBLEME:
+Madame Kouassi vend de l'attiéké et du poisson au marché de Treichville, à Abidjan. Chaque semaine, elle achète le manioc et le poisson seule, en petite quantité, chez des intermédiaires. Elle paie le transport seule.
+Dans son allée, il y a neuf autres vendeuses qui font exactement la même chose, chez les mêmes intermédiaires.
+SOLUTION:
+Madame Kouassi propose à ses voisines de s'organiser.
+Étape 1 : un groupe de dix vendeuses de confiance. Elles mettent en commun leurs commandes de la semaine.
+Étape 2 : elles achètent directement. Au lieu de passer par trois intermédiaires, une ou deux d'entre elles vont chaque semaine directement chez les productrices de manioc, et au port de pêche pour le poisson. Avec une grosse commande, elles négocient un meilleur prix.
+Étape 3 : un seul transport. Un camion pour dix, au lieu de dix taxis.
+Étape 4 : des règles claires. Chacune paie sa part avant l'achat. Un cahier note qui a commandé quoi. Celles qui vont acheter sont désignées à tour de rôle.
+Résultat : chacune économise environ 15 % sur ses achats. Pour Madame Kouassi, qui achète pour 200 000 FCFA par semaine, c'est 30 000 FCFA d'économie par semaine. Plus de 100 000 FCFA par mois.
+Et un jour, ce groupe peut devenir une coopérative, ouvrir un compte, et même obtenir un crédit de groupe.
+Bonne Journée internationale des droits des femmes à toutes les commerçantes qui font tourner nos marchés.
+CTA:
+Abonne-toi, et partage cette vidéo à une commerçante qui en a besoin. Dis-moi en commentaire : tu fais déjà partie d'un groupe d'achat ou d'une coopérative ?
+ECRAN:
+Seules, elles paient cher
+Madame Kouassi · attiéké & poisson · Treichville, Abidjan
+10 vendeuses · 1 commande · 1 camion
+1. Mettre les commandes en commun
+2. Acheter directement aux productrices
+3. Un seul transport
+4. Des règles claires
+−15 % = +30 000 FCFA par semaine
+
+=== 2027-03-09 | formation | SYSCOHADA : parle la langue de ton banquier | Afrique (OHADA) | Bureau Account's | previsionnel
+HOOK:
+Ton prévisionnel peut être juste et quand même mal reçu. Pourquoi ? Parce qu'il ne parle pas la langue comptable que ton banquier utilise tous les jours.
+PRESENTATION:
+Je suis Rodney, consultant et expert-comptable mémorialiste, et entrepreneur. Épisode 26 de la série business plan : le SYSCOHADA, et pourquoi il compte dans ton dossier.
+PROBLEME:
+Dans les 17 pays de l'OHADA, du Sénégal à la RDC en passant par le Cameroun, la Côte d'Ivoire ou les Comores, les entreprises tiennent leur comptabilité selon le même système : le SYSCOHADA.
+Les banquiers, les analystes crédit, les auditeurs lisent des états financiers dans ce format toute la journée. Quand ils reçoivent un prévisionnel fait avec un modèle trouvé sur internet, souvent pensé pour un autre pays, ils doivent tout retraduire. Les rubriques ne correspondent pas. Les soldes intermédiaires n'ont pas les mêmes noms. Ça prend du temps, et ça crée des doutes.
+SOLUTION:
+Un prévisionnel au format SYSCOHADA, c'est trois choses.
+Un : un compte de résultat avec les soldes que le banquier connaît : marge commerciale, valeur ajoutée, excédent brut d'exploitation, résultat d'exploitation, résultat des activités ordinaires, résultat net.
+Deux : un bilan présenté selon la structure OHADA, actif et passif, avec les bonnes rubriques.
+Trois : des tableaux cohérents avec le pays : les taux de charges sociales et les règles qui s'appliquent là où l'entreprise est installée.
+Le jour où ton entreprise existe, tes états financiers réels seront aussi au format SYSCOHADA. Si ton prévisionnel est dans le même format, le banquier pourra comparer facilement ce que tu as prévu et ce que tu as réalisé.
+C'est pour ça que les experts d'Account's ont conçu un prévisionnel en ligne directement au format SYSCOHADA, avec les paramètres de chacun des 17 pays OHADA. Excel en formules et PDF prêts pour la banque. Le lien est dans la bio.
+CTA:
+Abonne-toi pour le dernier épisode de la série jeudi. Et dis-moi en commentaire dans quel pays tu montes ton projet.
+ECRAN:
+Parle la langue de ton banquier
+17 pays OHADA · un seul système : le SYSCOHADA
+1. Compte de résultat avec les soldes SYSCOHADA
+2. Bilan selon la structure OHADA
+3. Paramètres de ton pays
+Prévu et réalisé : même format, comparaison facile
+
+=== 2027-03-10 | entrepreneurs | Ton premier employé : quand et à quel prix | Sénégal | Kaolack | -
+HOOK:
+Tu travailles quinze heures par jour et tu refuses d'embaucher parce que « ça coûte trop cher » ? Ce qui te coûte le plus cher, c'est peut-être de tout faire toi-même.
+PRESENTATION:
+Je suis Rodney, consultant, expert-comptable mémorialiste et entrepreneur. Aujourd'hui : calculer si tu peux embaucher ton premier employé.
+PROBLEME:
+Abdou a un atelier de menuiserie bois à Kaolack. Lits, armoires, portes. Il a plus de commandes qu'il ne peut en faire. Il refuse des clients, il livre en retard, et il passe ses soirées à faire les devis et les livraisons.
+Mais embaucher l'effraie. Un salaire tous les mois, même quand il y a moins de travail. Et s'il se trompe de personne ?
+SOLUTION:
+Abdou fait le calcul en trois étapes.
+Étape 1 : le vrai coût d'un employé. Un menuisier qualifié : 120 000 FCFA de salaire par mois. Plus les cotisations sociales obligatoires, environ 20 % au Sénégal. Total : environ 145 000 FCFA par mois.
+Étape 2 : ce qu'il rapporte. Avec un menuisier en plus, Abdou peut produire 4 meubles de plus par mois. Il gagne en moyenne 60 000 FCFA de marge par meuble. Ça fait 240 000 FCFA de marge en plus.
+Étape 3 : la différence. 240 000 moins 145 000 : 95 000 FCFA de plus par mois. Et en prime, Abdou récupère du temps pour chercher de gros clients : écoles, hôtels, entreprises.
+Pour limiter le risque : il commence par une période d'essai, comme le prévoit le contrat de travail. Il choisit quelqu'un qu'il a déjà vu travailler. Et il écrit clairement les tâches, les horaires et les règles de l'atelier.
+L'embauche n'est pas une charge quand elle te permet de vendre plus que ce qu'elle coûte.
+CTA:
+Abonne-toi pour d'autres calculs pour faire grandir ton business. Et dis-moi en commentaire : tu as combien d'employés aujourd'hui ?
+ECRAN:
+Tout faire toi-même te coûte cher
+Abdou · menuiserie · Kaolack
+Coût d'un menuisier : ~145 000 FCFA/mois
+4 meubles de plus × 60 000 = 240 000 FCFA
+Gain : +95 000 FCFA par mois
++ du temps pour les gros clients
+Période d'essai · tâches écrites
+
+=== 2027-03-11 | formation | Ton prévisionnel ne sert à rien si tu ne le compares jamais | Afrique (OHADA) | Bureau Account's | -
+HOOK:
+Tu as obtenu ton financement, tu as rangé ton business plan dans un tiroir, et tu ne l'as plus jamais ouvert ? Tu viens de jeter ton meilleur outil de pilotage.
+PRESENTATION:
+Je suis Rodney, consultant et expert-comptable mémorialiste, et entrepreneur. Dernier épisode de la série business plan : suivre son prévisionnel dans la réalité.
+PROBLEME:
+Le business plan n'est pas qu'un dossier pour obtenir de l'argent. C'est la carte de ton entreprise. Tu as prévu un chiffre d'affaires, des charges, une trésorerie, mois par mois.
+Mais si tu ne compares jamais avec ce qui se passe vraiment, tu ne sais pas si tu es en avance, en retard, ou en train de couler. Et tu le découvres trop tard, quand le banquier t'appelle pour une échéance impayée.
+SOLUTION:
+Chaque mois, prends une heure pour comparer le prévu et le réel. Un tableau simple, trois colonnes : prévu, réel, écart.
+Ligne 1 : le chiffre d'affaires. Tu es à 80 % de ton prévu ? Pourquoi ? Moins de clients, prix plus bas, démarrage plus lent ?
+Ligne 2 : les principales charges. Lesquelles dépassent ?
+Ligne 3 : la trésorerie de fin de mois. C'est la plus importante.
+Et pour chaque écart important, une action. Les ventes sont en retard ? Tu renforces la prospection. Une charge dépasse ? Tu cherches pourquoi et tu corriges.
+Tous les trois mois, mets à jour tes prévisions pour la suite de l'année avec ce que tu as appris.
+Et si tu as un crédit, envoie un petit point à ton banquier, surtout quand ça va bien. Le jour où tu auras besoin de lui, il te connaîtra.
+Merci d'avoir suivi cette série. Tu as maintenant toute la méthode pour monter un business plan qui convainc.
+CTA:
+Abonne-toi : une nouvelle série arrive. Et dis-moi en commentaire quel sujet tu veux qu'on aborde ensuite.
+ECRAN:
+Ton BP dort dans un tiroir ?
+Chaque mois : prévu · réel · écart
+1. Chiffre d'affaires
+2. Principales charges
+3. Trésorerie de fin de mois
+Un écart = une action
+Tous les 3 mois : mettre à jour
+
+=== 2027-03-12 | entrepreneurs | Les 5 habitudes des commerçants qui durent | Afrique (OHADA) | Bureau Account's | -
+HOOK:
+Ce n'est pas le meilleur emplacement, ni le plus gros capital, qui fait durer un business. Ce sont cinq habitudes simples. Et tu peux les commencer dès ce soir.
+PRESENTATION:
+Je suis Rodney, consultant, expert-comptable mémorialiste et entrepreneur. Depuis trois mois, on a voyagé ensemble de Dakar à Lubumbashi, de Bamako à Libreville. Aujourd'hui, je résume tout ce qu'on a appris.
+PROBLEME:
+Moussa à Colobane, Brigitte à Mvog-Mbi, Koffi à Adjamé, Junior au marché de la Liberté, Nadège à Mokolo… Ils avaient tous des métiers différents, dans des pays différents. Mais ils avaient les mêmes problèmes : de l'argent qui disparaît, des prix mal fixés, un stock qui dort, des crédits qui ne rentrent pas.
+SOLUTION:
+Et ils les ont réglés avec les mêmes cinq habitudes.
+Habitude 1 : séparer l'argent. Ta caisse n'est pas ton porte-monnaie. Ton business a son argent, toi tu as ton salaire.
+Habitude 2 : tout noter. Chaque vente, chaque dépense, même 100 FCFA. Ce qui n'est pas noté n'existe pas.
+Habitude 3 : connaître son coût. Avant de fixer un prix, de faire une promo ou d'acheter une machine, faire le calcul.
+Habitude 4 : regarder ses chiffres chaque semaine. Dix minutes, cinq chiffres : ventes, marge, argent disponible, stock, crédit client.
+Habitude 5 : garder une réserve. Trois mois de charges de côté, pour survivre au premier coup dur.
+Ces habitudes ne coûtent presque rien. Mais elles font la différence entre un business qui survit trois mois et un business qui dure trente ans.
+Merci d'être de plus en plus nombreux à nous suivre. La suite arrive, avec vos questions.
+CTA:
+Abonne-toi pour la nouvelle saison. Et dis-moi en commentaire laquelle de ces cinq habitudes tu vas commencer dès cette semaine.
+ECRAN:
+Les 5 habitudes des commerçants qui durent
+1. Séparer l'argent
+2. Tout noter
+3. Connaître son coût
+4. Regarder ses chiffres chaque semaine
+5. Garder une réserve
+De Dakar à Lubumbashi · merci de nous suivre
