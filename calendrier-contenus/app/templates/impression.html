@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>{{ titre }} · Account's</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Nunito:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/impression.css?v=1">
+</head><body>
+<div class="outils"><button onclick="window.print()">Imprimer ou enregistrer en PDF</button> <a href="javascript:history.back()">Retour</a></div>
+{% if not seule %}
+<h1>{{ titre }}</h1><p class="st">{{ sous_titre }}</p>
+<table><tr><th>#</th><th>Publication</th><th>Catégorie</th><th>Sujet</th><th>Durée</th></tr>
+{% for v in videos_ %}<tr><td>{{ loop.index }}</td><td>{{ v.date_publication|date_fr }}</td><td>{{ CATEGORIES[v.categorie] }}</td><td>{{ v.titre }}</td><td>{{ duree(v) }}</td></tr>{% endfor %}
+</table>
+{% endif %}
+{% for v in videos_ %}
+<section class="video">
+  <div class="meta">{% if not seule %}Vidéo {{ loop.index }} · {% endif %}publication le {{ v.date_publication|date_fr(True) }} · {{ v.lieu }} · environ {{ duree(v) }}</div>
+  <h2>{{ v.titre }}</h2>
+  <span class="tag">{{ CATEGORIES[v.categorie] }}</span>{% if v.pays %}<span class="tag">{{ v.pays }}</span>{% endif %}{% if v.produit %}<span class="tag">Mention : {{ PRODUITS[v.produit] }} (sans prix)</span>{% endif %}
+  <h3>1. Hook</h3><div class="hook">{% for l in v.hook.split('\n') %}<p>{{ l }}</p>{% endfor %}</div>
+  <h3>2. Présentation</h3>{% for l in v.presentation.split('\n') %}<p>{{ l }}</p>{% endfor %}
+  <h3>3. Problème</h3>{% for l in v.probleme.split('\n') %}<p>{{ l }}</p>{% endfor %}
+  <h3>4. Solution</h3>{% for l in v.solution.split('\n') %}<p>{{ l }}</p>{% endfor %}
+  <h3>5. Appel à l'action</h3>{% for l in v.cta.split('\n') %}<p>{{ l }}</p>{% endfor %}
+  <h3>Textes à l'écran (montage)</h3><div class="ecran">{% for l in v.ecran.split('\n') if l.strip() %}<p>{{ l }}</p>{% endfor %}</div>
+  {% if v.notes %}<h3>Notes</h3>{% for l in v.notes.split('\n') %}<p>{{ l }}</p>{% endfor %}{% endif %}
+</section>
+{% endfor %}
+</body></html>

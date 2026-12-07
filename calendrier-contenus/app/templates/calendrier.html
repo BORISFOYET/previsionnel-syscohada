@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block corps %}
+<div class="titre-page">
+  <div><h1>Calendrier de publication</h1>
+  <p class="sous">Shorts 9:16 · TikTok, Instagram, Facebook, YouTube · 5 vidéos par semaine · présentateur : Rodney</p></div>
+  <a class="btn btn-sec" href="/export.csv">Exporter (Excel)</a>
+</div>
+{% if request.query_params.get('supprime') %}<div class="note ok">La vidéo a été supprimée.</div>{% endif %}
+<section class="chiffres">
+  <div class="chiffre"><span>Vidéos prévues</span><strong>{{ total }}</strong></div>
+  {% for s, lib in [('a_tourner','À tourner'),('tourne','Tournées'),('monte','Montées'),('publie','Publiées')] %}<div class="chiffre"><span>{{ lib }}</span><strong>{{ compte[s] }}</strong></div>{% endfor %}
+  <div class="chiffre large"><span>Prochain tournage</span><strong class="petit">{% if prochain_tournage %}<a href="/tournage/{{ prochain_tournage }}">{{ prochain_tournage|date_fr }}</a>{% else %}—{% endif %}</strong></div>
+</section>
+<form class="filtres" method="get">
+  <input type="search" name="q" value="{{ filtres.q }}" placeholder="Chercher un sujet, un pays, un marché…">
+  <select name="categorie"><option value="">Toutes les catégories</option>{% for c, lib in LISTE_CATEGORIES %}<option value="{{ c }}" {{ 'selected' if filtres.categorie == c }}>{{ lib }}</option>{% endfor %}</select>
+  <select name="statut"><option value="">Tous les statuts</option>{% for s, lib in LISTE_STATUTS %}<option value="{{ s }}" {{ 'selected' if filtres.statut == s }}>{{ lib }}</option>{% endfor %}</select>
+  <button class="btn btn-s">Filtrer</button>
+  {% if filtres.q or filtres.categorie or filtres.statut %}<a href="/">Effacer</a> <span class="sous">{{ nb }} résultat(s)</span>{% endif %}
+</form>
+{% for lundi, liste in semaines.items() %}
+{% set courante = lundi <= aujourdhui and (aujourdhui - lundi).days < 7 %}
+<section class="semaine {{ 'courante' if courante }}">
+  <h2>Semaine du {{ lundi|date_fr }}{% if courante %} <span class="pastille">Cette semaine</span>{% endif %}</h2>
+  <div class="liste">
+  {% for v in liste %}
+    <a class="ligne" href="/video/{{ v.id }}">
+      <div class="quand"><strong>{{ v.date_publication|date_fr }}</strong><small>Tournage : {{ v.date_tournage|date_fr if v.date_tournage else '—' }}</small></div>
+      <div class="quoi"><strong>{{ v.titre }}</strong><small>{{ v.lieu }}{% if v.pays and v.pays not in v.lieu %} · {{ v.pays }}{% endif %} · {{ duree(v) }}</small></div>
+      <div class="etiquettes">{% include '_badges.html' %}</div>
+    </a>
+  {% endfor %}
+  </div>
+</section>
+{% else %}
+<p class="vide">Aucune vidéo ne correspond.</p>
+{% endfor %}
+{% endblock %}

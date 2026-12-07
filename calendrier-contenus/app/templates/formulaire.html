@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block titre %}{{ 'Nouvelle vidéo' if nouveau else 'Modifier' }}{% endblock %}
+{% block corps %}
+<div class="titre-page"><div><h1>{{ 'Nouvelle vidéo' if nouveau else 'Modifier la vidéo' }}</h1>
+<p class="sous">Structure : hook, présentation, problème, solution, appel à l'action. Une idée par ligne.</p></div></div>
+{% if request.query_params.get('erreur') %}<div class="note erreur">Pour supprimer, tapez SUPPRIMER en majuscules.</div>{% endif %}
+<form method="post" class="carte formulaire">
+  <div class="champs-3">
+    <label>Date de publication<input type="date" name="date_publication" required value="{{ v.date_publication or '' }}"></label>
+    <label>Date de tournage<input type="date" name="date_tournage" value="{{ v.date_tournage or '' }}"><small>Vide = calculée automatiquement</small></label>
+    <label>Statut<select name="statut">{% for s, lib in LISTE_STATUTS %}<option value="{{ s }}" {{ 'selected' if v.statut == s }}>{{ lib }}</option>{% endfor %}</select></label>
+  </div>
+  <label>Titre<input name="titre" required maxlength="200" value="{{ v.titre }}"></label>
+  <div class="champs-3">
+    <label>Catégorie<select name="categorie">{% for c, lib in LISTE_CATEGORIES %}<option value="{{ c }}" {{ 'selected' if v.categorie == c }}>{{ lib }}</option>{% endfor %}</select></label>
+    <label>Pays<input name="pays" maxlength="80" value="{{ v.pays }}"></label>
+    <label>Lieu précis<input name="lieu" maxlength="160" value="{{ v.lieu }}" placeholder="Marché de la Liberté, Kinshasa"></label>
+  </div>
+  <label>Produit mentionné<select name="produit">{% for p, lib in LISTE_PRODUITS %}<option value="{{ p }}" {{ 'selected' if v.produit == p }}>{{ lib }}</option>{% endfor %}</select></label>
+  <label>1. Hook<textarea name="hook" rows="3">{{ v.hook }}</textarea></label>
+  <label>2. Présentation<textarea name="presentation" rows="3">{{ v.presentation }}</textarea></label>
+  <label>3. Problème<textarea name="probleme" rows="8">{{ v.probleme }}</textarea></label>
+  <label>4. Solution<textarea name="solution" rows="12">{{ v.solution }}</textarea></label>
+  <label>5. Appel à l'action<textarea name="cta" rows="3">{{ v.cta }}</textarea></label>
+  <label>Textes à l'écran (un par ligne)<textarea name="ecran" rows="6">{{ v.ecran }}</textarea></label>
+  <div class="champs-2">
+    <label>Notes (tournage, montage…)<textarea name="notes" rows="3">{{ v.notes }}</textarea></label>
+    <label>Lien de la publication<input name="lien" type="url" value="{{ v.lien }}" placeholder="https://"></label>
+  </div>
+  <div class="actions"><button class="btn">Enregistrer</button><a class="btn btn-sec" href="{{ '/' if nouveau else '/video/' ~ v.id }}">Annuler</a></div>
+</form>
+{% if not nouveau %}
+<form method="post" action="/video/{{ v.id }}/supprimer" class="carte zone-danger">
+  <h3>Supprimer cette vidéo</h3>
+  <p class="aide">La suppression est définitive. Tapez SUPPRIMER pour confirmer.</p>
+  <div class="ligne-form"><input name="confirmation" placeholder="SUPPRIMER"><button class="btn btn-danger">Supprimer</button></div>
+</form>
+{% endif %}
+{% endblock %}

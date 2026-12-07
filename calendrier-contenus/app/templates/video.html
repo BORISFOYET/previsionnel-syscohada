@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block titre %}{{ v.titre }}{% endblock %}
+{% block corps %}
+{% if request.query_params.get('ok') %}<div class="note ok">Modifications enregistrées.</div>{% endif %}
+<div class="fil"><a href="/">Calendrier</a> › {{ v.date_publication|date_fr(True) }}</div>
+<div class="titre-page">
+  <div><h1>{{ v.titre }}</h1>
+  <p class="sous">Publication le {{ v.date_publication|date_fr(True) }} · tournage le {{ v.date_tournage|date_fr if v.date_tournage else '—' }} · {{ v.lieu }}{% if v.pays and v.pays not in v.lieu %}, {{ v.pays }}{% endif %} · environ {{ duree(v) }}</p>
+  <div class="etiquettes">{% include '_badges.html' %}</div></div>
+  <div class="actions">
+    <a class="btn btn-sec" href="/video/{{ v.id }}/imprimer">Imprimer</a>
+    {% if editeur %}<a class="btn" href="/video/{{ v.id }}/modifier">Modifier</a>{% else %}<a class="btn" href="/connexion?suite=/video/{{ v.id }}/modifier">Modifier</a>{% endif %}
+  </div>
+</div>
+<div class="grille">
+  <article class="carte script">
+    <h3>1. Hook</h3><div class="hook">{% for l in v.hook.split('\n') %}<p>{{ l }}</p>{% endfor %}</div>
+    <h3>2. Présentation</h3>{% for l in v.presentation.split('\n') %}<p>{{ l }}</p>{% endfor %}
+    <h3>3. Problème</h3>{% for l in v.probleme.split('\n') %}<p>{{ l }}</p>{% endfor %}
+    <h3>4. Solution</h3>{% for l in v.solution.split('\n') %}<p>{{ l }}</p>{% endfor %}
+    <h3>5. Appel à l'action</h3>{% for l in v.cta.split('\n') %}<p>{{ l }}</p>{% endfor %}
+  </article>
+  <aside>
+    <div class="carte">
+      <h3>Textes à l'écran (montage)</h3>
+      <ul class="ecran">{% for l in v.ecran.split('\n') if l.strip() %}<li>{{ l }}</li>{% endfor %}</ul>
+    </div>
+    <div class="carte">
+      <h3>Avancement</h3>
+      {% if editeur %}
+      <form method="post" action="/video/{{ v.id }}/statut" class="statuts">
+        {% for s, lib in LISTE_STATUTS %}<button name="statut" value="{{ s }}" class="choix {{ 'actif' if v.statut == s }}">{{ lib }}</button>{% endfor %}
+      </form>
+      {% else %}<p><span class="statut statut-{{ v.statut }}">{{ STATUTS[v.statut] }}</span></p>{% endif %}
+      {% if v.lien %}<p><a href="{{ v.lien }}" target="_blank" rel="noopener">Voir la publication</a></p>{% endif %}
+      {% if v.notes %}<h3>Notes</h3>{% for l in v.notes.split('\n') %}<p>{{ l }}</p>{% endfor %}{% endif %}
+      <p class="aide">Dernière modification : {{ v.maj_par or '—' }}{% if v.maj_le %}, le {{ v.maj_le.strftime('%d/%m/%Y à %H:%M') }} (UTC){% endif %}</p>
+    </div>
+  </aside>
+</div>
+<div class="navigation">
+  {% if prec %}<a href="/video/{{ prec.id }}">← {{ prec.date_publication|date_fr }} · {{ prec.titre }}</a>{% else %}<span></span>{% endif %}
+  {% if suiv %}<a href="/video/{{ suiv.id }}">{{ suiv.date_publication|date_fr }} · {{ suiv.titre }} →</a>{% endif %}
+</div>
+{% endblock %}
