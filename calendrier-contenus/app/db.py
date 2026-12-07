@@ -86,6 +86,9 @@ def moteur():
         _moteur = create_engine(url, **kw)
         meta.create_all(_moteur)
         with _moteur.begin() as cx:
+            if _moteur.dialect.name == 'postgresql':
+                from sqlalchemy import text
+                cx.execute(text('select pg_advisory_xact_lock(7240512)'))  # un seul remplissage initial
             if cx.execute(select(func.count()).select_from(videos)).scalar() == 0:
                 _seed(cx)
             if _moteur.dialect.name == 'postgresql':
