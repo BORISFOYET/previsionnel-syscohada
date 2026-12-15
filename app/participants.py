@@ -121,6 +121,12 @@ def participant_connecte(request):
     return p
 
 
+def _liaison_recente(p, ctx, minutes=15):
+    le = p.get('appareil_le')
+    return bool(le) and (p.get('appareil_info') or '') == ctx['navigateur'][:300] and \
+        (db.maintenant() - le).total_seconds() < minutes * 60
+
+
 def _page_connexion(request, erreur='', code='', telephone='', statut=200):
     return tpl.TemplateResponse(request, 'participants_connexion.html',
                                 {'erreur': erreur, 'code': code, 'telephone': telephone, 'contact': CONTACT}, status_code=statut)
@@ -152,6 +158,10 @@ def connexion(request: Request, code: str = Form(''), telephone: str = Form(''))
         return _page_connexion(request, f"Cet accès est suspendu. Contactez ACCOUNT'S au {CONTACT}.", code, telephone, 403)
     jeton = request.cookies.get(C_APPAREIL)
     nouveau_jeton = None
+    if p['appareil'] and db.empreinte(jeton) != p['appareil'] and _liaison_recente(p, ctx):
+        # Double envoi du formulaire juste après la 1re liaison (réseau lent) : le navigateur n'a gardé
+        # que la dernière réponse, donc pas le bon jeton. Même navigateur, quelques minutes : on relie.
+        p = {**p, 'appareil': None}
     if not p['appareil']:  # première connexion : l'accès est lié à cet appareil
         if not jeton:
             jeton = nouveau_jeton = secrets.token_urlsafe(32)
