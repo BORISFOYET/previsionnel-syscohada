@@ -160,18 +160,18 @@ def generer(participant, formation_cfg, cabinet, url_verification, signature=Non
     if signature:
         try:
             ir = ImageReader(io.BytesIO(signature))
-            iw, ih = ir.getSize(); h_ = 95; w_ = min(300, iw * h_ / ih)
-            cv.drawImage(ir, W - 70 - w_, ys - 100, w_, w_ * ih / iw, mask='auto')
+            iw, ih = ir.getSize(); w_ = min(280, iw * 95 / ih); h_ = w_ * ih / iw
+            cv.drawImage(ir, W - 55 - w_, ys - 35 - h_ / 2, w_, h_, mask='auto')
         except Exception:
             pass
 
     # QR code de vérification
     qr = QrCodeWidget(url_verification); qr.barLevel = 'M'
-    b = qr.getBounds(); taille = 62
+    b = qr.getBounds(); taille = 56
     d = Drawing(taille, taille, transform=[taille / (b[2] - b[0]), 0, 0, taille / (b[3] - b[1]), 0, 0]); d.add(qr)
-    renderPDF.draw(d, cv, W - 50 - taille, 128)
+    renderPDF.draw(d, cv, W - 50 - taille, H - 172)  # sous le numéro, en haut à droite
     cv.setFont('Att', 7); cv.setFillColor(GRIS)
-    cv.drawRightString(W - 50, 120, 'Vérifier cette attestation')
+    cv.drawRightString(W - 50, H - 180, 'Vérifier cette attestation')
 
     # pied de page
     cv.setStrokeColor(HexColor('#111111')); cv.setLineWidth(1.4)
