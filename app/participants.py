@@ -34,7 +34,7 @@ tpl = Jinja2Templates(directory=ICI / 'templates')
 router = APIRouter(prefix='/participants')
 
 EVENEMENTS = {'connexion': 'Connexion', 'appareil_lie': 'Appareil lié', 'generation': 'Prévisionnel généré',
-              'attestation': 'Attestation téléchargée', 'refus_code': 'Code inconnu', 'refus_telephone': 'Mauvais téléphone',
+              'attestation': 'Attestation téléchargée', 'document': 'Document téléchargé', 'refus_code': 'Code inconnu', 'refus_telephone': 'Mauvais téléphone',
               'refus_bloque': 'Accès bloqué', 'refus_appareil': 'Autre appareil refusé', 'refus_societe': 'Autre société refusée',
               'refus_admin': 'Mot de passe admin faux', 'admin_reinit_appareil': 'Admin : appareil libéré',
               'admin_reinit_societe': 'Admin : société libérée', 'admin_bloquer': 'Admin : bloqué',
@@ -237,6 +237,30 @@ def mon_attestation(request: Request):
     return _pdf_attestation(request, p)
 
 
+TYPES_MIME = {'.pdf': 'application/pdf', '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+              '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+              '.pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation'}
+
+
+@router.get('/document/{cle}')
+def document(request: Request, cle: str):
+    """Documents du séminaire : chiffrés dans le dépôt (public), déchiffrés ici pour un participant connecté."""
+    p = participant_connecte(request)
+    if not p:
+        return RedirectResponse('/participants', 303)
+    doc = next((d for o in formation(p['formation']).get('outils', []) for d in o.get('documents', []) if d['cle'] == cle), None)
+    chemin = ICI / 'data' / 'documents' / f'{cle}.bin'
+    cle_dechiffrement = os.environ.get('DOCUMENTS_KEY')
+    if not doc or not chemin.exists() or not cle_dechiffrement:
+        return PlainTextResponse('Document indisponible.', 404)
+    from cryptography.fernet import Fernet
+    contenu_ = Fernet(cle_dechiffrement.encode()).decrypt(chemin.read_bytes())
+    db.noter('document', p['id'], doc['titre'], **contexte_req(request))
+    ext = Path(doc['fichier']).suffix.lower()
+    return Response(contenu_, media_type=TYPES_MIME.get(ext, 'application/octet-stream'),
+                    headers={'Content-Disposition': f'attachment; filename="{doc["fichier"]}"'})
+
+
 @router.get('/verifier/{num}', response_class=HTMLResponse)
 def verifier(request: Request, num: str):
     p = f = None
@@ -261,8 +285,9 @@ def message_invitation(request, p):
     f = formation(p['formation'])
     return (f"Bonjour {p['nom']},\n\n"
             f"Merci d'avoir participé au {f['titre'].lower()} d'ACCOUNT'S du {f['date_texte']}. "
-            "Comme promis, votre espace participant est prêt. Vous y trouverez votre attestation de formation "
-            "et votre accès personnel au prévisionnel financier SYSCOHADA.\n\n"
+            "Comme promis, votre espace participant est prêt. Vous y trouverez votre attestation de formation, "
+            "votre accès personnel au prévisionnel financier SYSCOHADA et tous les supports du séminaire "
+            "(cas pratique NOVAGRI : business plan, prévisionnel, pitch, réponse de la banque).\n\n"
             f"Lien : {url_site(request)}/participants\n"
             f"Votre code personnel : {p['code']}\n\n"
             "Connectez-vous avec ce code et votre numéro de téléphone. Attention : l'accès est strictement personnel "

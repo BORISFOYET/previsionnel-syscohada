@@ -112,6 +112,9 @@ apparaît dans la page admin.
 - **Admin** (`/participants/admin`, mot de passe `ADMIN_PARTICIPANTS`) : ajout des participants (une ligne
   « NOM ; téléphone ; e-mail »), codes, boutons WhatsApp et e-mail avec message prérempli (rien n'est envoyé
   automatiquement), libérer l'appareil, libérer la société, nouveau code, bloquer, civilité, journal.
+- **Documents du séminaire** (outil de type `documents`) : fichiers chiffrés (Fernet) dans `app/data/documents/*.bin`,
+  déchiffrés par `/participants/document/<clé>` pour un participant connecté, avec la clé `DOCUMENTS_KEY` (variable
+  Vercel). Sans la clé, les fichiers du dépôt public sont illisibles.
 - Aucune donnée de participant n'est dans le dépôt.
 
 Variables : `PARTICIPANTS_DATABASE_URL` (Supabase, pooler transaction port 6543, rôle `participants_app`),

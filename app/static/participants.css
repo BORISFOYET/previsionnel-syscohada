@@ -57,4 +57,9 @@ tr:last-child td{border-bottom:0}
 details summary{cursor:pointer;font-weight:600;color:var(--violet);font-size:13px}
 pre.msg{white-space:pre-wrap;font-family:inherit;font-size:13px;background:var(--fond);border:1px solid var(--bord);border-radius:8px;padding:10px;margin:8px 0}
 footer{text-align:center;color:var(--gris);font-size:12px;padding:24px 16px}
+.large-carte{grid-column:1/-1}
+.docs{list-style:none;margin:8px 0 0;padding:0}
+.docs li{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--bord)}
+.docs li b{display:block;font-weight:600;font-size:14px}
+.docs .bouton{min-width:72px}
 @media (max-width:720px){.entete nav .mini{display:none}.grille2{grid-template-columns:1fr}h1{font-size:22px}main{padding:24px 16px 48px}.etroit{margin:24px auto}}
