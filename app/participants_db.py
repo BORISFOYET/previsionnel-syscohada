@@ -58,8 +58,16 @@ fichiers = Table(  # fichiers privés déposés depuis l'admin (signature et cac
 ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'  # sans 0/O ni 1/I
 
 
+class NonConfiguree(RuntimeError):
+    pass
+
+
 def _url():
-    url = os.environ.get('PARTICIPANTS_DATABASE_URL', 'sqlite:///participants.db')
+    url = os.environ.get('PARTICIPANTS_DATABASE_URL')
+    if not url:
+        if os.environ.get('VERCEL'):  # disque non persistant : on refuse plutôt que de perdre les accès
+            raise NonConfiguree('PARTICIPANTS_DATABASE_URL manquante')
+        url = 'sqlite:///participants.db'
     if url.startswith('postgres://'):
         url = 'postgresql://' + url[len('postgres://'):]
     if url.startswith('postgresql://'):

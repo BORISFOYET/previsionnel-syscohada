@@ -89,6 +89,12 @@ async def generer(request: Request, donnees: str = Form(...), logo: UploadFile |
         'X-Resume': base64.b64encode(json.dumps(resume).encode()).decode()})
 
 
+@app.exception_handler(participants.db.NonConfiguree)
+def participants_non_configure(request, exc):
+    return HTMLResponse("<p style='font-family:sans-serif;padding:40px'>Espace participants en cours de mise en service. "
+                        "Réessayez dans quelques minutes.</p>", 503)
+
+
 @app.get('/sante')
 def sante():
     return {'ok': True, 'pays': len(PAYS), 'demo': licences.DEMO}
