@@ -634,7 +634,11 @@ def remplir(cfg, ctx):
                       "Le plan financier, les tableaux d'amortissement et les bilans en sont issus par formules.").font = Font(name='Calibri', size=10, italic=True)
     if theme.get('marque'):
         tdm.cell(fin_ + 1, 2, theme['marque']).font = Font(name='Calibri', size=9, italic=True, color='FF808080')
-    tdm.print_area = f'A1:M{fin_ + 2}'
+    if theme.get('filigrane'):
+        tdm.cell(fin_ + 2, 2, theme['filigrane']).font = Font(name='Calibri', size=9, bold=True, color='FF808080')
+        wb_ = tdm.parent
+        wb_.properties.creator = theme['filigrane']; wb_.properties.description = theme['filigrane']
+    tdm.print_area = f'A1:M{fin_ + 3}'
     if theme.get('logo'):
         try:
             from openpyxl.drawing.image import Image as XLImage
@@ -669,6 +673,8 @@ def remplir(cfg, ctx):
                         c.number_format = c.number_format.replace('XAF', dev)
         if theme.get('marque'):
             ws.oddFooter.left.text = theme['marque']; ws.oddFooter.left.size = 8
+        if theme.get('filigrane'):  # licence nominative (espace participants) : nom imprimé en tête de chaque page
+            ws.oddHeader.center.text = theme['filigrane']; ws.oddHeader.center.size = 8; ws.oddHeader.center.color = '808080'
     for n in masques:
         wb[n].sheet_state = 'hidden'
     wb.active = 0

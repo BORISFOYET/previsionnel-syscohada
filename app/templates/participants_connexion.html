@@ -1,0 +1,20 @@
+{% extends "participants_base.html" %}
+{% block titre %}Connexion{% endblock %}
+{% block contenu %}
+<div class="etroit">
+  <div class="sur">Espace participants</div>
+  <h1>Accédez à vos outils</h1>
+  <p class="sous">Saisissez le code personnel reçu sur WhatsApp et votre numéro de téléphone.</p>
+  <form class="carte" method="post" action="/participants/connexion">
+    {% if erreur %}<div class="alerte erreur">{{ erreur }}</div>{% endif %}
+    <div class="champ"><label for="code">Code personnel</label>
+      <input id="code" name="code" value="{{ code }}" placeholder="BP-XXXX-XXXX" autocomplete="off" autocapitalize="characters" required></div>
+    <div class="champ"><label for="telephone">Numéro de téléphone</label>
+      <input id="telephone" name="telephone" value="{{ telephone }}" placeholder="6XX XX XX XX" inputmode="tel" autocomplete="tel" required>
+      <p class="aide">Le numéro donné lors de votre inscription au séminaire.</p></div>
+    <button class="bouton large" type="submit">Se connecter</button>
+    <p class="aide" style="margin-top:16px">Votre accès est personnel : il se lie à cet appareil dès la première connexion et ne fonctionnera pas ailleurs.</p>
+  </form>
+  <p class="aide" style="text-align:center;margin-top:16px">Un problème ? WhatsApp ACCOUNT'S : {{ contact }}</p>
+</div>
+{% endblock %}

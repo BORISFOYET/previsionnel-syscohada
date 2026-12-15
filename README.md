@@ -92,3 +92,28 @@ Le pixel Meta suit `PageView`, `ViewContent`, `Lead` (candidat retenu) et `Initi
 Les textes et les infos pratiques (date, lieu, places, prix, code promo, lien Chariow, vidéo YouTube, WhatsApp) sont dans `app/content/seminaire.yml`. Ils se modifient sans code sur [app.pagescms.org](https://app.pagescms.org) : ouvrir le dépôt `previsionnel-syscohada`, branche `main`, puis « Page séminaire ». Chaque enregistrement crée un commit sur `main`, et Vercel remet la page en ligne en une à deux minutes. Configuration : `.pages.yml`.
 
 Dans les textes : `**mots**` met en gras, `*mots*` met en couleur dans les titres, et `{places}`, `{debut}`, `{lieu}`, `{nb_lancement}` sont remplacés automatiquement. Les variables d'environnement `SEMINAIRE_*`, si elles sont définies, restent prioritaires sur le fichier.
+
+## Espace participants des séminaires (`/participants`)
+
+Espace privé pour les participants d'un séminaire : chacun reçoit un **code personnel** (ex. `BP-7KQ2-M9XA`).
+Il se connecte avec ce code **et son numéro de téléphone** ; à la première connexion, l'accès est **lié à cet
+appareil** (cookie aléatoire, seule son empreinte est gardée en base). Un autre appareil est refusé et la tentative
+apparaît dans la page admin.
+
+- Outils de l'espace : définis dans `app/content/participants.yml` (formation, liste des outils, textes de
+  l'attestation, pied de page du cabinet). Ajouter un outil = ajouter une entrée `outils` (types `previsionnel`,
+  `attestation`, `lien`, `bientot`).
+- **Prévisionnel** (`/participants/previsionnel`) : le même outil que l'accès Chariow, verrouillé sur la première
+  société générée ; l'Excel (en-tête de chaque onglet, propriétés du fichier, sommaire) et le PDF (filigrane
+  diagonal + pied de page) portent « Licence nominative : NOM ».
+- **Attestation de formation** (`/participants/attestation`) : PDF d'après le modèle ACCOUNT'S SARL, sans date de
+  naissance ni CNI, avec un numéro unique et un QR code vers `/participants/verifier/<numéro>` (page publique de
+  vérification). La signature et le cachet se déposent depuis l'admin (gardés en base, pas dans ce dépôt public).
+- **Admin** (`/participants/admin`, mot de passe `ADMIN_PARTICIPANTS`) : ajout des participants (une ligne
+  « NOM ; téléphone ; e-mail »), codes, boutons WhatsApp et e-mail avec message prérempli (rien n'est envoyé
+  automatiquement), libérer l'appareil, libérer la société, nouveau code, bloquer, civilité, journal.
+- Aucune donnée de participant n'est dans le dépôt.
+
+Variables : `PARTICIPANTS_DATABASE_URL` (Supabase, pooler transaction port 6543, rôle `participants_app`),
+`PARTICIPANTS_SCHEMA=participants`, `ADMIN_PARTICIPANTS`, `SECRET_KEY` (obligatoire), `URL_SITE` (facultatif).
+Tests : `python -m pytest -q tests/test_participants.py`.

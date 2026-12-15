@@ -1,0 +1,57 @@
+# Espace participants : formations et outils mis à disposition.
+# Les participants eux-mêmes (noms, téléphones, codes) sont en base de données, jamais dans ce fichier.
+
+formations:
+  sbp-2026-12-12:
+    titre: Séminaire Business plan
+    sous_titre: Construire un business plan crédible pour obtenir un financement
+    date: 2026-12-12
+    date_texte: samedi 12 décembre 2026
+    lieu: Akwa, Douala
+    formateur: Rodney FOTSING
+    prefixe_code: BP
+    # Attestation de formation (modèle : attestation de stage ACCOUNT'S SARL)
+    attestation:
+      titre: Attestation de formation
+      numero_prefixe: ACC-SBP-2026
+      fait_le: 12 décembre 2026
+      contenu: >-
+        l'étude de marché, la construction de l'offre et du prix, le prévisionnel financier
+        selon le SYSCOHADA et la présentation du dossier aux financeurs (banque, investisseur, subvention, associé)
+    # Outils promis aux participants, affichés dans l'espace dans cet ordre.
+    # type : previsionnel | attestation | lien | bientot
+    outils:
+      - type: previsionnel
+        titre: Prévisionnel financier SYSCOHADA
+        description: >-
+          Votre accès personnel à l'outil de prévisionnel en ligne : Excel en formules et plan financier PDF
+          sur 5 exercices, pour une société de l'un des 17 pays OHADA.
+      - type: attestation
+        titre: Attestation de formation
+        description: Votre attestation nominative, à télécharger en PDF et à joindre à votre CV ou à votre dossier.
+      - type: bientot
+        titre: Autres outils du séminaire
+        description: Les autres outils promis seront ajoutés ici prochainement. Vous serez prévenu sur WhatsApp.
+
+# Pied de page de l'attestation (repris du papier à en-tête ACCOUNT'S SARL)
+cabinet:
+  nom: ACCOUNT'S SARL
+  ville: Akwa – Douala
+  email: contact@accounts-diaspo.com
+  signataire: Rodney FOTSING
+  signataire_qualite: Gérant
+  signataire_lignes:
+    - Business creation consultant
+    - Expert-comptable Mémorialiste (Paris)
+    - Associé – gérant ACCOUNT'S SARL
+  presentation: cabinet de conseil international, spécialisé en stratégies de gestion, organisation et marketing
+  pied_gauche:
+    - "Account's Agency Sarl : Stratégie en gestion, organisation et marketing."
+    - 3e étage Immeuble côté DG MTN Cameroun SA
+    - "Lieu-dit : « Krystal palace », Akwa - Douala"
+    - "NIU : M72318532731S ; RC/DLA/2023/B/4465"
+  pied_droite:
+    - "Boîte Postale : 5389 Douala – Cameroun"
+    - "E-mail : contact@accounts-diaspo.com"
+    - "Tél : +237 681 48 22 49"
+    - "+237 694 53 10 12"

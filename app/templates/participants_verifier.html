@@ -1,0 +1,20 @@
+{% extends "participants_base.html" %}
+{% block titre %}Vérification d'attestation{% endblock %}
+{% block contenu %}
+<div class="etroit">
+  <div class="sur">Vérification d'attestation</div>
+  {% if p %}
+  <h1>Attestation authentique</h1>
+  <div class="carte" style="margin-top:20px">
+    <div class="alerte ok">Cette attestation a bien été délivrée par ACCOUNT'S SARL.</div>
+    <p><span class="mini">Numéro</span><br><b class="code">{{ num }}</b></p>
+    <p><span class="mini">Participant</span><br><b>{{ (p.civilite ~ ' ' ~ p.nom)|trim }}</b></p>
+    <p><span class="mini">Formation</span><br><b>{{ f.titre }}</b>{% if f.sous_titre %} — {{ f.sous_titre }}{% endif %}</p>
+    <p style="margin:0"><span class="mini">Date et lieu</span><br><b>{{ f.date_texte }}</b>, {{ f.lieu }}</p>
+  </div>
+  {% else %}
+  <h1>Attestation introuvable</h1>
+  <div class="carte" style="margin-top:20px"><div class="alerte erreur" style="margin:0">Aucune attestation ACCOUNT'S ne porte le numéro {{ num }}.</div></div>
+  {% endif %}
+</div>
+{% endblock %}
