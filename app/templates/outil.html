@@ -1,10 +1,11 @@
 {% extends "base.html" %}
 {% block titre %}Mon prévisionnel{% endblock %}
-{% block entete %}<a href="/deconnexion">Se déconnecter</a>{% endblock %}
+{% block entete %}{% if espace %}<a href="/participants">← Mon espace participant</a>{% else %}<a href="/deconnexion">Se déconnecter</a>{% endif %}{% endblock %}
 {% block contenu %}
 <h1>Mon prévisionnel financier</h1>
 <p class="sous">Remplissez les rubriques, puis téléchargez votre prévisionnel Excel (en formules, modifiable) et le plan financier en PDF. Les montants sont hors taxes, dans la devise du pays.</p>
-{% if societe_liee %}<div class="info">Cette licence est liée à la société <b>{{ societe_liee }}</b>. Vous pouvez régénérer son prévisionnel autant de fois que nécessaire.</div>{% endif %}
+{% if espace %}<div class="info">Accès personnel de <b>{{ espace }}</b>, offert aux participants du séminaire. {% if societe_liee %}Il est lié à la société <b>{{ societe_liee }}</b> : vous pouvez régénérer son prévisionnel autant de fois que nécessaire.{% else %}Il sera lié à la première société pour laquelle vous générerez un prévisionnel : vérifiez bien la raison sociale.{% endif %} Les fichiers portent votre nom.</div>
+{% elif societe_liee %}<div class="info">Cette licence est liée à la société <b>{{ societe_liee }}</b>. Vous pouvez régénérer son prévisionnel autant de fois que nécessaire.</div>{% endif %}
 
 <form id="f" novalidate>
 <details class="carte" open><summary><span class="num">1</span><h2>Votre société</h2></summary>
@@ -166,7 +167,7 @@ $('f').onsubmit = async e => {
   if ($('logo').files[0]) fd.append('logo', $('logo').files[0]);
   $('go').disabled = true; $('go').textContent = 'Génération en cours…';
   try {
-    const r = await fetch('/generer', {method: 'POST', body: fd});
+    const r = await fetch('{{ action_generer or "/generer" }}', {method: 'POST', body: fd});
     if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.erreur || 'Erreur pendant la génération.'); }
     const blob = await r.blob(); const nom = (r.headers.get('Content-Disposition') || '').match(/filename="(.+)"/)?.[1] || 'previsionnel.zip';
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nom; a.click();

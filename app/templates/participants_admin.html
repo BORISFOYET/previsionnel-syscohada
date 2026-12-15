@@ -1,0 +1,96 @@
+{% extends "participants_base.html" %}
+{% block titre %}Admin participants{% endblock %}
+{% block nav %}<a href="/participants/admin/deconnexion">Se déconnecter</a>{% endblock %}
+{% block contenu %}
+<div class="sur">Administration</div>
+<h1>Participants</h1>
+<p class="sous">{{ liste|length }} accès. Les codes ne sont envoyés à personne automatiquement : utilisez les boutons WhatsApp ou e-mail pour les envoyer vous-même.</p>
+{% if ok %}<div class="alerte ok">{{ ok }}</div>{% endif %}
+
+<div class="carte tab">
+<table>
+<tr><th>Participant</th><th>Code</th><th>Accès</th><th>Prévisionnel</th><th>Activité</th><th>Actions</th></tr>
+{% for p in liste %}
+<tr id="p{{ p.id }}">
+  <td><b>{{ (p.civilite ~ ' ' ~ p.nom)|trim }}</b><div class="mini">+{{ p.telephone }}</div><div class="mini">{{ p.email }}</div></td>
+  <td><span class="code">{{ p.code }}</span><div class="mini">Attestation {{ p.num }}</div></td>
+  <td>
+    {% if p.statut != 'actif' %}<span class="puce rouge">Bloqué</span>
+    {% elif p.appareil %}<span class="puce vert">Appareil lié</span><div class="mini">le {{ p.appareil_le|local }}</div><div class="mini" title="{{ p.appareil_info }}">{{ p.appareil_info|appareil }}</div>
+    {% else %}<span class="puce">Jamais connecté</span>{% endif %}
+    {% if p.refus %}<div style="margin-top:4px"><span class="puce ambre">{{ p.refus }} tentative{{ 's' if p.refus > 1 }} refusée{{ 's' if p.refus > 1 }}</span></div>{% endif %}
+  </td>
+  <td>{% if p.societe %}<b>{{ p.societe }}</b><div class="mini">lié le {{ p.societe_le|local }}</div>{% else %}<span class="mini">Pas encore lié</span>{% endif %}
+      <div class="mini">{{ p.nb_generations }} génération{{ 's' if p.nb_generations > 1 }}</div></td>
+  <td><div class="mini">{{ p.nb_connexions }} connexion{{ 's' if p.nb_connexions > 1 }}</div>{% if p.derniere_connexion %}<div class="mini">dernière : {{ p.derniere_connexion|local }}</div>{% endif %}</td>
+  <td>
+    <div class="actions">
+      <a class="bouton petit" href="{{ p.wa }}" target="_blank" rel="noopener">WhatsApp</a>
+      {% if p.mail %}<a class="bouton petit second" href="{{ p.mail }}">E-mail</a>{% endif %}
+      <a class="bouton petit second" href="/participants/admin/attestation/{{ p.id }}">Attestation</a>
+    </div>
+    <details style="margin-top:8px"><summary>Gérer</summary>
+      <pre class="msg">{{ p.message }}</pre>
+      <div class="actions">
+        {% if p.appareil %}<form method="post" action="/participants/admin/action"><input type="hidden" name="pid" value="{{ p.id }}"><button class="bouton petit second" name="action" value="reinit_appareil">Libérer l'appareil</button></form>{% endif %}
+        {% if p.societe %}<form method="post" action="/participants/admin/action" onsubmit="return confirm('Libérer la société {{ p.societe }} ? Le participant pourra générer le prévisionnel d\'une autre société.')"><input type="hidden" name="pid" value="{{ p.id }}"><button class="bouton petit second" name="action" value="reinit_societe">Libérer la société</button></form>{% endif %}
+        <form method="post" action="/participants/admin/action" onsubmit="return confirm('Créer un nouveau code ? L\'ancien ne fonctionnera plus.')"><input type="hidden" name="pid" value="{{ p.id }}"><button class="bouton petit second" name="action" value="nouveau_code">Nouveau code</button></form>
+        {% if p.statut == 'actif' %}<form method="post" action="/participants/admin/action"><input type="hidden" name="pid" value="{{ p.id }}"><button class="bouton petit danger" name="action" value="bloquer">Bloquer</button></form>
+        {% else %}<form method="post" action="/participants/admin/action"><input type="hidden" name="pid" value="{{ p.id }}"><button class="bouton petit" name="action" value="debloquer">Débloquer</button></form>{% endif %}
+      </div>
+      <form method="post" action="/participants/admin/action" class="fiche" style="margin-top:10px">
+        <input type="hidden" name="pid" value="{{ p.id }}"><input type="hidden" name="action" value="modifier"><input type="hidden" name="valeur">
+        <div class="grille2" style="gap:8px">
+          <select data-k="civilite"><option value="" {{ 'selected' if not p.civilite }}>Civilité : aucune</option><option {{ 'selected' if p.civilite == 'M.' }}>M.</option><option {{ 'selected' if p.civilite == 'Mme' }}>Mme</option></select>
+          <input data-k="nom" value="{{ p.nom }}" aria-label="Nom">
+          <input data-k="telephone" value="+{{ p.telephone }}" aria-label="Téléphone">
+          <input data-k="email" value="{{ p.email }}" aria-label="E-mail">
+        </div>
+        <button class="bouton petit second" style="margin-top:8px">Enregistrer la fiche</button>
+      </form>
+    </details>
+  </td>
+</tr>
+{% else %}
+<tr><td colspan="6" class="mini">Aucun participant. Ajoutez-les ci-dessous.</td></tr>
+{% endfor %}
+</table>
+</div>
+
+<div class="grille2" style="margin-top:24px">
+  <form class="carte" method="post" action="/participants/admin/ajouter">
+    <h2>Ajouter des participants</h2>
+    <p class="aide" style="margin-bottom:12px">Une ligne par personne : NOM ; téléphone ; e-mail. Un code est créé pour chacun. Les numéros déjà présents sont ignorés.</p>
+    {% if formations|length > 1 %}<div class="champ"><select name="formation_cle">{% for k, f in formations.items() %}<option value="{{ k }}">{{ f.titre }} · {{ f.date_texte }}</option>{% endfor %}</select></div>{% endif %}
+    <div class="champ"><textarea name="lignes" rows="5" placeholder="DUPONT JEAN ; +237 6XX XX XX XX ; jean@exemple.com"></textarea></div>
+    <button class="bouton">Ajouter</button>
+  </form>
+  <div class="carte">
+    <h2>Signature et cachet</h2>
+    <p class="aide" style="margin-bottom:12px">Image (PNG transparent de préférence) apposée en bas à droite des attestations. Elle est gardée en base, pas dans le code public du site.
+      {% if signature %}<b>Une signature est enregistrée.</b>{% else %}<b>Aucune pour l'instant</b> : l'attestation laisse un espace pour signer à la main.{% endif %}</p>
+    <form method="post" action="/participants/admin/signature" enctype="multipart/form-data" class="actions">
+      <input type="file" name="fichier" accept="image/png,image/jpeg" required style="flex:1;min-width:200px">
+      <button class="bouton">Enregistrer</button>
+    </form>
+    {% if signature %}<form method="post" action="/participants/admin/signature" style="margin-top:8px"><button class="bouton petit danger" name="supprimer" value="1">Retirer la signature</button></form>{% endif %}
+  </div>
+</div>
+
+<h2 style="margin:32px 0 12px">Journal</h2>
+<div class="carte tab">
+<table>
+<tr><th>Date</th><th>Participant</th><th>Évènement</th><th>Détail</th><th>Appareil</th></tr>
+{% for e in journal %}
+<tr><td class="mini" style="white-space:nowrap">{{ e.le|local }}</td><td>{{ e.nom or '—' }}</td>
+<td>{% if e.type.startswith('refus') %}<span class="puce ambre">{{ e.type|evenement }}</span>{% else %}{{ e.type|evenement }}{% endif %}</td>
+<td class="mini">{{ e.detail }}</td><td class="mini" title="{{ e.navigateur }}">{{ e.navigateur|appareil }}{% if e.ip %} · {{ e.ip }}{% endif %}</td></tr>
+{% else %}<tr><td colspan="5" class="mini">Rien pour l'instant.</td></tr>{% endfor %}
+</table>
+</div>
+<script>
+document.querySelectorAll('form.fiche').forEach(f => f.onsubmit = () => {
+  f.valeur.value = JSON.stringify(Object.fromEntries([...f.querySelectorAll('[data-k]')].map(i => [i.dataset.k, i.value])));
+});
+</script>
+{% endblock %}

@@ -338,6 +338,18 @@ class Rendu:
                     cv.drawImage(ir, xs[c], ys[r] - h_, w_, h_, mask='auto')
             except Exception:
                 pass
+        fil = self.theme.get('filigrane')
+        if fil:  # licence nominative : filigrane diagonal discret + mention en pied de page
+            cv.saveState()
+            court = fil.split(' — ')[0]
+            from reportlab.pdfbase.pdfmetrics import stringWidth
+            t = min(30, 0.7 * min(W, Hh) / max(1, stringWidth(court, 'Carlito-B', 1)))
+            cv.setFillColorRGB(0.2, 0.11, 0.47, alpha=0.08); cv.setFont('Carlito-B', t)
+            for dy in (-Hh / 3, 0, Hh / 3):
+                cv.saveState(); cv.translate(W / 2, Hh / 2 + dy); cv.rotate(30 if not paysage else 15)
+                cv.drawCentredString(0, 0, court); cv.restoreState()
+            cv.restoreState()
+            cv.setFillColorRGB(0.5, 0.5, 0.5); cv.setFont('Carlito-I', 7); cv.drawRightString(W - marge, 12, fil)
         marque = self.theme.get('marque')
         if marque:
             cv.setFillColorRGB(0.5, 0.5, 0.5); cv.setFont('Carlito-I', 7); cv.drawString(marge, 12, marque)

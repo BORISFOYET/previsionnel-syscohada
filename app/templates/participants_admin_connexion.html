@@ -1,0 +1,14 @@
+{% extends "participants_base.html" %}
+{% block titre %}Admin{% endblock %}
+{% block contenu %}
+<div class="etroit">
+  <div class="sur">Administration</div>
+  <h1>Espace participants</h1>
+  <p class="sous">Réservé à l'équipe ACCOUNT'S.</p>
+  <form class="carte" method="post" action="/participants/admin/connexion">
+    {% if erreur %}<div class="alerte erreur">{{ erreur }}</div>{% endif %}
+    <div class="champ"><label for="mdp">Mot de passe</label><input id="mdp" name="mot_de_passe" type="password" required autofocus></div>
+    <button class="bouton large" type="submit">Entrer</button>
+  </form>
+</div>
+{% endblock %}
