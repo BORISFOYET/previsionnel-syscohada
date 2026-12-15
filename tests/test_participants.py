@@ -26,8 +26,8 @@ from tests.test_generation import DONNEES  # noqa: E402
 db.reinitialiser()
 
 
-def client():
-    return TestClient(app, base_url='http://test')
+def client(navigateur='testclient'):
+    return TestClient(app, base_url='http://test', headers={'user-agent': navigateur})
 
 
 def admin():
@@ -55,7 +55,7 @@ def test_parcours_complet():
     assert db.par_id(p1['id'])['appareil']
 
     # un autre appareil est refusé
-    autre = client()
+    autre = client('Autre navigateur')
     r = autre.post('/participants/connexion', data={'code': p1['code'], 'telephone': '+237600000001'})
     assert r.status_code == 403 and 'autre appareil' in r.text
     # le même appareil peut se reconnecter après déconnexion
@@ -115,3 +115,23 @@ def test_admin_protege():
     # cookie falsifié refusé
     c.cookies.set('acc_part', 'eyJwIjogMX0.faux', path='/participants')
     assert 'Se connecter' in c.get('/participants').text
+
+
+def test_double_envoi_apres_liaison():
+    """Réseau lent : 2 envois du formulaire, le navigateur ne garde que la 2e réponse (pas le 1er jeton)."""
+    a = admin()
+    a.post('/participants/admin/ajouter', data={'lignes': 'TEST DOUBLE; 600000009;'})
+    p = next(x for x in db.tous() if x['nom'] == 'TEST DOUBLE')
+    premier = client('Chrome mobile')
+    assert premier.post('/participants/connexion', data={'code': p['code'], 'telephone': '600000009'}).status_code == 200
+    second = client('Chrome mobile')  # même navigateur, sans le cookie du 1er envoi
+    r = second.post('/participants/connexion', data={'code': p['code'], 'telephone': '600000009'})
+    assert r.status_code == 200 and 'Bienvenue' in r.text
+    assert second.get('/participants/previsionnel').status_code == 200
+    # un autre navigateur reste refusé
+    autre = client('Autre navigateur')
+    assert autre.post('/participants/connexion', data={'code': p['code'], 'telephone': '600000009'}).status_code == 403
+    # passé le délai de grâce, même le même navigateur sans cookie est refusé
+    import datetime as dt
+    db.modifier(p['id'], appareil_le=db.maintenant() - dt.timedelta(minutes=30))
+    assert client('Chrome mobile').post('/participants/connexion', data={'code': p['code'], 'telephone': '600000009'}).status_code == 403
