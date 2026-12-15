@@ -10,6 +10,8 @@ from pathlib import Path
 os.environ['HTTPS'] = '0'
 os.environ['ADMIN_PARTICIPANTS'] = 'secret-admin'
 os.environ['SECRET_KEY'] = 'test'
+import json as _j
+os.environ['DOCUMENTS_KEY'] = _j.load(open('/tmp/t/secrets.json'))['doc_key'] if os.path.exists('/tmp/t/secrets.json') else ''
 _db = Path(tempfile.mkdtemp()) / 'p.db'
 os.environ['PARTICIPANTS_DATABASE_URL'] = f'sqlite:///{_db}'
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -74,6 +76,14 @@ def test_parcours_complet():
     assert db.par_id(p1['id'])['societe'] == 'AGRO PLUS'
     r = c.post('/participants/generer', data={'donnees': json.dumps({**DONNEES, 'societe': 'AUTRE SARL'})})
     assert r.status_code == 403 and 'AGRO PLUS' in r.json()['erreur']
+
+    # documents du séminaire (chiffrés dans le dépôt)
+    if os.environ['DOCUMENTS_KEY']:
+        r = c.get('/participants/document/plan-financier')
+        assert r.status_code == 200 and r.content[:4] == b'%PDF'
+        assert c.get('/participants/document/pitch').content[:2] == b'PK'
+    assert c.get('/participants/document/inconnu').status_code == 404
+    assert client().get('/participants/document/pitch', follow_redirects=False).status_code == 303
 
     # attestation + vérification publique
     r = c.get('/participants/attestation')

@@ -29,9 +29,40 @@ formations:
       - type: attestation
         titre: Attestation de formation
         description: Votre attestation nominative, à télécharger en PDF et à joindre à votre CV ou à votre dossier.
-      - type: bientot
-        titre: Autres outils du séminaire
-        description: Les autres outils promis seront ajoutés ici prochainement. Vous serez prévenu sur WhatsApp.
+      - type: documents
+        titre: Supports et cas pratique NOVAGRI
+        description: >-
+          Tous les documents du séminaire : le cas NOVAGRI SARL traité ensemble, du business plan au dossier
+          de financement présenté à la banque.
+        documents:
+          - cle: bp-theorie
+            titre: Partie théorique du business plan
+            detail: Support du séminaire, de la synthèse à la stratégie marketing (39 diapositives)
+            fichier: BP_NOVAGRI_Partie_theorique.pptx
+          - cle: business-plan
+            titre: Business plan complet NOVAGRI SARL
+            detail: Le business plan rédigé du cas pratique (Word)
+            fichier: BP_NOVAGRI_SARL.docx
+          - cle: saisie-previsionnel
+            titre: Fiche de saisie du prévisionnel
+            detail: Les données du business plan, rubrique par rubrique, à reporter dans l'outil (Word)
+            fichier: Saisie_previsionnel_NOVAGRI_SARL.docx
+          - cle: previsionnel-excel
+            titre: Prévisionnel financier NOVAGRI SARL
+            detail: Le résultat de l'outil, en formules (Excel)
+            fichier: Previsionnel_NOVAGRI_SARL.xlsx
+          - cle: plan-financier
+            titre: Plan financier NOVAGRI SARL
+            detail: Le plan financier prêt à joindre au dossier (PDF, 13 pages)
+            fichier: Plan_financier_NOVAGRI_SARL.pdf
+          - cle: pitch
+            titre: Pitch investisseurs
+            detail: La présentation du projet aux financeurs (13 diapositives)
+            fichier: Pitch_NOVAGRI_Seminaire.pptx
+          - cle: accuse-reception
+            titre: Réponse de la banque et pièces demandées
+            detail: Ce que la banque exige après le dépôt du dossier de crédit (PDF)
+            fichier: Informations_accuse_reception.pdf
 
 # Pied de page de l'attestation (repris du papier à en-tête ACCOUNT'S SARL)
 cabinet:
