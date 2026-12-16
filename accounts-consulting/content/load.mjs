@@ -17,6 +17,10 @@ export const config = {
   address: { en: s.address_en, fr: s.address_fr },
   socials: (s.socials || []).filter((x) => x.url),
   formEndpoint: `https://formsubmit.co/ajax/${s.form_email || s.email}`,
+  offices: (s.offices || []).filter((o) => o.city).map((o) => ({ ...o, tel: String(o.phone || '').replace(/[^+\d]/g, '') })),
+  booking: s.booking_url || '',
+  legal: s.legal || {},
+  gsv: s.google_site_verification || '',
 };
 export const clients = read('clients.json').clients || [];
 export const products = read('products.json').products || [];

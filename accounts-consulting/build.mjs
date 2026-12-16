@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { config, clients, products, team, t, services, industries, insights, homeImages } from './content/load.mjs';
+import { legalPages, LEGAL_UPDATED } from './content/legal.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 // Cache busting: append a short content hash so browsers never keep an old file after an update.
@@ -64,6 +65,13 @@ const socialIcons = {
   TikTok: '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.5 3 2.5 5 6 5"/>',
   YouTube: '<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3V9z"/>',
 };
+// Booking: the booking link from Pages CMS if set, otherwise a WhatsApp chat with a ready-made message.
+const bookUrl = (lang) => config.booking || `https://wa.me/${config.whatsapp}?text=${encodeURIComponent(t[lang].contact.bookMsg)}`;
+const officeName = (o, lang) => `${o.city}, ${lang === 'fr' ? o.country_fr : o.country_en}`;
+const officeList = (lang, withNote = true) => config.offices.map((o) => {
+  const a = lang === 'fr' ? o.address_fr : o.address_en, note = lang === 'fr' ? o.note_fr : o.note_en;
+  return `<li class="office">${icon('pin')}<div><strong>${esc(officeName(o, lang))}</strong>${withNote && note ? ` <small>${esc(note)}</small>` : ''}<span>${a ? esc(a) : t[lang].contact.addressSoon}</span>${o.phone ? `<a href="tel:${o.tel}">${esc(o.phone)}</a>` : ''}</div></li>`;
+}).join('');
 const social = (s) => `<a href="${s.url}" target="_blank" rel="noopener" aria-label="${s.name}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${socialIcons[s.name]}</svg></a>`;
 
 // ---------- layout ----------
@@ -148,10 +156,11 @@ function footer(lang) {
       <li><a href="${href(lang, '/contact/')}">${L.nav.contact}</a></li></ul></div>
     <div><h3>${L.contact.direct}</h3><ul class="contact-list">
       <li>${icon('mail')}<a href="mailto:${config.email}">${config.email}</a></li>
-      ${config.phones.map((p) => `<li>${icon('phone')}<a href="tel:${p.tel}">${p.display}</a></li>`).join('')}
-      <li>${icon('pin')}<span>${config.address[lang]}</span></li></ul></div>
+      <li>${icon('phone')}<a href="https://wa.me/${config.whatsapp}" target="_blank" rel="noopener">${L.contact.whatsapp}</a></li></ul>
+      <h3 class="foot-h3b">${L.footer.offices}</h3><ul class="contact-list offices">${officeList(lang, false)}</ul></div>
   </div>
-  <div class="wrap foot-bottom"><span>© ${year} ACCOUNT'S CONSULTING. ${L.footer.rights}</span><a href="${href(lang === 'en' ? 'fr' : 'en', '/')}">${L.otherLang}</a></div>
+  <div class="wrap foot-bottom"><span>© ${year} ACCOUNT'S CONSULTING. ${L.footer.rights}</span>
+    <nav class="foot-legal" aria-label="Legal"><a href="${href(lang, '/legal-notice/')}">${L.footer.legal}</a><a href="${href(lang, '/privacy/')}">${L.footer.privacy}</a><a href="${href(lang, '/cookies/')}">${L.footer.cookies}</a><a href="${href(lang === 'en' ? 'fr' : 'en', '/')}">${L.otherLang}</a></nav></div>
 </footer>`;
 }
 
@@ -184,8 +193,9 @@ function page({ lang, path, title, description, body, type = 'website', jsonld }
 <script>document.documentElement.classList.add('js')</script>
 <link rel="icon" type="image/png" href="/assets/img/favicon.png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="/assets/fonts/inter-latin-1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/sourceserif4-latin-3.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="${ver('/assets/fonts/fonts.css')}">${config.gsv ? `\n<meta name="google-site-verification" content="${esc(config.gsv)}">` : ''}
 <link rel="stylesheet" href="${ver('/assets/style.css')}">
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>` : ''}
 </head>
@@ -198,6 +208,8 @@ ${footer(lang)}
 <script src="${ver('/assets/main.js')}" defer></script>
 <script src="${ver('/assets/motion.js')}" defer></script>
 ${body.includes('data-tilted') ? `<script src="${ver('/assets/tilted.js')}" defer></script>` : ''}
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>`;
   const file = join(out, prefix(lang), path, path.endsWith('/') ? 'index.html' : '');
@@ -210,7 +222,8 @@ ${body.includes('data-tilted') ? `<script src="${ver('/assets/tilted.js')}" defe
 const ctaBand = (lang) => `
 <section class="cta-band"><div class="wrap cta-in">
   <div><h2>${t[lang].ctaTitle}</h2><p>${t[lang].ctaText}</p></div>
-  <a class="btn btn-light" href="${href(lang, '/contact/')}">${t[lang].nav.contact} ${arrow}</a>
+  <div class="cta-btns"><a class="btn btn-light" href="${href(lang, '/contact/')}">${t[lang].nav.contact} ${arrow}</a>
+  <a class="btn btn-ghost" href="${bookUrl(lang)}" target="_blank" rel="noopener">${t[lang].contact.book}</a></div>
 </div></section>`;
 
 const pageHead = (eyebrow, title, lead, crumbs = '') => `
@@ -513,6 +526,7 @@ ${ctaBand(lang)}`,
     <p class="form-status" role="status" aria-live="polite"></p>
   </form>
   <aside class="side-box contact-side">
+    <div class="book-box"><p>${C.bookText}</p><a class="btn btn-primary btn-block" href="${bookUrl(lang)}" target="_blank" rel="noopener">${C.book}</a></div>
     <h3>${C.direct}</h3>
     <ul class="contact-list">
       <li>${icon('mail')}<a href="mailto:${config.email}">${config.email}</a></li>
@@ -520,12 +534,22 @@ ${ctaBand(lang)}`,
       <li>${icon('phone')}<a href="https://wa.me/${config.whatsapp}" target="_blank" rel="noopener">${C.whatsapp}</a></li>
     </ul>
     <h3>${C.offices}</h3>
-    <ul class="contact-list"><li>${icon('pin')}<span>${config.address[lang]}</span></li></ul>
+    <ul class="contact-list offices">${officeList(lang)}</ul>
     <h3>${C.follow}</h3>
     <div class="socials dark">${config.socials.map(social).join('')}</div>
   </aside>
 </div></section>`,
   });
+
+  // Legal pages
+  for (const lp of legalPages(lang, config)) {
+    page({
+      lang, path: `/${lp.slug}/`, title: lp.title, description: lp.lead,
+      body: `${pageHead('', lp.title, lp.lead, crumbs(lang, [['ACCOUNT\'S', '/'], [lp.title]]))}
+<section class="section"><div class="wrap legal"><p class="updated">${lang === 'fr' ? 'Dernière mise à jour :' : 'Last updated:'} ${fmtDate(LEGAL_UPDATED, lang)}</p>
+<div class="prose">${lp.sections.map(([h, html]) => `<h2>${h}</h2>${html}`).join('\n')}</div></div></section>`,
+    });
+  }
 
   // 404 (English at root only; Vercel serves /404.html)
   if (lang === 'en') {

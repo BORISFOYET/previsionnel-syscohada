@@ -34,5 +34,37 @@
       "url": "https://www.youtube.com/@ACCOUNTS.CONSEIL"
     }
   ],
-  "form_email": "contact@accounts-diaspo.com"
+  "form_email": "contact@accounts-diaspo.com",
+  "offices": [
+    {
+      "city": "Douala",
+      "country_en": "Cameroon",
+      "country_fr": "Cameroun",
+      "address_en": "Rue Drouot, Akwa",
+      "address_fr": "Rue Drouot, Akwa",
+      "phone": "+237 679 843 031",
+      "note_en": "Head office",
+      "note_fr": "Siège"
+    },
+    {
+      "city": "Paris",
+      "country_en": "France",
+      "country_fr": "France",
+      "address_en": "",
+      "address_fr": "",
+      "phone": "+33 7 61 51 91 36",
+      "note_en": "Europe desk",
+      "note_fr": "Antenne Europe"
+    }
+  ],
+  "booking_url": "",
+  "legal": {
+    "company": "ACCOUNT'S SARL",
+    "legal_form": "",
+    "capital": "",
+    "rccm": "",
+    "niu": "",
+    "publisher": ""
+  },
+  "google_site_verification": ""
 }

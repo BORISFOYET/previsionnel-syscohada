@@ -396,3 +396,20 @@ a.card:hover .card-img img { transform: scale(1.05); }
   .hero-bg img, .mq-track { animation: none; }
   .marquee { overflow-x: auto; }
 }
+
+/* Booking, offices, legal pages */
+.cta-btns { display: flex; gap: 12px; flex-wrap: wrap; flex-shrink: 0; }
+.book-box { background: #fff; border-radius: var(--radius); padding: 22px; margin-bottom: 28px; border: 1px solid var(--line, #e6e3ee); }
+.book-box p { margin: 0 0 14px; }
+.contact-list li.office { align-items: flex-start; }
+.contact-list li.office .ic { margin-top: 3px; flex-shrink: 0; }
+.office div { display: flex; flex-direction: column; gap: 2px; }
+.office div small { display: inline; }
+.office span { color: var(--muted); font-size: .95rem; }
+.site-footer .office span { color: inherit; opacity: .75; }
+.site-footer .foot-h3b { margin-top: 26px; }
+.foot-legal { display: flex; gap: 20px; flex-wrap: wrap; }
+.legal { max-width: 820px; }
+.legal .updated { color: var(--muted); font-size: .92rem; margin-bottom: 28px; }
+.legal .prose ul { padding-left: 1.2em; }
+.legal .prose li { margin-bottom: .5em; }

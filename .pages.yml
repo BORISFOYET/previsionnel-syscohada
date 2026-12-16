@@ -963,3 +963,69 @@ content:
       label: Adresse du site
       type: string
       description: À changer quand le nom de domaine sera acheté.
+    - name: offices
+      label: Bureaux
+      type: object
+      list: true
+      fields:
+      - name: city
+        label: Ville
+        type: string
+      - name: country_en
+        label: Pays (anglais)
+        type: string
+      - name: country_fr
+        label: Pays (français)
+        type: string
+      - name: address_en
+        label: Adresse (anglais)
+        type: string
+        description: Laisser vide pour afficher « Adresse sur demande ».
+      - name: address_fr
+        label: Adresse (français)
+        type: string
+      - name: phone
+        label: Téléphone
+        type: string
+      - name: note_en
+        label: Mention (anglais)
+        type: string
+        description: 'Ex. : Head office'
+      - name: note_fr
+        label: Mention (français)
+        type: string
+        description: 'Ex. : Siège'
+    - name: booking_url
+      label: Lien de prise de rendez-vous
+      type: string
+      description: Lien Calendly, Google Agenda, etc. Laisser vide pour que le bouton « Prendre rendez-vous » ouvre WhatsApp.
+    - name: legal
+      label: Informations légales (mentions légales)
+      type: object
+      description: Un champ vide n'est pas affiché.
+      fields:
+      - name: company
+        label: Raison sociale
+        type: string
+      - name: legal_form
+        label: Forme juridique
+        type: string
+        description: 'Ex. : SARL'
+      - name: capital
+        label: Capital social
+        type: string
+        description: 'Ex. : 1 000 000 FCFA'
+      - name: rccm
+        label: Numéro RCCM
+        type: string
+      - name: niu
+        label: NIU
+        type: string
+      - name: publisher
+        label: Directeur de la publication
+        type: string
+    - name: google_site_verification
+      label: Code de vérification Google Search Console
+      type: string
+      description: Le code de la balise HTML proposée par Search Console (seulement la valeur de content).
+
