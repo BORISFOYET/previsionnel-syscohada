@@ -1,0 +1,481 @@
+// Static site generator for ACCOUNT'S CONSULTING. No dependencies: `node build.mjs` writes the site to dist/.
+import { mkdirSync, writeFileSync, rmSync, cpSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { config, clients, products, team, t } from './content/site.mjs';
+import { services } from './content/services.mjs';
+import { industries } from './content/industries.mjs';
+import { insights } from './content/insights.mjs';
+
+const root = dirname(fileURLToPath(import.meta.url));
+const out = join(root, 'dist');
+rmSync(out, { recursive: true, force: true });
+mkdirSync(out, { recursive: true });
+cpSync(join(root, 'assets'), join(out, 'assets'), { recursive: true });
+
+const LANGS = ['en', 'fr'];
+const pages = [];
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const prefix = (lang) => (lang === 'en' ? '' : '/fr');
+const href = (lang, path) => `${prefix(lang)}${path}`;
+const fmtDate = (d, lang) => new Date(d + 'T12:00:00Z').toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+const year = new Date().getFullYear();
+
+const icons = {
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  ledger: '<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  building: '<path d="M4 21V7l8-4 8 4v14M9 21v-5h6v5M8 10h.01M12 10h.01M16 10h.01M8 13.5h.01M16 13.5h.01M2 21h20"/>',
+  cap: '<path d="M2 9l10-5 10 5-10 5L2 9z"/><path d="M6 11v5c2 2 10 2 12 0v-5M22 9v6"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  chevron: '<path d="M6 9l6 6 6-6"/>',
+  ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/>',
+  phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1"/>',
+  pin: '<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+};
+const icon = (name, cls = 'ic') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]}</svg>`;
+const arrow = icon('arrow', 'ic ic-arrow');
+
+const socialIcons = {
+  Facebook: '<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H7v4h3v8h4v-8h3l1-4h-4V8z"/>',
+  Instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
+  TikTok: '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.5 3 2.5 5 6 5"/>',
+  YouTube: '<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3V9z"/>',
+};
+const social = (s) => `<a href="${s.url}" target="_blank" rel="noopener" aria-label="${s.name}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${socialIcons[s.name]}</svg></a>`;
+
+// ---------- layout ----------
+function header(lang, path) {
+  const L = t[lang];
+  const other = lang === 'en' ? 'fr' : 'en';
+  const svcLinks = services.map((s) => `<li><a href="${href(lang, `/services/${s.slug}/`)}">${esc(s[lang].title)}</a></li>`).join('');
+  const indLinks = industries.map((i) => `<li><a href="${href(lang, `/industries/${i.slug}/`)}">${esc(i[lang].title)}</a></li>`).join('');
+  const feat = insights[0];
+  const isActive = (p) => (path.startsWith(p) ? ' aria-current="page"' : '');
+  return `
+<a class="skip" href="#main">${L.skip}</a>
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="${href(lang, '/')}" aria-label="ACCOUNT'S CONSULTING">
+      <img src="/assets/img/logo.png" alt="Account's" width="156" height="32"><span class="brand-sub">CONSULTING</span>
+    </a>
+    <nav class="main-nav" aria-label="Main">
+      <ul>
+        <li class="has-mega"><button class="nav-btn" aria-expanded="false" aria-controls="mega-services"${isActive('/services')}>${L.nav.services}${icon('chevron', 'ic chev')}</button>
+          <div class="mega" id="mega-services"><div class="wrap mega-in">
+            <div class="mega-main">
+              <a class="mega-title" href="${href(lang, '/services/')}">${L.nav.services} ${arrow}</a>
+              <p class="mega-lead">${L.servicesLead}</p>
+              <ul class="mega-list cols-2">${svcLinks}</ul>
+            </div>
+            <aside class="mega-feat">
+              <p class="eyebrow">${L.featured}</p>
+              <a class="feat-link" href="${href(lang, `/insights/${feat.slug}/`)}"><strong>${esc(feat[lang].title)}</strong><span>${esc(feat[lang].excerpt)}</span></a>
+            </aside>
+          </div></div>
+        </li>
+        <li class="has-mega"><button class="nav-btn" aria-expanded="false" aria-controls="mega-industries"${isActive('/industries')}>${L.nav.industries}${icon('chevron', 'ic chev')}</button>
+          <div class="mega" id="mega-industries"><div class="wrap mega-in">
+            <div class="mega-main wide">
+              <a class="mega-title" href="${href(lang, '/industries/')}">${L.nav.industries} ${arrow}</a>
+              <p class="mega-lead">${L.industriesLead}</p>
+              <ul class="mega-list cols-4">${indLinks}</ul>
+            </div>
+          </div></div>
+        </li>
+        <li><a class="nav-link" href="${href(lang, '/insights/')}"${isActive('/insights')}>${L.nav.insights}</a></li>
+        <li><a class="nav-link" href="${href(lang, '/digital-products/')}"${isActive('/digital-products')}>${L.nav.products}</a></li>
+        <li><a class="nav-link" href="${href(lang, '/about/')}"${isActive('/about')}>${L.nav.about}</a></li>
+      </ul>
+    </nav>
+    <div class="bar-right">
+      <a class="lang" href="${href(other, path)}" hreflang="${other}" lang="${other}" title="${t[other].otherLang === 'English' ? 'Français' : 'English'}"><span${lang === 'en' ? ' class="on"' : ''}>EN</span><span class="sep">|</span><span${lang === 'fr' ? ' class="on"' : ''}>FR</span></a>
+      <a class="btn btn-primary btn-sm hide-m" href="${href(lang, '/contact/')}">${L.nav.contact}</a>
+      <button class="burger" aria-expanded="false" aria-controls="mobile-nav" aria-label="${L.menu}"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+  <div class="mobile-nav" id="mobile-nav" hidden>
+    <div class="wrap">
+      <details><summary>${L.nav.services}${icon('chevron', 'ic chev')}</summary><ul><li><a href="${href(lang, '/services/')}">${L.allServices}</a></li>${svcLinks}</ul></details>
+      <details><summary>${L.nav.industries}${icon('chevron', 'ic chev')}</summary><ul><li><a href="${href(lang, '/industries/')}">${L.allIndustries}</a></li>${indLinks}</ul></details>
+      <a class="m-link" href="${href(lang, '/insights/')}">${L.nav.insights}</a>
+      <a class="m-link" href="${href(lang, '/digital-products/')}">${L.nav.products}</a>
+      <a class="m-link" href="${href(lang, '/about/')}">${L.nav.about}</a>
+      <a class="btn btn-primary btn-block" href="${href(lang, '/contact/')}">${L.nav.contact}</a>
+    </div>
+  </div>
+</header>`;
+}
+
+function footer(lang) {
+  const L = t[lang];
+  return `
+<footer class="site-footer">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <img src="/assets/img/logo-white.png" alt="Account's" width="156" height="32"><span class="brand-sub light">CONSULTING</span>
+      <p>${L.tagline}</p>
+      <div class="socials">${config.socials.map(social).join('')}</div>
+    </div>
+    <div><h3>${L.nav.services}</h3><ul>${services.map((s) => `<li><a href="${href(lang, `/services/${s.slug}/`)}">${esc(s[lang].short)}</a></li>`).join('')}</ul></div>
+    <div><h3>${L.footer.company}</h3><ul>
+      <li><a href="${href(lang, '/about/')}">${L.nav.about}</a></li>
+      <li><a href="${href(lang, '/industries/')}">${L.nav.industries}</a></li>
+      <li><a href="${href(lang, '/insights/')}">${L.nav.insights}</a></li>
+      <li><a href="${href(lang, '/digital-products/')}">${L.nav.products}</a></li>
+      <li><a href="${href(lang, '/contact/')}">${L.nav.contact}</a></li></ul></div>
+    <div><h3>${L.contact.direct}</h3><ul class="contact-list">
+      <li>${icon('mail')}<a href="mailto:${config.email}">${config.email}</a></li>
+      ${config.phones.map((p) => `<li>${icon('phone')}<a href="tel:${p.tel}">${p.display}</a></li>`).join('')}
+      <li>${icon('pin')}<span>${config.address[lang]}</span></li></ul></div>
+  </div>
+  <div class="wrap foot-bottom"><span>© ${year} ACCOUNT'S CONSULTING. ${L.footer.rights}</span><a href="${href(lang === 'en' ? 'fr' : 'en', '/')}">${L.otherLang}</a></div>
+</footer>`;
+}
+
+function page({ lang, path, title, description, body, type = 'website', jsonld }) {
+  const L = t[lang];
+  const fullTitle = title ? `${title} | ACCOUNT'S CONSULTING` : `ACCOUNT'S CONSULTING | ${L.tagline}`;
+  const desc = description || L.description;
+  const url = config.url + href(lang, path);
+  const html = `<!DOCTYPE html>
+<html lang="${lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(fullTitle)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${url}">
+<link rel="alternate" hreflang="en" href="${config.url}${href('en', path)}">
+<link rel="alternate" hreflang="fr" href="${config.url}${href('fr', path)}">
+<link rel="alternate" hreflang="x-default" href="${config.url}${href('en', path)}">
+<meta property="og:type" content="${type}">
+<meta property="og:site_name" content="ACCOUNT'S CONSULTING">
+<meta property="og:title" content="${esc(fullTitle)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${config.url}/assets/img/og.jpg">
+<meta property="og:locale" content="${L.locale}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#331C77">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>` : ''}
+</head>
+<body>
+${header(lang, path)}
+<main id="main">
+${body}
+</main>
+${footer(lang)}
+<script src="/assets/main.js" defer></script>
+</body>
+</html>`;
+  const file = join(out, prefix(lang), path, path.endsWith('/') ? 'index.html' : '');
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, html);
+  if (path.endsWith('/')) pages.push(href(lang, path));
+}
+
+// ---------- shared blocks ----------
+const ctaBand = (lang) => `
+<section class="cta-band"><div class="wrap cta-in">
+  <div><h2>${t[lang].ctaTitle}</h2><p>${t[lang].ctaText}</p></div>
+  <a class="btn btn-light" href="${href(lang, '/contact/')}">${t[lang].nav.contact} ${arrow}</a>
+</div></section>`;
+
+const pageHead = (eyebrow, title, lead, crumbs = '') => `
+<section class="page-head"><div class="wrap">
+  ${crumbs}
+  ${eyebrow ? `<p class="eyebrow">${eyebrow}</p>` : ''}
+  <h1>${title}</h1>
+  ${lead ? `<p class="lead">${lead}</p>` : ''}
+</div></section>`;
+
+const crumbs = (lang, items) => `<nav class="crumbs" aria-label="Breadcrumb">${items.map(([label, p], i) => (p && i < items.length - 1 ? `<a href="${href(lang, p)}">${esc(label)}</a>` : `<span>${esc(label)}</span>`)).join('<span class="sl">/</span>')}</nav>`;
+
+const serviceCard = (lang, s) => `
+<a class="card svc-card" href="${href(lang, `/services/${s.slug}/`)}">
+  <span class="svc-icon">${icon(s.icon)}</span>
+  <h3>${esc(s[lang].title)}</h3>
+  <p>${esc(s[lang].summary)}</p>
+  <span class="more">${t[lang].learnMore} ${arrow}</span>
+</a>`;
+
+const insightCard = (lang, a, big = false) => `
+<a class="card ins-card${big ? ' big' : ''}" href="${href(lang, `/insights/${a.slug}/`)}">
+  <div class="ins-art" aria-hidden="true">${artFor(a.slug)}</div>
+  <div class="ins-body">
+    <p class="meta">${esc(services.find((s) => s.slug === a.topic)[lang].short)} · ${a.minutes} ${t[lang].minRead}</p>
+    <h3>${esc(a[lang].title)}</h3>
+    <p>${esc(a[lang].excerpt)}</p>
+    <span class="more">${t[lang].readMore} ${arrow}</span>
+  </div>
+</a>`;
+
+// Sober line-art visual derived from the logo's pentagon. Variation by seed.
+function artFor(seed) {
+  let h = 0; for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const rot = h % 60, n = 5 + (h % 4), shapes = [];
+  for (let i = 0; i < n; i++) {
+    const r = 30 + i * 22;
+    const pts = Array.from({ length: 5 }, (_, k) => { const a = ((k * 72 + rot + i * 6) * Math.PI) / 180; return `${(200 + r * Math.cos(a)).toFixed(1)},${(120 + r * Math.sin(a)).toFixed(1)}`; }).join(' ');
+    shapes.push(`<polygon points="${pts}" fill="none" stroke="currentColor" stroke-opacity="${(0.9 - i * 0.1).toFixed(2)}" stroke-width="1"/>`);
+  }
+  return `<svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice">${shapes.join('')}</svg>`;
+}
+
+const clientsBlock = (lang) => `
+<section class="section clients"><div class="wrap">
+  <div class="sec-head"><h2>${t[lang].clientsTitle}</h2><p>${t[lang].clientsText}</p></div>
+  <ul class="client-grid">${clients.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
+</div></section>`;
+
+const productCard = (lang, p) => `
+<article class="card prod-card">
+  <p class="tag">${esc(p[lang].tag)}</p>
+  <h3>${esc(p[lang].name)}</h3>
+  <p>${esc(p[lang].summary)}</p>
+  <ul class="checks">${p[lang].points.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+  <a class="btn btn-outline" href="${p.url}" target="_blank" rel="noopener">${t[lang].openTool} ${icon('ext')}</a>
+</article>`;
+
+// ---------- pages ----------
+for (const lang of LANGS) {
+  const L = t[lang];
+
+  // Home
+  page({
+    lang, path: '/', title: '',
+    jsonld: { '@context': 'https://schema.org', '@type': 'ProfessionalService', name: "ACCOUNT'S CONSULTING", url: config.url, email: config.email, telephone: config.phones.map((p) => p.display), slogan: t.en.tagline, address: { '@type': 'PostalAddress', streetAddress: 'Rue Drouot, Akwa', addressLocality: 'Douala', addressCountry: 'CM' }, sameAs: config.socials.map((s) => s.url), logo: `${config.url}/assets/img/symbol.png` },
+    body: `
+<section class="hero"><div class="wrap hero-in">
+  <div class="hero-text">
+    <p class="eyebrow light">${L.hero.eyebrow}</p>
+    <h1>${L.hero.title}</h1>
+    <p class="lead">${L.hero.text}</p>
+    <div class="actions"><a class="btn btn-light" href="${href(lang, '/contact/')}">${L.hero.cta} ${arrow}</a><a class="btn btn-ghost" href="${href(lang, '/services/')}">${L.hero.cta2}</a></div>
+  </div>
+  <div class="hero-art" aria-hidden="true">${artFor('accounts-hero')}</div>
+</div>
+<div class="wrap stats">${L.stats.map(([n, l]) => `<div class="stat"><strong>${n}</strong><span>${l}</span></div>`).join('')}</div>
+</section>
+
+<section class="section"><div class="wrap">
+  <div class="sec-head"><h2>${L.homeServicesTitle}</h2><p>${L.homeServicesText}</p></div>
+  <div class="grid g4">${services.map((s) => serviceCard(lang, s)).join('')}</div>
+</div></section>
+
+<section class="section alt"><div class="wrap">
+  <div class="sec-head row"><div><h2>${L.homeIndustriesTitle}</h2><p>${L.homeIndustriesText}</p></div><a class="link-arrow" href="${href(lang, '/industries/')}">${L.allIndustries} ${arrow}</a></div>
+  <ul class="ind-list">${industries.map((i) => `<li><a href="${href(lang, `/industries/${i.slug}/`)}">${esc(i[lang].title)} ${arrow}</a></li>`).join('')}</ul>
+</div></section>
+
+<section class="section"><div class="wrap">
+  <div class="sec-head row"><div><h2>${L.homeInsightsTitle}</h2><p>${L.homeInsightsText}</p></div><a class="link-arrow" href="${href(lang, '/insights/')}">${L.allInsights} ${arrow}</a></div>
+  <div class="grid g3">${insights.slice(0, 3).map((a) => insightCard(lang, a)).join('')}</div>
+</div></section>
+
+<section class="section alt"><div class="wrap">
+  <div class="sec-head row"><div><h2>${L.homeProductsTitle}</h2><p>${L.homeProductsText}</p></div><a class="link-arrow" href="${href(lang, '/digital-products/')}">${L.discover} ${arrow}</a></div>
+  <div class="grid g2">${products.map((p) => productCard(lang, p)).join('')}</div>
+</div></section>
+${clientsBlock(lang)}
+${ctaBand(lang)}`,
+  });
+
+  // Services index
+  page({
+    lang, path: '/services/', title: L.nav.services, description: L.servicesLead,
+    body: `${pageHead('', L.nav.services, L.servicesLead, crumbs(lang, [['ACCOUNT\'S', '/'], [L.nav.services]]))}
+<section class="section"><div class="wrap"><div class="grid g2">${services.map((s) => serviceCard(lang, s)).join('')}</div></div></section>
+<section class="section alt"><div class="wrap"><div class="sec-head"><h2>${L.howWeWork}</h2></div>
+<ol class="steps">${L.steps.map(([a, b], i) => `<li><span class="num">0${i + 1}</span><h3>${a}</h3><p>${b}</p></li>`).join('')}</ol></div></section>
+${ctaBand(lang)}`,
+  });
+
+  // Service pages
+  for (const s of services) {
+    const S = s[lang];
+    const related = insights.filter((a) => a.topic === s.slug);
+    page({
+      lang, path: `/services/${s.slug}/`, title: S.title, description: S.summary,
+      body: `${pageHead(L.nav.services, S.title, S.summary, crumbs(lang, [['ACCOUNT\'S', '/'], [L.nav.services, '/services/'], [S.short]]))}
+<section class="section"><div class="wrap two-col">
+  <div class="prose">
+    <p class="big">${esc(S.intro)}</p>
+    <h2>${L.whatWeDo}</h2>
+    <ul class="checks">${S.what.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+    <h2>${L.forWho}</h2>
+    <p>${esc(S.audience)}</p>
+  </div>
+  <aside class="side-box">
+    <h3>${L.deliverables}</h3>
+    <ul class="checks">${S.deliverables.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+    <a class="btn btn-primary btn-block" href="${href(lang, '/contact/')}?service=${s.slug}">${L.nav.contact}</a>
+  </aside>
+</div></section>
+<section class="section alt"><div class="wrap"><div class="sec-head"><h2>${L.howWeWork}</h2></div>
+<ol class="steps">${L.steps.map(([a, b], i) => `<li><span class="num">0${i + 1}</span><h3>${a}</h3><p>${b}</p></li>`).join('')}</ol></div></section>
+${related.length ? `<section class="section"><div class="wrap"><div class="sec-head"><h2>${L.relatedInsights}</h2></div><div class="grid g3">${related.map((a) => insightCard(lang, a)).join('')}</div></div></section>` : ''}
+${ctaBand(lang)}`,
+    });
+  }
+
+  // Industries index
+  page({
+    lang, path: '/industries/', title: L.nav.industries, description: L.industriesLead,
+    body: `${pageHead('', L.nav.industries, L.industriesLead, crumbs(lang, [['ACCOUNT\'S', '/'], [L.nav.industries]]))}
+<section class="section"><div class="wrap"><div class="grid g3 ind-cards">${industries.map((i) => `
+<a class="card ind-card" href="${href(lang, `/industries/${i.slug}/`)}"><h3>${esc(i[lang].title)}</h3><p>${esc(i[lang].summary)}</p><span class="more">${L.learnMore} ${arrow}</span></a>`).join('')}</div></div></section>
+${ctaBand(lang)}`,
+  });
+
+  // Industry pages
+  industries.forEach((i, idx) => {
+    const I = i[lang];
+    const others = industries.filter((x) => x !== i).slice(idx % 18, (idx % 18) + 6);
+    page({
+      lang, path: `/industries/${i.slug}/`, title: I.title, description: I.summary,
+      body: `${pageHead(L.nav.industries, I.title, I.summary, crumbs(lang, [['ACCOUNT\'S', '/'], [L.nav.industries, '/industries/'], [I.title]]))}
+<section class="section"><div class="wrap">
+  <div class="sec-head"><h2>${L.challenges}</h2></div>
+  <ol class="steps">${I.challenges.map((c, k) => `<li><span class="num">0${k + 1}</span><p class="strong">${esc(c)}</p></li>`).join('')}</ol>
+</div></section>
+<section class="section alt"><div class="wrap">
+  <div class="sec-head"><h2>${L.howWeHelp}</h2><p>${L.industryHelp}</p></div>
+  <div class="grid g4">${services.map((s) => serviceCard(lang, s)).join('')}</div>
+</div></section>
+<section class="section"><div class="wrap">
+  <div class="sec-head row"><h2>${L.otherIndustries}</h2><a class="link-arrow" href="${href(lang, '/industries/')}">${L.allIndustries} ${arrow}</a></div>
+  <ul class="ind-list">${others.map((o) => `<li><a href="${href(lang, `/industries/${o.slug}/`)}">${esc(o[lang].title)} ${arrow}</a></li>`).join('')}</ul>
+</div></section>
+${ctaBand(lang)}`,
+    });
+  });
+
+  // Insights index
+  page({
+    lang, path: '/insights/', title: L.nav.insights, description: L.homeInsightsText,
+    body: `${pageHead('', L.nav.insights, L.homeInsightsText, crumbs(lang, [['ACCOUNT\'S', '/'], [L.nav.insights]]))}
+<section class="section"><div class="wrap">
+  ${insightCard(lang, insights[0], true)}
+  <div class="grid g3 mt">${insights.slice(1).map((a) => insightCard(lang, a)).join('')}</div>
+</div></section>
+${ctaBand(lang)}`,
+  });
+
+  // Articles
+  for (const a of insights) {
+    const A = a[lang];
+    const svc = services.find((s) => s.slug === a.topic);
+    const body = A.body.map(([k, v]) => (k === 'h' ? `<h2>${esc(v)}</h2>` : k === 'ul' ? `<ul>${v.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p>${esc(v)}</p>`)).join('\n');
+    const more = insights.filter((x) => x !== a).slice(0, 3);
+    page({
+      lang, path: `/insights/${a.slug}/`, title: A.title, description: A.excerpt, type: 'article',
+      jsonld: { '@context': 'https://schema.org', '@type': 'Article', headline: A.title, datePublished: a.date, inLanguage: lang, author: { '@type': 'Organization', name: "ACCOUNT'S CONSULTING" }, publisher: { '@type': 'Organization', name: "ACCOUNT'S CONSULTING" } },
+      body: `
+<article>
+<section class="page-head article-head"><div class="wrap narrow">
+  ${crumbs(lang, [['ACCOUNT\'S', '/'], [L.nav.insights, '/insights/'], [svc[lang].short]])}
+  <p class="eyebrow"><a href="${href(lang, `/services/${svc.slug}/`)}">${esc(svc[lang].short)}</a></p>
+  <h1>${esc(A.title)}</h1>
+  <p class="lead">${esc(A.excerpt)}</p>
+  <p class="meta">${L.published} ${fmtDate(a.date, lang)} · ${a.minutes} ${L.minRead}</p>
+</div></section>
+<section class="section"><div class="wrap narrow prose article-body">${body}</div></section>
+</article>
+<section class="section alt"><div class="wrap"><div class="sec-head"><h2>${L.homeInsightsTitle}</h2></div><div class="grid g3">${more.map((x) => insightCard(lang, x)).join('')}</div></div></section>
+${ctaBand(lang)}`,
+    });
+  }
+
+  // Digital products
+  page({
+    lang, path: '/digital-products/', title: L.nav.products, description: L.homeProductsText,
+    body: `${pageHead('', L.nav.products, L.homeProductsText, crumbs(lang, [['ACCOUNT\'S', '/'], [L.nav.products]]))}
+<section class="section"><div class="wrap"><div class="grid g2">${products.map((p) => productCard(lang, p)).join('')}</div></div></section>
+${ctaBand(lang)}`,
+  });
+
+  // About
+  const A = L.about;
+  page({
+    lang, path: '/about/', title: A.title, description: A.lead,
+    body: `${pageHead('', A.title, A.lead, crumbs(lang, [['ACCOUNT\'S', '/'], [A.title]]))}
+<section class="section"><div class="wrap two-col">
+  <div class="prose"><h2>${A.storyTitle}</h2>${A.story.map((p) => `<p>${p}</p>`).join('')}</div>
+  <aside class="side-box mission"><p class="eyebrow">${A.missionTitle}</p><p class="quote">${A.mission}</p></aside>
+</div></section>
+<section class="section alt"><div class="wrap"><div class="sec-head"><h2>${A.valuesTitle}</h2></div>
+  <div class="grid g4">${A.values.map(([h, p]) => `<div class="value"><h3>${h}</h3><p>${p}</p></div>`).join('')}</div>
+</div></section>
+<section class="section"><div class="wrap"><div class="sec-head"><h2>${A.teamTitle}</h2><p>${A.teamText}</p></div>
+  <div class="team-grid">${team.map((m) => `
+  <article class="member">
+    <div class="photo">${m.photo ? `<img src="${m.photo}" alt="${esc(m.name)}" loading="lazy">` : `<div class="ph"><span>${m.name.split(' ').map((w) => w[0]).join('')}</span><small>${L.photoSoon}</small></div>`}</div>
+    <div><h3>${esc(m.name)}</h3><p class="role">${esc(m[lang].role)}</p><p>${esc(m[lang].bio)}</p></div>
+  </article>`).join('')}</div>
+</div></section>
+${clientsBlock(lang)}
+${ctaBand(lang)}`,
+  });
+
+  // Contact
+  const C = L.contact;
+  page({
+    lang, path: '/contact/', title: C.title, description: C.lead,
+    body: `${pageHead('', C.title, C.lead, crumbs(lang, [['ACCOUNT\'S', '/'], [C.title]]))}
+<section class="section"><div class="wrap contact-grid">
+  <form class="contact-form" id="contact-form" action="${config.formEndpoint}" method="POST" novalidate
+        data-sending="${esc(C.sending)}" data-ok="${esc(C.ok)}" data-error="${esc(C.error)}" data-email="${config.email}">
+    <input type="hidden" name="_subject" value="${lang === 'en' ? 'New request from the website' : 'Nouvelle demande depuis le site'}">
+    <input type="hidden" name="_template" value="table">
+    <input type="hidden" name="_captcha" value="false">
+    <input type="hidden" name="language" value="${lang.toUpperCase()}">
+    <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="f-row">
+      <label>${C.name} *<input name="name" required autocomplete="name"></label>
+      <label>${C.email} *<input name="email" type="email" required autocomplete="email"></label>
+    </div>
+    <div class="f-row">
+      <label>${C.phone}<input name="phone" type="tel" autocomplete="tel" placeholder="+237 …"></label>
+      <label>${C.company}<input name="company" autocomplete="organization"></label>
+    </div>
+    <div class="f-row">
+      <label>${C.country}<input name="country" autocomplete="country-name"></label>
+      <label>${C.service}<select name="service"><option value="">${C.choose}</option>${services.map((s) => `<option value="${s.slug}">${esc(s[lang].title)}</option>`).join('')}<option value="digital-products">${L.nav.products}</option><option value="other">${C.other}</option></select></label>
+    </div>
+    <label>${C.message} *<textarea name="message" rows="6" required></textarea></label>
+    <label class="check"><input type="checkbox" name="consent" value="yes" required> <span>${C.consent}</span></label>
+    <button class="btn btn-primary" type="submit">${C.send}</button>
+    <p class="form-status" role="status" aria-live="polite"></p>
+  </form>
+  <aside class="side-box contact-side">
+    <h3>${C.direct}</h3>
+    <ul class="contact-list">
+      <li>${icon('mail')}<a href="mailto:${config.email}">${config.email}</a></li>
+      ${config.phones.map((p) => `<li>${icon('phone')}<a href="tel:${p.tel}">${p.display}</a> <small>${lang === 'fr' && p.labelFr ? p.labelFr : p.label}</small></li>`).join('')}
+      <li>${icon('phone')}<a href="https://wa.me/${config.whatsapp}" target="_blank" rel="noopener">${C.whatsapp}</a></li>
+    </ul>
+    <h3>${C.offices}</h3>
+    <ul class="contact-list"><li>${icon('pin')}<span>${config.address[lang]}</span></li></ul>
+    <h3>${C.follow}</h3>
+    <div class="socials dark">${config.socials.map(social).join('')}</div>
+  </aside>
+</div></section>`,
+  });
+
+  // 404 (English at root only; Vercel serves /404.html)
+  if (lang === 'en') {
+    page({ lang, path: '/404.html', title: L.notFound.title, body: `${pageHead('404', L.notFound.title, L.notFound.text)}<section class="section"><div class="wrap"><a class="btn btn-primary" href="/">${L.notFound.back}</a> <a class="btn btn-outline" href="/fr/">Accueil en français</a></div></section>` });
+  }
+}
+
+// sitemap and robots
+writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${config.url}${p}</loc></url>`).join('\n')}\n</urlset>\n`);
+writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${config.url}/sitemap.xml\n`);
+console.log(`Built ${pages.length} pages into dist/`);

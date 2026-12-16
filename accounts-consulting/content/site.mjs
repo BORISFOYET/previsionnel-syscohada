@@ -1,0 +1,145 @@
+// General settings, contacts, clients, products, team and interface texts.
+export const config = {
+  name: "ACCOUNT'S CONSULTING",
+  // Public address of the site, used for canonical links and the sitemap. Change it when the domain is bought.
+  url: 'https://accounts-consulting.vercel.app',
+  email: 'contact@accounts-diaspo.com',
+  phones: [
+    { label: 'France', display: '+33 7 61 51 91 36', tel: '+33761519136' },
+    { label: 'Cameroon', labelFr: 'Cameroun', display: '+237 679 843 031', tel: '+237679843031' },
+  ],
+  whatsapp: '237679843031',
+  address: { en: 'Rue Drouot, Akwa, Douala, Cameroon', fr: 'Rue Drouot, Akwa, Douala, Cameroun' },
+  socials: [
+    { name: 'Facebook', url: 'https://www.facebook.com/MyAccountsagency' },
+    { name: 'Instagram', url: 'https://www.instagram.com/accounts.conseil' },
+    { name: 'TikTok', url: 'https://www.tiktok.com/@accounts.conseil' },
+    { name: 'YouTube', url: 'https://www.youtube.com/@ACCOUNTS.CONSEIL' },
+  ],
+  // Form delivery: FormSubmit sends each message to this address (activation required once, see README).
+  formEndpoint: 'https://formsubmit.co/ajax/contact@accounts-diaspo.com',
+};
+
+// Companies already supported (displayed as names; replace with logos later if desired).
+export const clients = [
+  'KISSYWEARS', 'GLOBAL EXPRESS SERVICES', 'TAL SARL', 'MARISA GARDEN SARL', 'THE ENTREPRENEURIAL FIBER LTD',
+  'LINOKARRE LTD', 'SAM ENTERPRESES', 'INGEENOV LTD', 'WALEF SERVICES LTD', 'BICHOUA DIGITAL LTD',
+  'AFRICAN TRUCKS ON WHEELS LTD', 'ELECTRO TECH SARL', 'ANIEL & TATIANA ACADEMY SAS', 'DAM WSERVICES SAS', 'MASSORA CONSULTING',
+];
+
+export const products = [
+  {
+    slug: 'financial-forecast-tool',
+    url: 'https://previsionnel-syscohada.vercel.app',
+    en: { name: 'Online financial forecast — SYSCOHADA', tag: 'Online tool',
+      summary: 'Enter your project data online and download a bank-ready five-year financial forecast: an Excel file with live formulas and a PDF financial plan, for the 17 OHADA member states.',
+      points: ['17 OHADA countries with their tax parameters', 'Five financial years, the first one monthly', 'Excel with formulas and printable PDF plan'] },
+    fr: { name: 'Prévisionnel financier en ligne — SYSCOHADA', tag: 'Outil en ligne',
+      summary: 'Saisissez les données de votre projet en ligne et téléchargez un prévisionnel sur cinq ans prêt pour la banque : un Excel en formules et un plan financier PDF, pour les 17 pays de l\'OHADA.',
+      points: ['17 pays OHADA avec leurs paramètres fiscaux', 'Cinq exercices, le premier en mensuel', 'Excel en formules et plan financier PDF imprimable'] },
+  },
+  {
+    slug: 'sme-management-kit',
+    url: 'https://kit-gestion-tpe.vercel.app',
+    en: { name: 'SME management kit', tag: 'Web application',
+      summary: 'A simple online application to run a small business day to day: invoices and quotes, cash register, stock, and SYSCOHADA cash books, on computer and mobile.',
+      points: ['Invoices, quotes and receipts', 'Cash, stock and staff access', 'Works on computer and smartphone'] },
+    fr: { name: 'Kit de gestion TPE', tag: 'Application web',
+      summary: 'Une application en ligne simple pour gérer une petite entreprise au quotidien : factures et devis, caisse, stock et livres de trésorerie SYSCOHADA, sur ordinateur et mobile.',
+      points: ['Factures, devis et reçus', 'Caisse, stock et accès employés', 'Fonctionne sur ordinateur et smartphone'] },
+  },
+];
+
+export const team = [
+  {
+    name: 'Rodney Fotsing',
+    photo: '', // put a file in assets/img/team/ and write its path here, e.g. '/assets/img/team/rodney.jpg'
+    en: { role: 'Consultant, founder', bio: 'Chartered accountant in the final stage of qualification, Rodney trained as an auditor at KPMG France. From France, he has launched two companies in Cameroon, an experience that shapes how ACCOUNT\'S CONSULTING supports entrepreneurs: practical, rigorous and focused on results.' },
+    fr: { role: 'Consultant, fondateur', bio: 'Expert-comptable mémorialiste, Rodney a été formé à l\'audit chez KPMG France. Depuis la France, il a lancé deux entreprises au Cameroun, une expérience qui inspire la façon dont ACCOUNT\'S CONSULTING accompagne les entrepreneurs : concrète, rigoureuse et orientée résultats.' },
+  },
+];
+
+export const t = {
+  en: {
+    lang: 'en', locale: 'en_GB', otherLang: 'Français',
+    tagline: 'Your partner to structure and grow your business',
+    description: 'ACCOUNT\'S CONSULTING advises and supports SMEs and entrepreneurs: business plans and financial forecasts, OHADA accounting and tax, business creation and training.',
+    nav: { services: 'Services', industries: 'Industries', insights: 'Insights', products: 'Digital products', about: 'About us', contact: 'Contact us' },
+    menu: 'Menu', close: 'Close', skip: 'Skip to content',
+    servicesLead: 'How we help our clients structure, finance and grow their business.',
+    industriesLead: 'We draw on sector experience to make companies stronger, more profitable and easier to finance.',
+    featured: 'Featured', allServices: 'All services', allIndustries: 'All industries', allInsights: 'All insights',
+    hero: { eyebrow: 'Consulting and support for SMEs', title: 'Your partner to structure and grow your business',
+      text: 'We help entrepreneurs and SMEs in Africa and beyond build solid plans, reliable accounts and companies that banks and investors trust.',
+      cta: 'Talk to an advisor', cta2: 'Explore our services' },
+    stats: [ ['15+', 'companies supported'], ['17', 'OHADA countries covered by our tools'], ['2', 'continents: Africa and Europe'] ],
+    homeServicesTitle: 'What we do', homeServicesText: 'Four areas of expertise, one goal: give your company the structure it needs to grow.',
+    homeIndustriesTitle: 'Industries we serve', homeIndustriesText: 'From agribusiness to technology, we adapt our methods to the realities of each sector.',
+    homeInsightsTitle: 'Insights', homeInsightsText: 'Practical ideas for entrepreneurs and business leaders.',
+    homeProductsTitle: 'Our digital products', homeProductsText: 'Tools built from our consulting practice, available online.',
+    clientsTitle: 'They trusted us', clientsText: 'Some of the companies we have supported.',
+    ctaTitle: 'Let\'s talk about your project', ctaText: 'Tell us where you are and what you want to achieve. We will get back to you quickly.',
+    learnMore: 'Learn more', readMore: 'Read', discover: 'Discover', openTool: 'Open the tool', minRead: 'min read',
+    whatWeDo: 'What we do', deliverables: 'What you receive', forWho: 'Who it is for', howWeWork: 'How we work',
+    steps: [ ['Listen', 'A first conversation to understand your situation, goals and constraints.'], ['Propose', 'A clear proposal with scope, timeline and fees.'], ['Deliver', 'We work with you, step by step, with regular check-ins.'], ['Follow up', 'We stay available after delivery to help you use the results.'] ],
+    challenges: 'Typical challenges', howWeHelp: 'How we can help', relatedInsights: 'Related insights', otherIndustries: 'Other industries',
+    industryHelp: 'Our services adapt to the specific economics of your sector.',
+    about: { title: 'About us', lead: 'ACCOUNT\'S CONSULTING is a consulting firm dedicated to small and medium-sized enterprises, with a strong focus on Africa and the OHADA zone.',
+      storyTitle: 'Our story', story: [
+        'ACCOUNT\'S was founded in Douala, Cameroon, with a simple conviction: entrepreneurs deserve the same quality of advice as large corporations, adapted to their size and their realities.',
+        'Working between Africa and Europe, we support local entrepreneurs, growing SMEs and members of the diaspora who invest at home. We combine consulting, hands-on training and digital tools built from our own practice.'],
+      missionTitle: 'Our mission', mission: 'Help every client structure their company, secure financing and grow with confidence.',
+      valuesTitle: 'Our values', values: [ ['Rigour', 'Reliable numbers and honest advice, even when the answer is not the one expected.'], ['Proximity', 'We listen, we explain, and we stay available.'], ['Impact', 'We measure our work by our clients\' results.'], ['Integrity', 'Confidentiality and transparency in every engagement.'] ],
+      teamTitle: 'Our team', teamText: 'A team that is growing. More profiles will be presented soon.' },
+    contact: { title: 'Contact us', lead: 'Tell us about your project or your company. We usually reply within two working days.',
+      name: 'Full name', email: 'Email', phone: 'Phone (with country code)', company: 'Company or project', country: 'Country', service: 'Service of interest', choose: 'Choose a service', other: 'Other',
+      message: 'Your message', consent: 'I agree that ACCOUNT\'S CONSULTING may use this information to reply to my request.',
+      send: 'Send message', sending: 'Sending…', ok: 'Thank you. Your message has been sent. We will get back to you shortly.',
+      error: 'Sorry, the message could not be sent. Please try again or write to us directly at', required: 'required',
+      direct: 'Reach us directly', offices: 'Office', follow: 'Follow us', whatsapp: 'WhatsApp' },
+    footer: { rights: 'All rights reserved.', company: 'Company' },
+    notFound: { title: 'Page not found', text: 'The page you are looking for does not exist or has moved.', back: 'Back to home' },
+    published: 'Published', photoSoon: 'Photo coming soon',
+  },
+  fr: {
+    lang: 'fr', locale: 'fr_FR', otherLang: 'English',
+    tagline: 'Votre partenaire pour structurer et faire grandir votre entreprise',
+    description: 'ACCOUNT\'S CONSULTING conseille et accompagne les PME et les entrepreneurs : business plan et prévisionnel, comptabilité et fiscalité OHADA, création d\'entreprise et formation.',
+    nav: { services: 'Services', industries: 'Secteurs', insights: 'Publications', products: 'Produits digitaux', about: 'À propos', contact: 'Nous contacter' },
+    menu: 'Menu', close: 'Fermer', skip: 'Aller au contenu',
+    servicesLead: 'Comment nous aidons nos clients à structurer, financer et développer leur entreprise.',
+    industriesLead: 'Notre expérience sectorielle rend les entreprises plus solides, plus rentables et plus faciles à financer.',
+    featured: 'À la une', allServices: 'Tous les services', allIndustries: 'Tous les secteurs', allInsights: 'Toutes les publications',
+    hero: { eyebrow: 'Conseil et accompagnement des PME', title: 'Votre partenaire pour structurer et faire grandir votre entreprise',
+      text: 'Nous aidons les entrepreneurs et les PME, en Afrique et ailleurs, à bâtir des plans solides, des comptes fiables et des entreprises en qui les banques et les investisseurs ont confiance.',
+      cta: 'Parler à un conseiller', cta2: 'Découvrir nos services' },
+    stats: [ ['15+', 'entreprises accompagnées'], ['17', 'pays OHADA couverts par nos outils'], ['2', 'continents : Afrique et Europe'] ],
+    homeServicesTitle: 'Nos métiers', homeServicesText: 'Quatre expertises, un objectif : donner à votre entreprise la structure dont elle a besoin pour grandir.',
+    homeIndustriesTitle: 'Les secteurs que nous accompagnons', homeIndustriesText: 'De l\'agro-industrie à la technologie, nous adaptons nos méthodes aux réalités de chaque secteur.',
+    homeInsightsTitle: 'Publications', homeInsightsText: 'Des idées concrètes pour les entrepreneurs et les dirigeants.',
+    homeProductsTitle: 'Nos produits digitaux', homeProductsText: 'Des outils issus de notre pratique du conseil, disponibles en ligne.',
+    clientsTitle: 'Ils nous ont fait confiance', clientsText: 'Quelques-unes des entreprises que nous avons accompagnées.',
+    ctaTitle: 'Parlons de votre projet', ctaText: 'Dites-nous où vous en êtes et ce que vous voulez accomplir. Nous vous répondons rapidement.',
+    learnMore: 'En savoir plus', readMore: 'Lire', discover: 'Découvrir', openTool: 'Ouvrir l\'outil', minRead: 'min de lecture',
+    whatWeDo: 'Ce que nous faisons', deliverables: 'Ce que vous recevez', forWho: 'Pour qui', howWeWork: 'Notre méthode',
+    steps: [ ['Écouter', 'Un premier échange pour comprendre votre situation, vos objectifs et vos contraintes.'], ['Proposer', 'Une proposition claire : périmètre, délais et honoraires.'], ['Réaliser', 'Nous travaillons avec vous, étape par étape, avec des points réguliers.'], ['Suivre', 'Nous restons disponibles après la livraison pour vous aider à utiliser les résultats.'] ],
+    challenges: 'Enjeux fréquents', howWeHelp: 'Comment nous pouvons vous aider', relatedInsights: 'Publications liées', otherIndustries: 'Autres secteurs',
+    industryHelp: 'Nos services s\'adaptent à l\'économie propre à votre secteur.',
+    about: { title: 'À propos', lead: 'ACCOUNT\'S CONSULTING est un cabinet de conseil dédié aux petites et moyennes entreprises, avec un fort ancrage en Afrique et dans l\'espace OHADA.',
+      storyTitle: 'Notre histoire', story: [
+        'ACCOUNT\'S est né à Douala, au Cameroun, d\'une conviction simple : les entrepreneurs méritent la même qualité de conseil que les grands groupes, adaptée à leur taille et à leurs réalités.',
+        'Entre l\'Afrique et l\'Europe, nous accompagnons des entrepreneurs locaux, des PME en croissance et des membres de la diaspora qui investissent au pays. Nous associons conseil, formation pratique et outils numériques issus de notre propre pratique.'],
+      missionTitle: 'Notre mission', mission: 'Aider chaque client à structurer son entreprise, obtenir ses financements et grandir en confiance.',
+      valuesTitle: 'Nos valeurs', values: [ ['Rigueur', 'Des chiffres fiables et des conseils honnêtes, même quand la réponse n\'est pas celle attendue.'], ['Proximité', 'Nous écoutons, nous expliquons et nous restons disponibles.'], ['Impact', 'Nous mesurons notre travail aux résultats de nos clients.'], ['Intégrité', 'Confidentialité et transparence dans chaque mission.'] ],
+      teamTitle: 'Notre équipe', teamText: 'Une équipe qui s\'agrandit. D\'autres profils seront bientôt présentés.' },
+    contact: { title: 'Nous contacter', lead: 'Parlez-nous de votre projet ou de votre entreprise. Nous répondons en général sous deux jours ouvrés.',
+      name: 'Nom complet', email: 'E-mail', phone: 'Téléphone (avec l\'indicatif)', company: 'Entreprise ou projet', country: 'Pays', service: 'Service souhaité', choose: 'Choisir un service', other: 'Autre',
+      message: 'Votre message', consent: 'J\'accepte qu\'ACCOUNT\'S CONSULTING utilise ces informations pour répondre à ma demande.',
+      send: 'Envoyer le message', sending: 'Envoi…', ok: 'Merci. Votre message a bien été envoyé. Nous revenons vers vous rapidement.',
+      error: 'Désolé, le message n\'a pas pu être envoyé. Réessayez ou écrivez-nous directement à', required: 'obligatoire',
+      direct: 'Nous joindre directement', offices: 'Bureau', follow: 'Nous suivre', whatsapp: 'WhatsApp' },
+    footer: { rights: 'Tous droits réservés.', company: 'Entreprise' },
+    notFound: { title: 'Page introuvable', text: 'La page que vous cherchez n\'existe pas ou a été déplacée.', back: 'Retour à l\'accueil' },
+    published: 'Publié le', photoSoon: 'Photo à venir',
+  },
+};
