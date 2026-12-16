@@ -1,10 +1,17 @@
 // Static site generator for ACCOUNT'S CONSULTING. No dependencies: `node build.mjs` writes the site to dist/.
-import { mkdirSync, writeFileSync, rmSync, cpSync } from 'node:fs';
+import { mkdirSync, writeFileSync, rmSync, cpSync, readFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { config, clients, products, team, t, services, industries, insights } from './content/load.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
+// Cache busting: append a short content hash so browsers never keep an old file after an update.
+const ver = (url) => {
+  const f = join(root, url.replace(/^\//, ''));
+  if (!url.startsWith('/assets/') || !existsSync(f)) return url;
+  return `${url}?v=${createHash('md5').update(readFileSync(f)).digest('hex').slice(0, 8)}`;
+};
 const out = join(root, 'dist');
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
@@ -161,7 +168,7 @@ function page({ lang, path, title, description, body, type = 'website', jsonld }
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="${ver('/assets/style.css')}">
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>` : ''}
 </head>
 <body>
@@ -170,8 +177,8 @@ ${header(lang, path)}
 ${body}
 </main>
 ${footer(lang)}
-<script src="/assets/main.js" defer></script>
-${body.includes('data-tilted') ? '<script src="/assets/tilted.js" defer></script>' : ''}
+<script src="${ver('/assets/main.js')}" defer></script>
+${body.includes('data-tilted') ? `<script src="${ver('/assets/tilted.js')}" defer></script>` : ''}
 </body>
 </html>`;
   const file = join(out, prefix(lang), path, path.endsWith('/') ? 'index.html' : '');
@@ -229,7 +236,7 @@ function artFor(seed) {
 }
 
 const industryWall = (lang) => {
-  const imgs = industries.map((i) => ({ src: i.image || `/assets/img/industries/${i.slug}.jpg`, label: i[lang].title }));
+  const imgs = industries.map((i) => ({ src: ver(i.image || `/assets/img/industries/${i.slug}.jpg`), label: i[lang].title }));
   return `<div class="tg-wrap" data-tilted data-tile="42" data-speed="3.5" data-images="${esc(JSON.stringify(imgs))}"></div>`;
 };
 
