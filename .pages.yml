@@ -282,6 +282,35 @@ content:
     path: accounts-consulting/content/home.json
     operations: false
     fields:
+    - name: images
+      label: Photos de la page d accueil
+      type: object
+      fields:
+      - name: hero
+        label: Grande photo du haut
+        type: image
+        options:
+          media: site
+        description: 'Paysage, au moins 2000 px de large, sans texte. Elle est assombrie automatiquement.'
+      - name: band1
+        label: Bande photo 1 (après les services)
+        type: image
+        options:
+          media: site
+        description: 'Paysage, au moins 2000 px de large.'
+      - name: band2
+        label: Bande photo 2 (avant les clients)
+        type: image
+        options:
+          media: site
+        description: 'Paysage, au moins 2000 px de large.'
+      - name: method
+        label: Notre approche (une photo par étape, dans l ordre)
+        type: image
+        list: true
+        options:
+          media: site
+        description: 'Format portrait 4:5 (ex. 1200×1500).'
     - name: en
       label: English (main language)
       type: object
@@ -353,6 +382,18 @@ content:
         type: string
       - name: cta_text
         label: 'Bandeau violet : texte'
+        type: text
+      - name: method_title
+        label: 'Notre approche : titre'
+        type: string
+      - name: method_text
+        label: 'Notre approche : texte'
+        type: text
+      - name: band1_text
+        label: 'Bande photo 1 : phrase'
+        type: text
+      - name: band2_text
+        label: 'Bande photo 2 : phrase'
         type: text
       - name: steps
         label: Notre méthode (4 étapes)
@@ -436,6 +477,18 @@ content:
         type: string
       - name: cta_text
         label: 'Bandeau violet : texte'
+        type: text
+      - name: method_title
+        label: 'Notre approche : titre'
+        type: string
+      - name: method_text
+        label: 'Notre approche : texte'
+        type: text
+      - name: band1_text
+        label: 'Bande photo 1 : phrase'
+        type: text
+      - name: band2_text
+        label: 'Bande photo 2 : phrase'
         type: text
       - name: steps
         label: Notre méthode (4 étapes)
@@ -665,6 +718,12 @@ content:
           label: Bâtiment
         - value: cap
           label: Formation
+    - name: image
+      label: Image du service
+      type: image
+      options:
+        media: site
+      description: 'Format paysage 16:9 (ex. 1600×900), affichée sur la carte et en haut de la page. Laisser vide pour l image provisoire.'
     - name: en
       label: English (main language)
       type: object
@@ -789,6 +848,12 @@ content:
     - name: date
       label: Date de publication
       type: date
+    - name: image
+      label: Image de couverture
+      type: image
+      options:
+        media: site
+      description: 'Format paysage 16:9 (ex. 1600×900). Laisser vide pour l image provisoire.'
     - name: topic
       label: Thème (service lié)
       type: select
