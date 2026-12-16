@@ -1,0 +1,21 @@
+{
+  "order": 24,
+  "en": {
+    "title": "Diaspora Entrepreneurs & Investors",
+    "summary": "Africans abroad launching or financing a business back home.",
+    "challenges": [
+      "Managing a company remotely with trusted reporting",
+      "Choosing the right legal structure and partners",
+      "Securing the money invested"
+    ]
+  },
+  "fr": {
+    "title": "Entrepreneurs et investisseurs de la diaspora",
+    "summary": "Africains de l'étranger qui créent ou financent une entreprise au pays.",
+    "challenges": [
+      "Piloter une entreprise à distance avec un reporting fiable",
+      "Choisir la bonne structure juridique et les bons associés",
+      "Sécuriser l'argent investi"
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "order": 13,
+  "en": {
+    "title": "Technology & Digital",
+    "summary": "Start-ups, software companies, e-commerce and digital agencies.",
+    "challenges": [
+      "Explaining a new business model to banks and investors",
+      "Recurring revenue and customer acquisition costs",
+      "Preparing for fundraising and equity partners"
+    ]
+  },
+  "fr": {
+    "title": "Technologie et numérique",
+    "summary": "Start-up, éditeurs de logiciels, e-commerce et agences digitales.",
+    "challenges": [
+      "Expliquer un modèle nouveau aux banques et aux investisseurs",
+      "Les revenus récurrents et le coût d'acquisition des clients",
+      "La préparation d'une levée de fonds ou d'une entrée d'associés"
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "order": 7,
+  "en": {
+    "title": "Real Estate",
+    "summary": "Property developers, landlords and real estate agencies.",
+    "challenges": [
+      "Long investment cycles and heavy upfront costs",
+      "Rental yield and sale scenarios to model",
+      "Structuring ownership and financing of projects"
+    ]
+  },
+  "fr": {
+    "title": "Immobilier",
+    "summary": "Promoteurs, bailleurs et agences immobilières.",
+    "challenges": [
+      "Des cycles d'investissement longs et des coûts initiaux élevés",
+      "Des scénarios de location et de vente à modéliser",
+      "Le montage juridique et financier des opérations"
+    ]
+  }
+}

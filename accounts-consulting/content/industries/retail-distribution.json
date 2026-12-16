@@ -1,0 +1,21 @@
+{
+  "order": 4,
+  "en": {
+    "title": "Retail & Distribution",
+    "summary": "Shops, wholesalers, supermarkets and distribution networks.",
+    "challenges": [
+      "Stock control and shrinkage",
+      "Margins squeezed by competition",
+      "Cash management across several points of sale"
+    ]
+  },
+  "fr": {
+    "title": "Commerce et distribution",
+    "summary": "Boutiques, grossistes, supermarchés et réseaux de distribution.",
+    "challenges": [
+      "Le contrôle des stocks et des pertes",
+      "Des marges sous pression face à la concurrence",
+      "La gestion de la caisse sur plusieurs points de vente"
+    ]
+  }
+}

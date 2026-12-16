@@ -1,0 +1,50 @@
+{
+  "products": [
+    {
+      "url": "https://previsionnel-syscohada.vercel.app",
+      "en": {
+        "name": "Online financial forecast — SYSCOHADA",
+        "tag": "Online tool",
+        "summary": "Enter your project data online and download a bank-ready five-year financial forecast: an Excel file with live formulas and a PDF financial plan, for the 17 OHADA member states.",
+        "points": [
+          "17 OHADA countries with their tax parameters",
+          "Five financial years, the first one monthly",
+          "Excel with formulas and printable PDF plan"
+        ]
+      },
+      "fr": {
+        "name": "Prévisionnel financier en ligne — SYSCOHADA",
+        "tag": "Outil en ligne",
+        "summary": "Saisissez les données de votre projet en ligne et téléchargez un prévisionnel sur cinq ans prêt pour la banque : un Excel en formules et un plan financier PDF, pour les 17 pays de l'OHADA.",
+        "points": [
+          "17 pays OHADA avec leurs paramètres fiscaux",
+          "Cinq exercices, le premier en mensuel",
+          "Excel en formules et plan financier PDF imprimable"
+        ]
+      }
+    },
+    {
+      "url": "https://kit-gestion-tpe.vercel.app",
+      "en": {
+        "name": "SME management kit",
+        "tag": "Web application",
+        "summary": "A simple online application to run a small business day to day: invoices and quotes, cash register, stock, and SYSCOHADA cash books, on computer and mobile.",
+        "points": [
+          "Invoices, quotes and receipts",
+          "Cash, stock and staff access",
+          "Works on computer and smartphone"
+        ]
+      },
+      "fr": {
+        "name": "Kit de gestion TPE",
+        "tag": "Application web",
+        "summary": "Une application en ligne simple pour gérer une petite entreprise au quotidien : factures et devis, caisse, stock et livres de trésorerie SYSCOHADA, sur ordinateur et mobile.",
+        "points": [
+          "Factures, devis et reçus",
+          "Caisse, stock et accès employés",
+          "Fonctionne sur ordinateur et smartphone"
+        ]
+      }
+    }
+  ]
+}

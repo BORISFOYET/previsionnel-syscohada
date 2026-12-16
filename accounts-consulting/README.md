@@ -7,15 +7,18 @@ Site vitrine bilingue (anglais par défaut, français sous `/fr/`), statique, sa
 
 ## Modifier les contenus
 
+Éditeur en ligne : https://app.pagescms.org → dépôt previsionnel-syscohada → branche main → groupe « Site ACCOUNT'S CONSULTING ». Chaque enregistrement crée un commit et Vercel republie le site en 1 minute environ. Les menus et boutons restent dans `content/site.mjs`.
+
+
 | Quoi | Fichier |
 | --- | --- |
-| Contacts, réseaux, clients, produits, équipe, textes de l'interface | `content/site.mjs` |
-| Services (4 pages) | `content/services.mjs` |
-| Secteurs (menu, liste, pages) | `content/industries.mjs` |
-| Articles (Insights / Publications) | `content/insights.mjs` |
+| Textes, coordonnées, clients, produits, équipe | `content/*.json` (via Pages CMS) |
+| Services | `content/services/*.json` |
+| Secteurs | `content/industries/*.json` |
+| Articles | `content/insights/*.json` |
 | Couleurs et mise en page | `assets/style.css` |
 
-Photo de Rodney : déposer l'image dans `assets/img/team/` et renseigner `photo` dans `content/site.mjs`.
+Photo de Rodney : Pages CMS → Équipe → Photo (les images vont dans `assets/img/uploads/`).
 
 ## Formulaire de contact
 

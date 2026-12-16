@@ -1,0 +1,49 @@
+// Reads the JSON content edited in Pages CMS and returns it in the shape used by build.mjs.
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, dirname, basename } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { ui } from './site.mjs';
+
+const dir = dirname(fileURLToPath(import.meta.url));
+const read = (f) => JSON.parse(readFileSync(join(dir, f), 'utf8'));
+const folder = (d) => readdirSync(join(dir, d)).filter((f) => f.endsWith('.json')).map((f) => ({ slug: basename(f, '.json'), ...read(join(d, f)) }));
+
+const s = read('settings.json');
+export const config = {
+  url: (s.url || '').replace(/\/$/, ''),
+  email: s.email,
+  phones: (s.phones || []).map((p) => ({ display: p.display, tel: p.display.replace(/[^+\d]/g, ''), label: p.label_en, labelFr: p.label_fr })),
+  whatsapp: String(s.whatsapp || '').replace(/\D/g, ''),
+  address: { en: s.address_en, fr: s.address_fr },
+  socials: (s.socials || []).filter((x) => x.url),
+  formEndpoint: `https://formsubmit.co/ajax/${s.form_email || s.email}`,
+};
+export const clients = read('clients.json').clients || [];
+export const products = read('products.json').products || [];
+export const team = read('team.json').members || [];
+
+const byOrder = (a, b) => (a.order ?? 99) - (b.order ?? 99) || a.slug.localeCompare(b.slug);
+export const services = folder('services').sort(byOrder);
+export const industries = folder('industries').sort(byOrder);
+export const insights = folder('insights').filter((a) => !a.draft).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+
+const home = read('home.json');
+const about = read('about.json');
+export const t = {};
+for (const lang of ['en', 'fr']) {
+  const H = home[lang], A = about[lang];
+  t[lang] = {
+    ...ui[lang],
+    hero: H.hero,
+    stats: (H.stats || []).map((x) => [x.value, x.label]),
+    homeServicesTitle: H.services_title, homeServicesText: H.services_text,
+    homeIndustriesTitle: H.industries_title, homeIndustriesText: H.industries_text,
+    homeInsightsTitle: H.insights_title, homeInsightsText: H.insights_text,
+    homeProductsTitle: H.products_title, homeProductsText: H.products_text,
+    clientsTitle: H.clients_title, clientsText: H.clients_text,
+    ctaTitle: H.cta_title, ctaText: H.cta_text,
+    steps: (H.steps || []).map((x) => [x.title, x.text]),
+    about: { title: ui[lang].about.title, lead: A.lead, storyTitle: A.story_title, story: A.story || [], missionTitle: A.mission_title, mission: A.mission,
+      valuesTitle: A.values_title, values: (A.values || []).map((x) => [x.title, x.text]), teamTitle: A.team_title, teamText: A.team_text },
+  };
+}

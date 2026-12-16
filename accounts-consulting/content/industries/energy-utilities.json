@@ -1,0 +1,21 @@
+{
+  "order": 11,
+  "en": {
+    "title": "Energy & Utilities",
+    "summary": "Solar installers, energy distributors and water or utility service providers.",
+    "challenges": [
+      "Heavy upfront investment with long payback",
+      "Pay-as-you-go and subscription revenue models",
+      "Access to green and development finance"
+    ]
+  },
+  "fr": {
+    "title": "Énergie et services publics",
+    "summary": "Installateurs solaires, distributeurs d'énergie et prestataires d'eau ou de services collectifs.",
+    "challenges": [
+      "Un investissement initial lourd au retour long",
+      "Des modèles par abonnement ou paiement progressif",
+      "L'accès aux financements verts et de développement"
+    ]
+  }
+}

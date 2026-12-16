@@ -1,0 +1,21 @@
+{
+  "order": 8,
+  "en": {
+    "title": "Transport & Logistics",
+    "summary": "Freight, trucking, courier, warehousing and passenger transport companies.",
+    "challenges": [
+      "Fleet investment, maintenance and depreciation",
+      "Fuel and operating cost control",
+      "Financing vehicles through loans or leasing"
+    ]
+  },
+  "fr": {
+    "title": "Transport et logistique",
+    "summary": "Fret, camionnage, messagerie, entreposage et transport de personnes.",
+    "challenges": [
+      "L'investissement, l'entretien et l'amortissement de la flotte",
+      "La maîtrise du carburant et des coûts d'exploitation",
+      "Le financement des véhicules par crédit ou crédit-bail"
+    ]
+  }
+}

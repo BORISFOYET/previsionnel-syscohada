@@ -1,0 +1,21 @@
+{
+  "order": 5,
+  "en": {
+    "title": "Import, Export & Trading",
+    "summary": "Trading companies sourcing abroad or exporting African products.",
+    "challenges": [
+      "Financing orders before goods are sold",
+      "Customs, transit and exchange-rate costs",
+      "Documenting transactions for banks and tax authorities"
+    ]
+  },
+  "fr": {
+    "title": "Import, export et négoce",
+    "summary": "Sociétés de négoce qui achètent à l'étranger ou exportent des produits africains.",
+    "challenges": [
+      "Financer les commandes avant la revente",
+      "Les coûts de douane, de transit et de change",
+      "Documenter les opérations pour la banque et l'administration fiscale"
+    ]
+  }
+}

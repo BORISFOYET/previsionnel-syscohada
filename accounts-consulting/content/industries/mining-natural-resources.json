@@ -1,0 +1,21 @@
+{
+  "order": 12,
+  "en": {
+    "title": "Mining & Natural Resources",
+    "summary": "Small-scale mining, quarries, forestry and their service providers.",
+    "challenges": [
+      "Permits and regulatory compliance",
+      "Volatile prices and volumes",
+      "Equipment financing and safety costs"
+    ]
+  },
+  "fr": {
+    "title": "Mines et ressources naturelles",
+    "summary": "Petites mines, carrières, exploitation forestière et leurs sous-traitants.",
+    "challenges": [
+      "Les permis et la conformité réglementaire",
+      "Des prix et des volumes volatils",
+      "Le financement du matériel et les coûts de sécurité"
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "order": 3,
+  "icon": "building",
+  "en": {
+    "title": "Business Creation",
+    "short": "Business Creation",
+    "summary": "From the choice of legal form to your first months of activity, we set up your company on solid ground.",
+    "intro": "The first decisions shape the future of a company. We help you choose the right legal form under OHADA law, draft your articles of association, complete the registration formalities and organise your first months of activity.",
+    "what": [
+      "Choice of legal form (SARL, SAS, SA, sole proprietorship, branch)",
+      "Articles of association and shareholder agreements",
+      "Registration formalities and tax identification",
+      "Opening of a bank account and capital deposit",
+      "Set-up of invoicing, cash and accounting tools",
+      "Support for diaspora founders creating a company remotely"
+    ],
+    "deliverables": [
+      "Registered company and incorporation documents",
+      "Start-up checklist and tax calendar",
+      "Ready-to-use management tools"
+    ],
+    "audience": "New entrepreneurs, founders formalising an informal activity, and diaspora investors creating a company in Africa."
+  },
+  "fr": {
+    "title": "Création d'entreprise",
+    "short": "Création d'entreprise",
+    "summary": "Du choix de la forme juridique à vos premiers mois d'activité, nous installons votre entreprise sur des bases solides.",
+    "intro": "Les premières décisions conditionnent l'avenir d'une entreprise. Nous vous aidons à choisir la bonne forme juridique en droit OHADA, à rédiger vos statuts, à accomplir les formalités d'immatriculation et à organiser vos premiers mois d'activité.",
+    "what": [
+      "Choix de la forme juridique (SARL, SAS, SA, entreprise individuelle, succursale)",
+      "Rédaction des statuts et des pactes d'associés",
+      "Formalités d'immatriculation et identification fiscale",
+      "Ouverture du compte bancaire et dépôt du capital",
+      "Mise en place des outils de facturation, de caisse et de comptabilité",
+      "Accompagnement des fondateurs de la diaspora qui créent à distance"
+    ],
+    "deliverables": [
+      "Société immatriculée et documents de constitution",
+      "Check-list de démarrage et calendrier fiscal",
+      "Outils de gestion prêts à l'emploi"
+    ],
+    "audience": "Les nouveaux entrepreneurs, les dirigeants qui formalisent une activité informelle et les investisseurs de la diaspora qui créent en Afrique."
+  }
+}

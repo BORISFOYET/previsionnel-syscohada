@@ -1,0 +1,21 @@
+{
+  "order": 9,
+  "en": {
+    "title": "Automotive & Equipment",
+    "summary": "Vehicle dealers, garages, spare-parts and equipment rental businesses.",
+    "challenges": [
+      "Capital tied up in stock and equipment",
+      "After-sales service profitability",
+      "Choosing between selling and renting models"
+    ]
+  },
+  "fr": {
+    "title": "Automobile et équipements",
+    "summary": "Concessionnaires, garages, pièces détachées et location d'équipements.",
+    "challenges": [
+      "Des capitaux immobilisés en stock et en matériel",
+      "La rentabilité du service après-vente",
+      "Le choix entre vente et location"
+    ]
+  }
+}

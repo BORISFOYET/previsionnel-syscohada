@@ -1,0 +1,16 @@
+{
+  "members": [
+    {
+      "name": "Rodney Fotsing",
+      "photo": "",
+      "en": {
+        "role": "Consultant, founder",
+        "bio": "A graduate of leading French business schools and a chartered accountant in the final stage of qualification, Rodney has launched two companies in Cameroon from France. This experience shapes how ACCOUNT'S CONSULTING supports entrepreneurs: practical, rigorous and focused on results."
+      },
+      "fr": {
+        "role": "Consultant, fondateur",
+        "bio": "Diplômé de grandes écoles de commerce françaises et expert-comptable mémorialiste, Rodney a lancé deux entreprises au Cameroun depuis la France. Cette expérience inspire la façon dont ACCOUNT'S CONSULTING accompagne les entrepreneurs : concrète, rigoureuse et orientée résultats."
+      }
+    }
+  ]
+}

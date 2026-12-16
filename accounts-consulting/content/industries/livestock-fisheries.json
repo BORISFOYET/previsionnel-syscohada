@@ -1,0 +1,21 @@
+{
+  "order": 2,
+  "en": {
+    "title": "Livestock, Poultry & Fisheries",
+    "summary": "Poultry farms, livestock operations, fish farming and fishing businesses.",
+    "challenges": [
+      "High feed and input costs to control",
+      "Biological risks that must be reflected in forecasts",
+      "Structuring supply contracts with buyers"
+    ]
+  },
+  "fr": {
+    "title": "Élevage, aviculture et pêche",
+    "summary": "Fermes avicoles, élevages, pisciculture et entreprises de pêche.",
+    "challenges": [
+      "Des coûts d'aliments et d'intrants à maîtriser",
+      "Des risques sanitaires à intégrer dans les prévisions",
+      "Des contrats d'approvisionnement à structurer avec les acheteurs"
+    ]
+  }
+}

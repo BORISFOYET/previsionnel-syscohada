@@ -1,0 +1,108 @@
+{
+  "en": {
+    "hero": {
+      "eyebrow": "Consulting and support for SMEs",
+      "title": "Your partner to structure and grow your business",
+      "text": "We help entrepreneurs and SMEs in Africa and beyond build solid plans, reliable accounts and companies that banks and investors trust.",
+      "cta": "Talk to an advisor",
+      "cta2": "Explore our services"
+    },
+    "stats": [
+      {
+        "value": "15+",
+        "label": "companies supported"
+      },
+      {
+        "value": "17",
+        "label": "OHADA countries covered by our tools"
+      },
+      {
+        "value": "2",
+        "label": "continents: Africa and Europe"
+      }
+    ],
+    "services_title": "What we do",
+    "services_text": "Four areas of expertise, one goal: give your company the structure it needs to grow.",
+    "industries_title": "Industries we serve",
+    "industries_text": "From agribusiness to technology, we adapt our methods to the realities of each sector.",
+    "insights_title": "Insights",
+    "insights_text": "Practical ideas for entrepreneurs and business leaders.",
+    "products_title": "Our digital products",
+    "products_text": "Tools built from our consulting practice, available online.",
+    "clients_title": "They trusted us",
+    "clients_text": "Some of the companies we have supported.",
+    "cta_title": "Let's talk about your project",
+    "cta_text": "Tell us where you are and what you want to achieve. We will get back to you quickly.",
+    "steps": [
+      {
+        "title": "Listen",
+        "text": "A first conversation to understand your situation, goals and constraints."
+      },
+      {
+        "title": "Propose",
+        "text": "A clear proposal with scope, timeline and fees."
+      },
+      {
+        "title": "Deliver",
+        "text": "We work with you, step by step, with regular check-ins."
+      },
+      {
+        "title": "Follow up",
+        "text": "We stay available after delivery to help you use the results."
+      }
+    ]
+  },
+  "fr": {
+    "hero": {
+      "eyebrow": "Conseil et accompagnement des PME",
+      "title": "Votre partenaire pour structurer et faire grandir votre entreprise",
+      "text": "Nous aidons les entrepreneurs et les PME, en Afrique et ailleurs, à bâtir des plans solides, des comptes fiables et des entreprises en qui les banques et les investisseurs ont confiance.",
+      "cta": "Parler à un conseiller",
+      "cta2": "Découvrir nos services"
+    },
+    "stats": [
+      {
+        "value": "15+",
+        "label": "entreprises accompagnées"
+      },
+      {
+        "value": "17",
+        "label": "pays OHADA couverts par nos outils"
+      },
+      {
+        "value": "2",
+        "label": "continents : Afrique et Europe"
+      }
+    ],
+    "services_title": "Nos métiers",
+    "services_text": "Quatre expertises, un objectif : donner à votre entreprise la structure dont elle a besoin pour grandir.",
+    "industries_title": "Les secteurs que nous accompagnons",
+    "industries_text": "De l'agro-industrie à la technologie, nous adaptons nos méthodes aux réalités de chaque secteur.",
+    "insights_title": "Publications",
+    "insights_text": "Des idées concrètes pour les entrepreneurs et les dirigeants.",
+    "products_title": "Nos produits digitaux",
+    "products_text": "Des outils issus de notre pratique du conseil, disponibles en ligne.",
+    "clients_title": "Ils nous ont fait confiance",
+    "clients_text": "Quelques-unes des entreprises que nous avons accompagnées.",
+    "cta_title": "Parlons de votre projet",
+    "cta_text": "Dites-nous où vous en êtes et ce que vous voulez accomplir. Nous vous répondons rapidement.",
+    "steps": [
+      {
+        "title": "Écouter",
+        "text": "Un premier échange pour comprendre votre situation, vos objectifs et vos contraintes."
+      },
+      {
+        "title": "Proposer",
+        "text": "Une proposition claire : périmètre, délais et honoraires."
+      },
+      {
+        "title": "Réaliser",
+        "text": "Nous travaillons avec vous, étape par étape, avec des points réguliers."
+      },
+      {
+        "title": "Suivre",
+        "text": "Nous restons disponibles après la livraison pour vous aider à utiliser les résultats."
+      }
+    ]
+  }
+}

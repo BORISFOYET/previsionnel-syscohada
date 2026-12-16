@@ -2,10 +2,7 @@
 import { mkdirSync, writeFileSync, rmSync, cpSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { config, clients, products, team, t } from './content/site.mjs';
-import { services } from './content/services.mjs';
-import { industries } from './content/industries.mjs';
-import { insights } from './content/insights.mjs';
+import { config, clients, products, team, t, services, industries, insights } from './content/load.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const out = join(root, 'dist');
@@ -20,6 +17,7 @@ const prefix = (lang) => (lang === 'en' ? '' : '/fr');
 const href = (lang, path) => `${prefix(lang)}${path}`;
 const fmtDate = (d, lang) => new Date(d + 'T12:00:00Z').toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 const year = new Date().getFullYear();
+const topicOf = (a) => services.find((s) => s.slug === a.topic) || services[0];
 
 const icons = {
   chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
@@ -210,7 +208,7 @@ const insightCard = (lang, a, big = false) => `
 <a class="card ins-card${big ? ' big' : ''}" href="${href(lang, `/insights/${a.slug}/`)}">
   <div class="ins-art" aria-hidden="true">${artFor(a.slug)}</div>
   <div class="ins-body">
-    <p class="meta">${esc(services.find((s) => s.slug === a.topic)[lang].short)} · ${a.minutes} ${t[lang].minRead}</p>
+    <p class="meta">${esc(topicOf(a)[lang].short)} · ${a.minutes} ${t[lang].minRead}</p>
     <h3>${esc(a[lang].title)}</h3>
     <p>${esc(a[lang].excerpt)}</p>
     <span class="more">${t[lang].readMore} ${arrow}</span>
@@ -372,8 +370,8 @@ ${ctaBand(lang)}`,
   // Articles
   for (const a of insights) {
     const A = a[lang];
-    const svc = services.find((s) => s.slug === a.topic);
-    const body = A.body.map(([k, v]) => (k === 'h' ? `<h2>${esc(v)}</h2>` : k === 'ul' ? `<ul>${v.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p>${esc(v)}</p>`)).join('\n');
+    const svc = topicOf(a);
+    const body = A.body || '';
     const more = insights.filter((x) => x !== a).slice(0, 3);
     page({
       lang, path: `/insights/${a.slug}/`, title: A.title, description: A.excerpt, type: 'article',

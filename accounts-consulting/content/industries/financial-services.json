@@ -1,0 +1,21 @@
+{
+  "order": 15,
+  "en": {
+    "title": "Financial Services & Microfinance",
+    "summary": "Microfinance institutions, mobile money agents, insurance brokers and fintechs.",
+    "challenges": [
+      "Regulatory reporting and compliance",
+      "Risk and portfolio quality monitoring",
+      "Capital requirements and growth planning"
+    ]
+  },
+  "fr": {
+    "title": "Services financiers et microfinance",
+    "summary": "Établissements de microfinance, agents mobile money, courtiers en assurance et fintechs.",
+    "challenges": [
+      "Le reporting réglementaire et la conformité",
+      "Le suivi des risques et de la qualité du portefeuille",
+      "Les exigences de fonds propres et la croissance"
+    ]
+  }
+}

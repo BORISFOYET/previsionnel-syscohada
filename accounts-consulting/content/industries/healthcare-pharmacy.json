@@ -1,0 +1,21 @@
+{
+  "order": 16,
+  "en": {
+    "title": "Healthcare & Pharmacy",
+    "summary": "Clinics, medical practices, laboratories and pharmacies.",
+    "challenges": [
+      "Expensive medical equipment to finance",
+      "Managing insurance and deferred payments",
+      "Licensing and regulatory requirements"
+    ]
+  },
+  "fr": {
+    "title": "Santé et pharmacie",
+    "summary": "Cliniques, cabinets médicaux, laboratoires et pharmacies.",
+    "challenges": [
+      "Des équipements médicaux coûteux à financer",
+      "La gestion des tiers payants et des paiements différés",
+      "Les agréments et la réglementation"
+    ]
+  }
+}
