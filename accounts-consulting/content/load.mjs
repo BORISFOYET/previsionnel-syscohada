@@ -28,6 +28,7 @@ export const industries = folder('industries').sort(byOrder);
 export const insights = folder('insights').filter((a) => !a.draft).sort((a, b) => String(b.date).localeCompare(String(a.date)));
 
 const home = read('home.json');
+export const homeImages = home.images || {};
 const about = read('about.json');
 export const t = {};
 for (const lang of ['en', 'fr']) {
@@ -43,6 +44,7 @@ for (const lang of ['en', 'fr']) {
     clientsTitle: H.clients_title, clientsText: H.clients_text,
     ctaTitle: H.cta_title, ctaText: H.cta_text,
     steps: (H.steps || []).map((x) => [x.title, x.text]),
+    methodTitle: H.method_title, methodText: H.method_text, band1: H.band1_text, band2: H.band2_text,
     about: { title: ui[lang].about.title, lead: A.lead, storyTitle: A.story_title, story: A.story || [], missionTitle: A.mission_title, mission: A.mission,
       valuesTitle: A.values_title, values: (A.values || []).map((x) => [x.title, x.text]), teamTitle: A.team_title, teamText: A.team_text },
   };

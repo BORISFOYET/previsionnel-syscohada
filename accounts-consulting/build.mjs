@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync, rmSync, cpSync, readFileSync, existsSync } fr
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { config, clients, products, team, t, services, industries, insights } from './content/load.mjs';
+import { config, clients, products, team, t, services, industries, insights, homeImages } from './content/load.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 // Cache busting: append a short content hash so browsers never keep an old file after an update.
@@ -12,6 +12,23 @@ const ver = (url) => {
   if (!url.startsWith('/assets/') || !existsSync(f)) return url;
   return `${url}?v=${createHash('md5').update(readFileSync(f)).digest('hex').slice(0, 8)}`;
 };
+// Photos: an image chosen in Pages CMS wins, then a file in assets/img/site/<name>.jpg, then a provisional sector photo.
+const pic = (chosen, name, fallback) => {
+  if (chosen) return ver(chosen);
+  if (existsSync(join(root, 'assets/img/site', `${name}.jpg`))) return ver(`/assets/img/site/${name}.jpg`);
+  return ver(`/assets/img/industries/${fallback}.jpg`);
+};
+const PROVISIONAL = {
+  hero: 'professional-services', band1: 'agriculture-agribusiness', band2: 'import-export-trade',
+  method: ['real-estate', 'professional-services', 'construction-public-works', 'retail-distribution'],
+  'business-plan-financial-forecast': 'financial-services', 'ohada-accounting-tax': 'diaspora-investors',
+  'business-creation': 'technology-digital', training: 'education-training',
+  'what-a-banker-looks-for-in-your-business-plan': 'financial-services', 'four-ways-to-finance-your-project': 'diaspora-investors',
+  'choosing-your-legal-form-under-ohada': 'crafts-creative', 'syscohada-essentials-for-business-owners': 'manufacturing-industry',
+};
+const svcImg = (s) => pic(s.image, `service-${s.slug}`, PROVISIONAL[s.slug] || 'professional-services');
+const insImg = (a) => pic(a.image, `insight-${a.slug}`, PROVISIONAL[a.slug] || 'professional-services');
+const indImg = (i) => ver(i.image || `/assets/img/industries/${i.slug}.jpg`);
 const out = join(root, 'dist');
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
@@ -164,6 +181,7 @@ function page({ lang, path, title, description, body, type = 'website', jsonld }
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="${config.url}/assets/img/og.jpg">
 <meta name="theme-color" content="#331C77">
+<script>document.documentElement.classList.add('js')</script>
 <link rel="icon" type="image/png" href="/assets/img/favicon.png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -178,6 +196,7 @@ ${body}
 </main>
 ${footer(lang)}
 <script src="${ver('/assets/main.js')}" defer></script>
+<script src="${ver('/assets/motion.js')}" defer></script>
 ${body.includes('data-tilted') ? `<script src="${ver('/assets/tilted.js')}" defer></script>` : ''}
 </body>
 </html>`;
@@ -204,8 +223,9 @@ const pageHead = (eyebrow, title, lead, crumbs = '') => `
 
 const crumbs = (lang, items) => `<nav class="crumbs" aria-label="Breadcrumb">${items.map(([label, p], i) => (p && i < items.length - 1 ? `<a href="${href(lang, p)}">${esc(label)}</a>` : `<span>${esc(label)}</span>`)).join('<span class="sl">/</span>')}</nav>`;
 
-const serviceCard = (lang, s) => `
-<a class="card svc-card" href="${href(lang, `/services/${s.slug}/`)}">
+const serviceCard = (lang, s, withImg = false) => `
+<a class="card svc-card${withImg ? ' has-img' : ''}" href="${href(lang, `/services/${s.slug}/`)}">
+  ${withImg ? `<div class="card-img"><img src="${svcImg(s)}" alt="" loading="lazy"></div>` : ''}
   <span class="svc-icon">${icon(s.icon)}</span>
   <h3>${esc(s[lang].title)}</h3>
   <p>${esc(s[lang].summary)}</p>
@@ -214,7 +234,7 @@ const serviceCard = (lang, s) => `
 
 const insightCard = (lang, a, big = false) => `
 <a class="card ins-card${big ? ' big' : ''}" href="${href(lang, `/insights/${a.slug}/`)}">
-  <div class="ins-art" aria-hidden="true">${artFor(a.slug)}</div>
+  <div class="ins-art card-img" aria-hidden="true"><img src="${insImg(a)}" alt="" loading="lazy"></div>
   <div class="ins-body">
     <p class="meta">${esc(topicOf(a)[lang].short)} · ${a.minutes} ${t[lang].minRead}</p>
     <h3>${esc(a[lang].title)}</h3>
@@ -223,21 +243,38 @@ const insightCard = (lang, a, big = false) => `
   </div>
 </a>`;
 
-// Sober line-art visual derived from the logo's pentagon. Variation by seed.
-function artFor(seed) {
-  let h = 0; for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  const rot = h % 60, n = 5 + (h % 4), shapes = [];
-  for (let i = 0; i < n; i++) {
-    const r = 30 + i * 22;
-    const pts = Array.from({ length: 5 }, (_, k) => { const a = ((k * 72 + rot + i * 6) * Math.PI) / 180; return `${(200 + r * Math.cos(a)).toFixed(1)},${(120 + r * Math.sin(a)).toFixed(1)}`; }).join(' ');
-    shapes.push(`<polygon points="${pts}" fill="none" stroke="currentColor" stroke-opacity="${(0.9 - i * 0.1).toFixed(2)}" stroke-width="1"/>`);
-  }
-  return `<svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice">${shapes.join('')}</svg>`;
-}
-
 const industryWall = (lang) => {
   const imgs = industries.map((i) => ({ src: ver(i.image || `/assets/img/industries/${i.slug}.jpg`), label: i[lang].title }));
   return `<div class="tg-wrap" data-tilted data-tile="42" data-speed="3.5" data-images="${esc(JSON.stringify(imgs))}"></div>`;
+};
+
+const photoBand = (src, text) => `
+<section class="photo-band"><div class="pb-img" data-parallax="0.18"><img src="${src}" alt="" loading="lazy"></div>
+  <div class="wrap pb-in"><p class="pb-quote" data-rv>${esc(text)}</p></div></section>`;
+
+const pageVisual = (src, alt = '') => `
+<div class="page-visual"><div class="pv-img" data-parallax="0.12"><img src="${src}" alt="${esc(alt)}"></div></div>`;
+
+const clientsMarquee = (lang) => {
+  const row = clients.map((c) => `<li>${esc(c)}</li>`).join('<li class="dot" aria-hidden="true"></li>');
+  return `
+<section class="section clients"><div class="wrap">
+  <div class="sec-head"><h2>${t[lang].clientsTitle}</h2><p>${t[lang].clientsText}</p></div></div>
+  <div class="marquee" aria-label="${esc(t[lang].clientsTitle)}"><div class="mq-track"><ul>${row}<li class="dot" aria-hidden="true"></li></ul><ul aria-hidden="true">${row}<li class="dot" aria-hidden="true"></li></ul></div></div>
+</section>`;
+};
+
+const methodBlock = (lang) => {
+  const L = t[lang];
+  const imgs = L.steps.map((_, i) => pic((homeImages.method || [])[i], `method-${i + 1}`, PROVISIONAL.method[i % 4]));
+  return `
+<section class="section method"><div class="wrap">
+  <div class="sec-head"><h2>${L.methodTitle}</h2><p>${L.methodText}</p></div>
+  <div class="method-in">
+    <div class="method-media" aria-hidden="true">${imgs.map((src, i) => `<img src="${src}" alt="" loading="lazy" class="${i === 0 ? 'on' : ''}" data-step="${i}">`).join('')}</div>
+    <ol class="method-steps">${L.steps.map(([a, b], i) => `<li data-step="${i}"${i === 0 ? ' class="on"' : ''}><img class="m-mobile" src="${imgs[i]}" alt="" loading="lazy"><span class="num">0${i + 1}</span><h3>${a}</h3><p>${b}</p></li>`).join('')}</ol>
+  </div>
+</div></section>`;
 };
 
 const clientsBlock = (lang) => `
@@ -264,22 +301,23 @@ for (const lang of LANGS) {
     lang, path: '/', title: '',
     jsonld: { '@context': 'https://schema.org', '@type': 'ProfessionalService', name: "ACCOUNT'S CONSULTING", url: config.url, email: config.email, telephone: config.phones.map((p) => p.display), slogan: t.en.tagline, address: { '@type': 'PostalAddress', streetAddress: 'Rue Drouot, Akwa', addressLocality: 'Douala', addressCountry: 'CM' }, sameAs: config.socials.map((s) => s.url), logo: `${config.url}/assets/img/symbol.png` },
     body: `
-<section class="hero"><div class="wrap hero-in">
+<section class="hero"><div class="hero-bg" data-parallax="0.25"><img src="${pic(homeImages.hero, 'hero', PROVISIONAL.hero)}" alt="" fetchpriority="high"></div><div class="wrap hero-in">
   <div class="hero-text">
     <p class="eyebrow light">${L.hero.eyebrow}</p>
     <h1>${L.hero.title}</h1>
     <p class="lead">${L.hero.text}</p>
     <div class="actions"><a class="btn btn-light" href="${href(lang, '/contact/')}">${L.hero.cta} ${arrow}</a><a class="btn btn-ghost" href="${href(lang, '/services/')}">${L.hero.cta2}</a></div>
   </div>
-  <div class="hero-art" aria-hidden="true">${artFor('accounts-hero')}</div>
 </div>
-<div class="wrap stats">${L.stats.map(([n, l]) => `<div class="stat"><strong>${n}</strong><span>${l}</span></div>`).join('')}</div>
+<div class="wrap stats">${L.stats.map(([n, l]) => `<div class="stat" data-rv><strong data-count="${esc(n)}">${n}</strong><span>${l}</span></div>`).join('')}</div>
 </section>
 
 <section class="section"><div class="wrap">
   <div class="sec-head"><h2>${L.homeServicesTitle}</h2><p>${L.homeServicesText}</p></div>
-  <div class="grid g4">${services.map((s) => serviceCard(lang, s)).join('')}</div>
+  <div class="grid g4">${services.map((s) => serviceCard(lang, s, true)).join('')}</div>
 </div></section>
+${photoBand(pic(homeImages.band1, 'band-1', PROVISIONAL.band1), L.band1)}
+${methodBlock(lang)}
 
 <section class="section alt"><div class="wrap">
   <div class="sec-head row"><div><h2>${L.homeIndustriesTitle}</h2><p>${L.homeIndustriesText}</p></div><a class="link-arrow" href="${href(lang, '/industries/')}">${L.allIndustries} ${arrow}</a></div>
@@ -298,7 +336,8 @@ ${industryWall(lang)}
   <div class="sec-head row"><div><h2>${L.homeProductsTitle}</h2><p>${L.homeProductsText}</p></div><a class="link-arrow" href="${href(lang, '/digital-products/')}">${L.discover} ${arrow}</a></div>
   <div class="grid g2">${products.map((p) => productCard(lang, p)).join('')}</div>
 </div></section>
-${clientsBlock(lang)}
+${photoBand(pic(homeImages.band2, 'band-2', PROVISIONAL.band2), L.band2)}
+${clientsMarquee(lang)}
 ${ctaBand(lang)}`,
   });
 
@@ -306,7 +345,7 @@ ${ctaBand(lang)}`,
   page({
     lang, path: '/services/', title: L.nav.services, description: L.servicesLead,
     body: `${pageHead('', L.nav.services, L.servicesLead, crumbs(lang, [['ACCOUNT\'S', '/'], [L.nav.services]]))}
-<section class="section"><div class="wrap"><div class="grid g2">${services.map((s) => serviceCard(lang, s)).join('')}</div></div></section>
+<section class="section"><div class="wrap"><div class="grid g2">${services.map((s) => serviceCard(lang, s, true)).join('')}</div></div></section>
 <section class="section alt"><div class="wrap"><div class="sec-head"><h2>${L.howWeWork}</h2></div>
 <ol class="steps">${L.steps.map(([a, b], i) => `<li><span class="num">0${i + 1}</span><h3>${a}</h3><p>${b}</p></li>`).join('')}</ol></div></section>
 ${ctaBand(lang)}`,
@@ -319,6 +358,7 @@ ${ctaBand(lang)}`,
     page({
       lang, path: `/services/${s.slug}/`, title: S.title, description: S.summary,
       body: `${pageHead(L.nav.services, S.title, S.summary, crumbs(lang, [['ACCOUNT\'S', '/'], [L.nav.services, '/services/'], [S.short]]))}
+${pageVisual(svcImg(s), S.title)}
 <section class="section"><div class="wrap two-col">
   <div class="prose">
     <p class="big">${esc(S.intro)}</p>
@@ -346,7 +386,7 @@ ${ctaBand(lang)}`,
     body: `${pageHead('', L.nav.industries, L.industriesLead, crumbs(lang, [['ACCOUNT\'S', '/'], [L.nav.industries]]))}
 <section class="section alt wall-only">${industryWall(lang)}</section>
 <section class="section"><div class="wrap"><div class="grid g3 ind-cards">${industries.map((i) => `
-<a class="card ind-card" href="${href(lang, `/industries/${i.slug}/`)}"><h3>${esc(i[lang].title)}</h3><p>${esc(i[lang].summary)}</p><span class="more">${L.learnMore} ${arrow}</span></a>`).join('')}</div></div></section>
+<a class="card ind-card has-img" href="${href(lang, `/industries/${i.slug}/`)}"><div class="card-img"><img src="${indImg(i)}" alt="" loading="lazy"></div><h3>${esc(i[lang].title)}</h3><p>${esc(i[lang].summary)}</p><span class="more">${L.learnMore} ${arrow}</span></a>`).join('')}</div></div></section>
 ${ctaBand(lang)}`,
   });
 
@@ -357,6 +397,7 @@ ${ctaBand(lang)}`,
     page({
       lang, path: `/industries/${i.slug}/`, title: I.title, description: I.summary,
       body: `${pageHead(L.nav.industries, I.title, I.summary, crumbs(lang, [['ACCOUNT\'S', '/'], [L.nav.industries, '/industries/'], [I.title]]))}
+${pageVisual(indImg(i), I.title)}
 <section class="section"><div class="wrap">
   <div class="sec-head"><h2>${L.challenges}</h2></div>
   <ol class="steps">${I.challenges.map((c, k) => `<li><span class="num">0${k + 1}</span><p class="strong">${esc(c)}</p></li>`).join('')}</ol>
@@ -402,6 +443,7 @@ ${ctaBand(lang)}`,
   <p class="lead">${esc(A.excerpt)}</p>
   <p class="meta">${L.published} ${fmtDate(a.date, lang)} · ${a.minutes} ${L.minRead}</p>
 </div></section>
+<div class="wrap article-cover"><div class="pv-img" data-parallax="0.1"><img src="${insImg(a)}" alt=""></div></div>
 <section class="section"><div class="wrap narrow prose article-body">${body}</div></section>
 </article>
 <section class="section alt"><div class="wrap"><div class="sec-head"><h2>${L.homeInsightsTitle}</h2></div><div class="grid g3">${more.map((x) => insightCard(lang, x)).join('')}</div></div></section>

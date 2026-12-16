@@ -1,4 +1,15 @@
 {
+  "images": {
+    "hero": "",
+    "band1": "",
+    "band2": "",
+    "method": [
+      "",
+      "",
+      "",
+      ""
+    ]
+  },
   "en": {
     "hero": {
       "eyebrow": "Consulting and support for SMEs",
@@ -50,7 +61,11 @@
         "title": "Follow up",
         "text": "We stay available after delivery to help you use the results."
       }
-    ]
+    ],
+    "method_title": "Our approach",
+    "method_text": "A simple, transparent way of working, from the first conversation to follow-up.",
+    "band1_text": "A business plan is not a document to file away. It is a tool to make decisions.",
+    "band2_text": "From Douala to Paris, we support entrepreneurs wherever they build."
   },
   "fr": {
     "hero": {
@@ -103,6 +118,10 @@
         "title": "Suivre",
         "text": "Nous restons disponibles après la livraison pour vous aider à utiliser les résultats."
       }
-    ]
+    ],
+    "method_title": "Notre approche",
+    "method_text": "Une façon de travailler simple et transparente, du premier échange jusqu'au suivi.",
+    "band1_text": "Un business plan n'est pas un document à ranger. C'est un outil pour décider.",
+    "band2_text": "De Douala à Paris, nous accompagnons les entrepreneurs là où ils construisent."
   }
 }
