@@ -736,6 +736,12 @@ content:
         order: asc
     fields:
     - *id001
+    - name: image
+      label: Image du mur défilant
+      type: image
+      options:
+        media: site
+      description: 'Format paysage 16:9 (ex. 1600×900), sans texte : le nom du secteur est ajouté automatiquement. Laisser vide pour le visuel par défaut.'
     - name: en
       label: English (main language)
       type: object
