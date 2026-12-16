@@ -1,0 +1,21 @@
+{
+  "order": 19,
+  "en": {
+    "title": "Fashion, Textile & Beauty",
+    "summary": "Clothing brands, tailors, textile producers, cosmetics and beauty salons.",
+    "challenges": [
+      "Collections and stock planning",
+      "Building a brand with limited marketing budgets",
+      "Scaling from workshop to production"
+    ]
+  },
+  "fr": {
+    "title": "Mode, textile et beauté",
+    "summary": "Marques de vêtements, couturiers, producteurs textiles, cosmétiques et salons de beauté.",
+    "challenges": [
+      "La planification des collections et des stocks",
+      "Construire une marque avec un budget marketing limité",
+      "Passer de l'atelier à la production"
+    ]
+  }
+}

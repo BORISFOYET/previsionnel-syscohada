@@ -1,0 +1,21 @@
+{
+  "order": 17,
+  "en": {
+    "title": "Education & Training",
+    "summary": "Private schools, vocational centres, academies and e-learning businesses.",
+    "challenges": [
+      "Planning enrolment and fee collection",
+      "Infrastructure and staffing costs",
+      "Approvals and accreditation"
+    ]
+  },
+  "fr": {
+    "title": "Éducation et formation",
+    "summary": "Écoles privées, centres de formation professionnelle, académies et e-learning.",
+    "challenges": [
+      "Prévoir les effectifs et l'encaissement des frais de scolarité",
+      "Les coûts d'infrastructure et de personnel",
+      "Les agréments et les accréditations"
+    ]
+  }
+}

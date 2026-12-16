@@ -1,0 +1,44 @@
+{
+  "order": 1,
+  "icon": "chart",
+  "en": {
+    "title": "Business Plan & Financial Forecast",
+    "short": "Business Plan & Forecast",
+    "summary": "A clear business plan and a full financial forecast that banks, investors and grant committees can trust.",
+    "intro": "A good project deserves a file that convinces. We help you turn your idea or your growth plan into a structured business plan and a five-year financial forecast built to the standards that lenders and investors expect.",
+    "what": [
+      "Market analysis, positioning and competition",
+      "Business model, pricing and sales assumptions",
+      "Investment and financing plan",
+      "Five-year financial forecast with a monthly first year (income statement, cash flow, balance sheet)",
+      "Break-even point, working capital needs and repayment capacity",
+      "Presentation deck and preparation for your meeting with the bank or investor"
+    ],
+    "deliverables": [
+      "Business plan document",
+      "Financial forecast in Excel, with live formulas",
+      "Executive summary and pitch deck"
+    ],
+    "audience": "Founders preparing a bank loan, a grant application, an investor round or the entry of a new partner, and companies planning an expansion."
+  },
+  "fr": {
+    "title": "Business plan et prévisionnel financier",
+    "short": "Business plan et prévisionnel",
+    "summary": "Un business plan clair et un prévisionnel financier complet, à la hauteur des attentes des banques, des investisseurs et des bailleurs.",
+    "intro": "Un bon projet mérite un dossier qui convainc. Nous vous aidons à transformer votre idée ou votre plan de croissance en un business plan structuré et en un prévisionnel sur cinq ans, construit selon les standards attendus par les prêteurs et les investisseurs.",
+    "what": [
+      "Étude de marché, positionnement et concurrence",
+      "Modèle économique, prix et hypothèses de ventes",
+      "Plan d'investissement et de financement",
+      "Prévisionnel sur cinq ans, dont la première année en mensuel (compte de résultat, trésorerie, bilan)",
+      "Seuil de rentabilité, besoin en fonds de roulement et capacité de remboursement",
+      "Support de présentation et préparation de votre rendez-vous avec la banque ou l'investisseur"
+    ],
+    "deliverables": [
+      "Document de business plan",
+      "Prévisionnel financier sous Excel, en formules",
+      "Synthèse et support de présentation"
+    ],
+    "audience": "Les porteurs de projet qui préparent un crédit bancaire, une demande de subvention, une levée de fonds ou l'entrée d'un associé, et les entreprises qui préparent un développement."
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "order": 22,
+  "en": {
+    "title": "Environment, Water & Recycling",
+    "summary": "Waste management, recycling, water treatment and sanitation businesses.",
+    "challenges": [
+      "Contracts with municipalities and public buyers",
+      "Equipment-intensive operations",
+      "Impact funding and green finance"
+    ]
+  },
+  "fr": {
+    "title": "Environnement, eau et recyclage",
+    "summary": "Gestion des déchets, recyclage, traitement de l'eau et assainissement.",
+    "challenges": [
+      "Les contrats avec les communes et les acheteurs publics",
+      "Des activités très consommatrices d'équipements",
+      "Les financements à impact et la finance verte"
+    ]
+  }
+}

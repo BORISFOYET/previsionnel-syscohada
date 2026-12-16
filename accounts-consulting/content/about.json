@@ -1,0 +1,64 @@
+{
+  "en": {
+    "lead": "ACCOUNT'S CONSULTING is a consulting firm dedicated to small and medium-sized enterprises, with a strong focus on Africa and the OHADA zone.",
+    "story_title": "Our story",
+    "story": [
+      "ACCOUNT'S was founded in Douala, Cameroon, with a simple conviction: entrepreneurs deserve the same quality of advice as large corporations, adapted to their size and their realities.",
+      "Working between Africa and Europe, we support local entrepreneurs, growing SMEs and members of the diaspora who invest at home. We combine consulting, hands-on training and digital tools built from our own practice."
+    ],
+    "mission_title": "Our mission",
+    "mission": "Help every client structure their company, secure financing and grow with confidence.",
+    "values_title": "Our values",
+    "values": [
+      {
+        "title": "Rigour",
+        "text": "Reliable numbers and honest advice, even when the answer is not the one expected."
+      },
+      {
+        "title": "Proximity",
+        "text": "We listen, we explain, and we stay available."
+      },
+      {
+        "title": "Impact",
+        "text": "We measure our work by our clients' results."
+      },
+      {
+        "title": "Integrity",
+        "text": "Confidentiality and transparency in every engagement."
+      }
+    ],
+    "team_title": "Our team",
+    "team_text": "A team that is growing. More profiles will be presented soon."
+  },
+  "fr": {
+    "lead": "ACCOUNT'S CONSULTING est un cabinet de conseil dédié aux petites et moyennes entreprises, avec un fort ancrage en Afrique et dans l'espace OHADA.",
+    "story_title": "Notre histoire",
+    "story": [
+      "ACCOUNT'S est né à Douala, au Cameroun, d'une conviction simple : les entrepreneurs méritent la même qualité de conseil que les grands groupes, adaptée à leur taille et à leurs réalités.",
+      "Entre l'Afrique et l'Europe, nous accompagnons des entrepreneurs locaux, des PME en croissance et des membres de la diaspora qui investissent au pays. Nous associons conseil, formation pratique et outils numériques issus de notre propre pratique."
+    ],
+    "mission_title": "Notre mission",
+    "mission": "Aider chaque client à structurer son entreprise, obtenir ses financements et grandir en confiance.",
+    "values_title": "Nos valeurs",
+    "values": [
+      {
+        "title": "Rigueur",
+        "text": "Des chiffres fiables et des conseils honnêtes, même quand la réponse n'est pas celle attendue."
+      },
+      {
+        "title": "Proximité",
+        "text": "Nous écoutons, nous expliquons et nous restons disponibles."
+      },
+      {
+        "title": "Impact",
+        "text": "Nous mesurons notre travail aux résultats de nos clients."
+      },
+      {
+        "title": "Intégrité",
+        "text": "Confidentialité et transparence dans chaque mission."
+      }
+    ],
+    "team_title": "Notre équipe",
+    "team_text": "Une équipe qui s'agrandit. D'autres profils seront bientôt présentés."
+  }
+}

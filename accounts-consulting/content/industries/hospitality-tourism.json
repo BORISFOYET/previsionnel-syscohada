@@ -1,0 +1,21 @@
+{
+  "order": 18,
+  "en": {
+    "title": "Hospitality, Tourism & Restaurants",
+    "summary": "Hotels, guest houses, restaurants, travel agencies and tour operators.",
+    "challenges": [
+      "Occupancy and seasonality in forecasts",
+      "Fit-out and renovation investment",
+      "Food cost and staff cost control"
+    ]
+  },
+  "fr": {
+    "title": "Hôtellerie, tourisme et restauration",
+    "summary": "Hôtels, résidences, restaurants, agences de voyage et tour-opérateurs.",
+    "challenges": [
+      "Le taux d'occupation et la saisonnalité dans les prévisions",
+      "Les investissements d'aménagement et de rénovation",
+      "La maîtrise du coût matière et de la masse salariale"
+    ]
+  }
+}

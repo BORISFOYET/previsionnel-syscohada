@@ -1,0 +1,38 @@
+{
+  "url": "https://accounts-consulting.vercel.app",
+  "email": "contact@accounts-diaspo.com",
+  "phones": [
+    {
+      "display": "+33 7 61 51 91 36",
+      "label_en": "France",
+      "label_fr": "France"
+    },
+    {
+      "display": "+237 679 843 031",
+      "label_en": "Cameroon",
+      "label_fr": "Cameroun"
+    }
+  ],
+  "whatsapp": "237679843031",
+  "address_en": "Rue Drouot, Akwa, Douala, Cameroon",
+  "address_fr": "Rue Drouot, Akwa, Douala, Cameroun",
+  "socials": [
+    {
+      "name": "Facebook",
+      "url": "https://www.facebook.com/MyAccountsagency"
+    },
+    {
+      "name": "Instagram",
+      "url": "https://www.instagram.com/accounts.conseil"
+    },
+    {
+      "name": "TikTok",
+      "url": "https://www.tiktok.com/@accounts.conseil"
+    },
+    {
+      "name": "YouTube",
+      "url": "https://www.youtube.com/@ACCOUNTS.CONSEIL"
+    }
+  ],
+  "form_email": "contact@accounts-diaspo.com"
+}

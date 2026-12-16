@@ -1,0 +1,21 @@
+{
+  "order": 14,
+  "en": {
+    "title": "Telecom, Media & Entertainment",
+    "summary": "Telecom resellers, media outlets, content creators and event companies.",
+    "challenges": [
+      "Irregular revenue from campaigns and events",
+      "Valuing intangible assets and content",
+      "Contracts with partners and sponsors"
+    ]
+  },
+  "fr": {
+    "title": "Télécoms, médias et divertissement",
+    "summary": "Revendeurs télécoms, médias, créateurs de contenu et entreprises événementielles.",
+    "challenges": [
+      "Des revenus irréguliers liés aux campagnes et aux évènements",
+      "La valorisation des actifs immatériels et des contenus",
+      "Les contrats avec les partenaires et les sponsors"
+    ]
+  }
+}

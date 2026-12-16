@@ -1,0 +1,21 @@
+{
+  "order": 20,
+  "en": {
+    "title": "Professional & Business Services",
+    "summary": "Consulting firms, agencies, law and accounting practices, cleaning and security services.",
+    "challenges": [
+      "Pricing services and billable time",
+      "Payroll as the main cost to manage",
+      "Structuring partnerships between founders"
+    ]
+  },
+  "fr": {
+    "title": "Services aux entreprises",
+    "summary": "Cabinets de conseil, agences, cabinets juridiques et comptables, nettoyage et sécurité.",
+    "challenges": [
+      "Fixer le prix des prestations et du temps facturable",
+      "Une masse salariale qui est le premier poste de charges",
+      "L'organisation entre associés fondateurs"
+    ]
+  }
+}

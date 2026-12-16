@@ -1,0 +1,21 @@
+{
+  "order": 23,
+  "en": {
+    "title": "NGOs & Social Enterprises",
+    "summary": "Associations, foundations, cooperatives and impact-driven companies.",
+    "challenges": [
+      "Reporting to donors and partners",
+      "Balancing social mission and financial sustainability",
+      "Building credible budgets for grant applications"
+    ]
+  },
+  "fr": {
+    "title": "ONG et entreprises sociales",
+    "summary": "Associations, fondations, coopératives et entreprises à impact.",
+    "challenges": [
+      "Le reporting aux bailleurs et partenaires",
+      "Concilier mission sociale et équilibre financier",
+      "Bâtir des budgets crédibles pour les demandes de subvention"
+    ]
+  }
+}

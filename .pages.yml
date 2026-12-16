@@ -1,9 +1,26 @@
-# Configuration de Pages CMS (app.pagescms.org) : rend la page /seminaire modifiable sans code.
-# Dans les textes : **mots** = gras ; *mots* = couleur dans les titres ; {places}, {debut}, {lieu}, {nb_lancement} sont remplacés automatiquement.
+# Configuration de Pages CMS (app.pagescms.org) : édition sans code de la page /seminaire et du site ACCOUNT'S CONSULTING.
+# Page séminaire : **mots** = gras ; *mots* = couleur dans les titres ; {places}, {debut}, {lieu}, {nb_lancement} sont remplacés automatiquement.
 media:
+- name: seminaire
+  label: Images séminaire
   input: app/static/images
   output: /static/images
-  extensions: [jpg, jpeg, png, webp]
+  extensions:
+  - jpg
+  - jpeg
+  - png
+  - webp
+- name: site
+  label: Images du site ACCOUNT'S CONSULTING
+  input: accounts-consulting/assets/img/uploads
+  output: /assets/img/uploads
+  extensions:
+  - jpg
+  - jpeg
+  - png
+  - webp
+  rename: safe
+  maxsize: 3MB
 content:
 - name: seminaire
   label: Page séminaire
@@ -255,3 +272,623 @@ content:
     - name: mention
       label: Mention légale
       type: text
+- name: site_accounts
+  label: Site ACCOUNT'S CONSULTING
+  type: group
+  items:
+  - name: ac_home
+    label: Page d'accueil
+    type: file
+    path: accounts-consulting/content/home.json
+    operations: false
+    fields:
+    - name: en
+      label: English (main language)
+      type: object
+      fields:
+      - name: hero
+        label: Bandeau du haut
+        type: object
+        fields:
+        - name: eyebrow
+          label: Petit sur-titre
+          type: string
+        - name: title
+          label: Grand titre
+          type: string
+        - name: text
+          label: Texte sous le titre
+          type: text
+        - name: cta
+          label: Bouton principal
+          type: string
+        - name: cta2
+          label: Bouton secondaire
+          type: string
+      - name: stats
+        label: Chiffres clés
+        type: object
+        fields:
+        - name: value
+          label: Chiffre
+          type: string
+          description: 'Ex. : 15+'
+        - name: label
+          label: Libellé
+          type: string
+        list: true
+        description: Ne mettre que des chiffres vérifiables.
+      - name: services_title
+        label: 'Titre : services'
+        type: string
+      - name: services_text
+        label: 'Texte : services'
+        type: text
+      - name: industries_title
+        label: 'Titre : secteurs'
+        type: string
+      - name: industries_text
+        label: 'Texte : secteurs'
+        type: text
+      - name: insights_title
+        label: 'Titre : publications'
+        type: string
+      - name: insights_text
+        label: 'Texte : publications'
+        type: text
+      - name: products_title
+        label: 'Titre : produits digitaux'
+        type: string
+      - name: products_text
+        label: 'Texte : produits digitaux'
+        type: text
+      - name: clients_title
+        label: 'Titre : références'
+        type: string
+      - name: clients_text
+        label: 'Texte : références'
+        type: text
+      - name: cta_title
+        label: 'Bandeau violet : titre'
+        type: string
+      - name: cta_text
+        label: 'Bandeau violet : texte'
+        type: text
+      - name: steps
+        label: Notre méthode (4 étapes)
+        type: object
+        fields:
+        - name: title
+          label: Étape
+          type: string
+        - name: text
+          label: Texte
+          type: text
+        list: true
+    - name: fr
+      label: Français
+      type: object
+      fields:
+      - name: hero
+        label: Bandeau du haut
+        type: object
+        fields:
+        - name: eyebrow
+          label: Petit sur-titre
+          type: string
+        - name: title
+          label: Grand titre
+          type: string
+        - name: text
+          label: Texte sous le titre
+          type: text
+        - name: cta
+          label: Bouton principal
+          type: string
+        - name: cta2
+          label: Bouton secondaire
+          type: string
+      - name: stats
+        label: Chiffres clés
+        type: object
+        fields:
+        - name: value
+          label: Chiffre
+          type: string
+          description: 'Ex. : 15+'
+        - name: label
+          label: Libellé
+          type: string
+        list: true
+        description: Ne mettre que des chiffres vérifiables.
+      - name: services_title
+        label: 'Titre : services'
+        type: string
+      - name: services_text
+        label: 'Texte : services'
+        type: text
+      - name: industries_title
+        label: 'Titre : secteurs'
+        type: string
+      - name: industries_text
+        label: 'Texte : secteurs'
+        type: text
+      - name: insights_title
+        label: 'Titre : publications'
+        type: string
+      - name: insights_text
+        label: 'Texte : publications'
+        type: text
+      - name: products_title
+        label: 'Titre : produits digitaux'
+        type: string
+      - name: products_text
+        label: 'Texte : produits digitaux'
+        type: text
+      - name: clients_title
+        label: 'Titre : références'
+        type: string
+      - name: clients_text
+        label: 'Texte : références'
+        type: text
+      - name: cta_title
+        label: 'Bandeau violet : titre'
+        type: string
+      - name: cta_text
+        label: 'Bandeau violet : texte'
+        type: text
+      - name: steps
+        label: Notre méthode (4 étapes)
+        type: object
+        fields:
+        - name: title
+          label: Étape
+          type: string
+        - name: text
+          label: Texte
+          type: text
+        list: true
+  - name: ac_about
+    label: Page À propos
+    type: file
+    path: accounts-consulting/content/about.json
+    operations: false
+    fields:
+    - name: en
+      label: English (main language)
+      type: object
+      fields:
+      - name: lead
+        label: Introduction
+        type: text
+      - name: story_title
+        label: 'Titre : histoire'
+        type: string
+      - name: story
+        label: 'Paragraphes : histoire'
+        type: text
+        list: true
+      - name: mission_title
+        label: 'Titre : mission'
+        type: string
+      - name: mission
+        label: Mission
+        type: text
+      - name: values_title
+        label: 'Titre : valeurs'
+        type: string
+      - name: values
+        label: Valeurs
+        type: object
+        fields:
+        - name: title
+          label: Valeur
+          type: string
+        - name: text
+          label: Texte
+          type: text
+        list: true
+      - name: team_title
+        label: 'Titre : équipe'
+        type: string
+      - name: team_text
+        label: 'Texte : équipe'
+        type: text
+    - name: fr
+      label: Français
+      type: object
+      fields:
+      - name: lead
+        label: Introduction
+        type: text
+      - name: story_title
+        label: 'Titre : histoire'
+        type: string
+      - name: story
+        label: 'Paragraphes : histoire'
+        type: text
+        list: true
+      - name: mission_title
+        label: 'Titre : mission'
+        type: string
+      - name: mission
+        label: Mission
+        type: text
+      - name: values_title
+        label: 'Titre : valeurs'
+        type: string
+      - name: values
+        label: Valeurs
+        type: object
+        fields:
+        - name: title
+          label: Valeur
+          type: string
+        - name: text
+          label: Texte
+          type: text
+        list: true
+      - name: team_title
+        label: 'Titre : équipe'
+        type: string
+      - name: team_text
+        label: 'Texte : équipe'
+        type: text
+  - name: ac_team
+    label: Équipe
+    type: file
+    path: accounts-consulting/content/team.json
+    operations: false
+    fields:
+    - name: members
+      label: Membres
+      type: object
+      fields:
+      - name: name
+        label: Nom
+        type: string
+      - name: photo
+        label: Photo
+        type: image
+        options:
+          media: site
+        description: Portrait vertical de préférence. Laisser vide pour les initiales.
+      - name: en
+        label: English (main language)
+        type: object
+        fields:
+        - name: role
+          label: Fonction
+          type: string
+        - name: bio
+          label: Biographie
+          type: text
+      - name: fr
+        label: Français
+        type: object
+        fields:
+        - name: role
+          label: Fonction
+          type: string
+        - name: bio
+          label: Biographie
+          type: text
+      list: true
+  - name: ac_clients
+    label: Références clients
+    type: file
+    path: accounts-consulting/content/clients.json
+    operations: false
+    fields:
+    - name: clients
+      label: Entreprises accompagnées
+      type: string
+      list: true
+  - name: ac_products
+    label: Produits digitaux
+    type: file
+    path: accounts-consulting/content/products.json
+    operations: false
+    fields:
+    - name: products
+      label: Produits
+      type: object
+      fields:
+      - name: url
+        label: Lien du produit
+        type: string
+      - name: en
+        label: English (main language)
+        type: object
+        fields:
+        - name: name
+          label: Nom
+          type: string
+        - name: tag
+          label: Étiquette
+          type: string
+        - name: summary
+          label: Description
+          type: text
+        - name: points
+          label: Points forts
+          type: string
+          list: true
+      - name: fr
+        label: Français
+        type: object
+        fields:
+        - name: name
+          label: Nom
+          type: string
+        - name: tag
+          label: Étiquette
+          type: string
+        - name: summary
+          label: Description
+          type: text
+        - name: points
+          label: Points forts
+          type: string
+          list: true
+      list: true
+  - name: ac_services
+    label: Services
+    type: collection
+    path: accounts-consulting/content/services
+    view:
+      fields:
+      - fr.title
+      - order
+      primary: fr.title
+      sort:
+      - order
+      default:
+        sort: order
+        order: asc
+    fields:
+    - &id001
+      name: order
+      label: Ordre d'affichage
+      type: number
+      description: 1 = en premier
+    - name: icon
+      label: Icône
+      type: select
+      options:
+        values:
+        - value: chart
+          label: Graphique
+        - value: ledger
+          label: Registre
+        - value: building
+          label: Bâtiment
+        - value: cap
+          label: Formation
+    - name: en
+      label: English (main language)
+      type: object
+      fields:
+      - name: title
+        label: Titre
+        type: string
+      - name: short
+        label: Titre court (menus)
+        type: string
+      - name: summary
+        label: Résumé
+        type: text
+      - name: intro
+        label: Introduction
+        type: text
+      - name: what
+        label: Ce que nous faisons
+        type: string
+        list: true
+      - name: deliverables
+        label: Ce que vous recevez
+        type: string
+        list: true
+      - name: audience
+        label: Pour qui
+        type: text
+    - name: fr
+      label: Français
+      type: object
+      fields:
+      - name: title
+        label: Titre
+        type: string
+      - name: short
+        label: Titre court (menus)
+        type: string
+      - name: summary
+        label: Résumé
+        type: text
+      - name: intro
+        label: Introduction
+        type: text
+      - name: what
+        label: Ce que nous faisons
+        type: string
+        list: true
+      - name: deliverables
+        label: Ce que vous recevez
+        type: string
+        list: true
+      - name: audience
+        label: Pour qui
+        type: text
+    filename: '{primary}.json'
+  - name: ac_industries
+    label: Secteurs
+    type: collection
+    path: accounts-consulting/content/industries
+    view:
+      fields:
+      - fr.title
+      - order
+      primary: fr.title
+      sort:
+      - order
+      default:
+        sort: order
+        order: asc
+    fields:
+    - *id001
+    - name: en
+      label: English (main language)
+      type: object
+      fields:
+      - name: title
+        label: Nom du secteur
+        type: string
+      - name: summary
+        label: Description
+        type: text
+      - name: challenges
+        label: Enjeux fréquents
+        type: string
+        list: true
+    - name: fr
+      label: Français
+      type: object
+      fields:
+      - name: title
+        label: Nom du secteur
+        type: string
+      - name: summary
+        label: Description
+        type: text
+      - name: challenges
+        label: Enjeux fréquents
+        type: string
+        list: true
+    filename: '{primary}.json'
+  - name: ac_insights
+    label: Publications (articles)
+    type: collection
+    path: accounts-consulting/content/insights
+    view:
+      fields:
+      - fr.title
+      - date
+      primary: fr.title
+      sort:
+      - date
+      default:
+        sort: date
+        order: desc
+    fields:
+    - name: date
+      label: Date de publication
+      type: date
+    - name: topic
+      label: Thème (service lié)
+      type: select
+      options:
+        values:
+        - value: business-plan-financial-forecast
+          label: Business plan et prévisionnel financier
+        - value: ohada-accounting-tax
+          label: Comptabilité et fiscalité OHADA
+        - value: business-creation
+          label: Création d'entreprise
+        - value: training
+          label: Formation
+    - name: minutes
+      label: Temps de lecture (minutes)
+      type: number
+    - name: draft
+      label: Brouillon (masqué du site)
+      type: boolean
+    - name: en
+      label: English (main language)
+      type: object
+      fields:
+      - name: title
+        label: Titre
+        type: string
+      - name: excerpt
+        label: Chapeau (résumé)
+        type: text
+      - name: body
+        label: Texte de l'article
+        type: rich-text
+        options:
+          media: site
+    - name: fr
+      label: Français
+      type: object
+      fields:
+      - name: title
+        label: Titre
+        type: string
+      - name: excerpt
+        label: Chapeau (résumé)
+        type: text
+      - name: body
+        label: Texte de l'article
+        type: rich-text
+        options:
+          media: site
+    filename: '{primary}.json'
+  - name: ac_settings
+    label: Coordonnées et réseaux
+    type: file
+    path: accounts-consulting/content/settings.json
+    operations: false
+    fields:
+    - name: email
+      label: E-mail affiché
+      type: string
+    - name: form_email
+      label: E-mail qui reçoit le formulaire
+      type: string
+      description: Après un changement, refaire l'activation FormSubmit.
+    - name: phones
+      label: Téléphones
+      type: object
+      fields:
+      - name: display
+        label: Numéro
+        type: string
+        description: 'Ex. : +237 679 843 031'
+      - name: label_en
+        label: Pays (anglais)
+        type: string
+      - name: label_fr
+        label: Pays (français)
+        type: string
+      list: true
+    - name: whatsapp
+      label: Numéro WhatsApp
+      type: string
+      description: 'Chiffres seulement, avec l''indicatif : 237679843031'
+    - name: address_en
+      label: Adresse (anglais)
+      type: string
+    - name: address_fr
+      label: Adresse (français)
+      type: string
+    - name: socials
+      label: Réseaux sociaux
+      type: object
+      fields:
+      - name: name
+        label: Réseau
+        type: select
+        options:
+          values:
+          - Facebook
+          - Instagram
+          - TikTok
+          - YouTube
+      - name: url
+        label: Lien
+        type: string
+      list: true
+    - name: url
+      label: Adresse du site
+      type: string
+      description: À changer quand le nom de domaine sera acheté.

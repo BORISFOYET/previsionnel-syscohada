@@ -1,0 +1,21 @@
+{
+  "order": 21,
+  "en": {
+    "title": "Crafts & Creative Industries",
+    "summary": "Artisans, designers, photographers, studios and cultural entrepreneurs.",
+    "challenges": [
+      "Turning a talent into a structured business",
+      "Pricing creative work",
+      "Accessing grants and cultural funding"
+    ]
+  },
+  "fr": {
+    "title": "Artisanat et industries créatives",
+    "summary": "Artisans, designers, photographes, studios et entrepreneurs culturels.",
+    "challenges": [
+      "Transformer un savoir-faire en entreprise structurée",
+      "Fixer le prix d'un travail créatif",
+      "Accéder aux subventions et aux fonds culturels"
+    ]
+  }
+}

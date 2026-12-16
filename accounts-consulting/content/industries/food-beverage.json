@@ -1,0 +1,21 @@
+{
+  "order": 3,
+  "en": {
+    "title": "Food & Beverage",
+    "summary": "Food processing, bakeries, beverage producers and packaged food brands.",
+    "challenges": [
+      "Pricing products with accurate unit costs",
+      "Investing in production lines and packaging",
+      "Meeting quality and regulatory requirements"
+    ]
+  },
+  "fr": {
+    "title": "Agroalimentaire et boissons",
+    "summary": "Transformation alimentaire, boulangeries, producteurs de boissons et marques de produits emballés.",
+    "challenges": [
+      "Fixer les prix à partir de coûts de revient fiables",
+      "Investir dans les lignes de production et l'emballage",
+      "Répondre aux exigences de qualité et à la réglementation"
+    ]
+  }
+}

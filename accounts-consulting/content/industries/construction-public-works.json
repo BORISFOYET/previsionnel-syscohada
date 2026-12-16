@@ -1,0 +1,21 @@
+{
+  "order": 6,
+  "en": {
+    "title": "Construction & Public Works",
+    "summary": "Building contractors, civil engineering firms and building-materials suppliers.",
+    "challenges": [
+      "Project-based revenue and long payment delays",
+      "Bid bonds, guarantees and tender files",
+      "Tracking profitability site by site"
+    ]
+  },
+  "fr": {
+    "title": "BTP et travaux publics",
+    "summary": "Entreprises du bâtiment, génie civil et fournisseurs de matériaux.",
+    "challenges": [
+      "Un chiffre d'affaires par chantier et des délais de paiement longs",
+      "Les cautions, garanties et dossiers d'appels d'offres",
+      "Le suivi de la rentabilité chantier par chantier"
+    ]
+  }
+}

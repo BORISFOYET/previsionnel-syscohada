@@ -1,0 +1,44 @@
+{
+  "order": 4,
+  "icon": "cap",
+  "en": {
+    "title": "Training",
+    "short": "Training",
+    "summary": "Practical seminars and workshops so entrepreneurs and teams master business planning, finance and management.",
+    "intro": "We share the methods we use with our clients. Our seminars and workshops are hands-on: participants work on their own project and leave with concrete results, not just notes.",
+    "what": [
+      "Business plan seminars: build your plan and forecast step by step",
+      "Financial literacy for founders: read and use your financial statements",
+      "Cash management and pricing workshops",
+      "SYSCOHADA basics for non-accountants",
+      "In-company training for managers and teams",
+      "Certificates of attendance for participants"
+    ],
+    "deliverables": [
+      "Training materials and templates",
+      "Access to our digital tools during the training",
+      "Certificate of attendance"
+    ],
+    "audience": "Entrepreneurs, business owners, managers and support organisations (incubators, associations, companies) who want to train their members or staff."
+  },
+  "fr": {
+    "title": "Formation",
+    "short": "Formation",
+    "summary": "Des séminaires et ateliers pratiques pour que les entrepreneurs et les équipes maîtrisent le business plan, la finance et la gestion.",
+    "intro": "Nous partageons les méthodes que nous utilisons avec nos clients. Nos séminaires et ateliers sont concrets : chaque participant travaille sur son propre projet et repart avec des résultats, pas seulement des notes.",
+    "what": [
+      "Séminaires business plan : construire son plan et son prévisionnel pas à pas",
+      "Finance pour dirigeants : lire et utiliser ses états financiers",
+      "Ateliers gestion de trésorerie et fixation des prix",
+      "Les bases du SYSCOHADA pour les non-comptables",
+      "Formations intra-entreprise pour les managers et les équipes",
+      "Attestation de formation pour les participants"
+    ],
+    "deliverables": [
+      "Supports de formation et modèles",
+      "Accès à nos outils numériques pendant la formation",
+      "Attestation de formation"
+    ],
+    "audience": "Les entrepreneurs, dirigeants, managers et structures d'accompagnement (incubateurs, associations, entreprises) qui veulent former leurs membres ou leurs équipes."
+  }
+}

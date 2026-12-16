@@ -1,0 +1,21 @@
+{
+  "order": 10,
+  "en": {
+    "title": "Manufacturing & Industry",
+    "summary": "Small and mid-sized industrial producers and workshops.",
+    "challenges": [
+      "Sizing production capacity to real demand",
+      "Accurate cost accounting per product",
+      "Financing machinery and raw materials"
+    ]
+  },
+  "fr": {
+    "title": "Industrie et fabrication",
+    "summary": "Petites et moyennes industries et ateliers de production.",
+    "challenges": [
+      "Dimensionner la capacité de production à la demande réelle",
+      "Une comptabilité analytique fiable par produit",
+      "Le financement des machines et des matières premières"
+    ]
+  }
+}
