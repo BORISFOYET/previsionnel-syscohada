@@ -259,7 +259,7 @@ const insightCard = (lang, a, big = false) => `
 
 const industryWall = (lang) => {
   const imgs = industries.map((i) => ({ src: ver(i.image || `/assets/img/industries/${i.slug}.jpg`), label: i[lang].title }));
-  return `<div class="tg-wrap" data-tilted data-tile="42" data-speed="3.5" data-images="${esc(JSON.stringify(imgs))}"></div>`;
+  return `<div class="tg-wrap" data-tilted data-tile="44" data-speed="3.5" data-images="${esc(JSON.stringify(imgs))}"></div>`;
 };
 
 const photoBand = (src, text) => `
