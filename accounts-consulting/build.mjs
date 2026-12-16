@@ -171,6 +171,7 @@ ${body}
 </main>
 ${footer(lang)}
 <script src="/assets/main.js" defer></script>
+${body.includes('data-tilted') ? '<script src="/assets/tilted.js" defer></script>' : ''}
 </body>
 </html>`;
   const file = join(out, prefix(lang), path, path.endsWith('/') ? 'index.html' : '');
@@ -227,6 +228,11 @@ function artFor(seed) {
   return `<svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice">${shapes.join('')}</svg>`;
 }
 
+const industryWall = (lang) => {
+  const imgs = industries.map((i) => ({ src: i.image || `/assets/img/industries/${i.slug}.jpg`, label: i[lang].title }));
+  return `<div class="tg-wrap" data-tilted data-tile="42" data-speed="3.5" data-images="${esc(JSON.stringify(imgs))}"></div>`;
+};
+
 const clientsBlock = (lang) => `
 <section class="section clients"><div class="wrap">
   <div class="sec-head"><h2>${t[lang].clientsTitle}</h2><p>${t[lang].clientsText}</p></div>
@@ -270,6 +276,9 @@ for (const lang of LANGS) {
 
 <section class="section alt"><div class="wrap">
   <div class="sec-head row"><div><h2>${L.homeIndustriesTitle}</h2><p>${L.homeIndustriesText}</p></div><a class="link-arrow" href="${href(lang, '/industries/')}">${L.allIndustries} ${arrow}</a></div>
+</div>
+${industryWall(lang)}
+<div class="wrap">
   <ul class="ind-list">${industries.map((i) => `<li><a href="${href(lang, `/industries/${i.slug}/`)}">${esc(i[lang].title)} ${arrow}</a></li>`).join('')}</ul>
 </div></section>
 
@@ -328,6 +337,7 @@ ${ctaBand(lang)}`,
   page({
     lang, path: '/industries/', title: L.nav.industries, description: L.industriesLead,
     body: `${pageHead('', L.nav.industries, L.industriesLead, crumbs(lang, [['ACCOUNT\'S', '/'], [L.nav.industries]]))}
+<section class="section alt wall-only">${industryWall(lang)}</section>
 <section class="section"><div class="wrap"><div class="grid g3 ind-cards">${industries.map((i) => `
 <a class="card ind-card" href="${href(lang, `/industries/${i.slug}/`)}"><h3>${esc(i[lang].title)}</h3><p>${esc(i[lang].summary)}</p><span class="more">${L.learnMore} ${arrow}</span></a>`).join('')}</div></div></section>
 ${ctaBand(lang)}`,

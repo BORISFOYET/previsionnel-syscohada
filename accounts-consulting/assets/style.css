@@ -307,3 +307,18 @@ a.card:hover h3 { color: var(--violet); }
   .brand-sub { font-size: .66rem; letter-spacing: .16em; }
   .foot-bottom { flex-direction: column; }
 }
+
+/* Curved scrolling wall (industries) */
+.tg-wrap { position: relative; overflow: hidden; container-type: size; height: 400px; margin: 8px 0 48px; }
+.tg-band { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .5s; }
+.tg-band.ready { opacity: 1; }
+.tg-tile { position: absolute; transform-style: preserve-3d; }
+.tg-slice { position: absolute; top: 0; overflow: hidden; background: var(--dark); }
+.tg-slice.first { border-radius: 8px 0 0 8px; }
+.tg-slice.last { border-radius: 0 8px 8px 0; }
+.tg-face { position: absolute; top: 0; }
+.tg-face img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.tg-face::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 45%; background: linear-gradient(to top, rgba(10,6,28,.78), rgba(10,6,28,0)); }
+.tg-label { position: absolute; left: 5.5%; right: 5.5%; bottom: 7%; z-index: 1; color: #fff; font-family: var(--head); font-weight: 800; line-height: 1.15; letter-spacing: -.01em; text-shadow: 0 1px 2px rgba(0,0,0,.25); }
+@media (max-width: 860px) { .tg-wrap { height: 260px; margin-bottom: 32px; } }
+.section.wall-only { padding: 40px 0 0; } .section.wall-only .tg-wrap { margin-bottom: 40px; }
