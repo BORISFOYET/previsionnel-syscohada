@@ -337,9 +337,7 @@ ${methodBlock(lang)}
   <div class="sec-head row"><div><h2>${L.homeIndustriesTitle}</h2><p>${L.homeIndustriesText}</p></div><a class="link-arrow" href="${href(lang, '/industries/')}">${L.allIndustries} ${arrow}</a></div>
 </div>
 ${industryWall(lang)}
-<div class="wrap">
-  <ul class="ind-list">${industries.map((i) => `<li><a href="${href(lang, `/industries/${i.slug}/`)}">${esc(i[lang].title)} ${arrow}</a></li>`).join('')}</ul>
-</div></section>
+</section>
 
 <section class="section"><div class="wrap">
   <div class="sec-head row"><div><h2>${L.homeInsightsTitle}</h2><p>${L.homeInsightsText}</p></div><a class="link-arrow" href="${href(lang, '/insights/')}">${L.allInsights} ${arrow}</a></div>
