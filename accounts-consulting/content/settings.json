@@ -18,6 +18,10 @@
   "address_fr": "Rue Drouot, Akwa, Douala, Cameroun",
   "socials": [
     {
+      "name": "LinkedIn",
+      "url": "https://www.linkedin.com/company/account-s-conseil/"
+    },
+    {
       "name": "Facebook",
       "url": "https://www.facebook.com/MyAccountsagency"
     },
