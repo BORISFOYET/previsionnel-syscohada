@@ -278,6 +278,21 @@ const clientsMarquee = (lang) => {
 </section>`;
 };
 
+const founderBlock = (lang) => {
+  const m = team[0]; if (!m) return '';
+  const F = t[lang].founder;
+  return `
+<section class="section founder"><div class="wrap founder-in">
+  <div class="founder-img" data-rv><img src="${ver('/assets/img/team/rodney-conseil.jpg')}" alt="${esc(m.name)}" loading="lazy"></div>
+  <div class="founder-text" data-rv>
+    <p class="eyebrow">${F.eyebrow}</p>
+    <h2>${F.title}</h2>
+    <p class="role">${esc(m[lang].role)}</p>
+    <p>${esc(m[lang].bio)}</p>
+    <div class="actions"><a class="btn btn-primary" href="${bookUrl(lang)}" target="_blank" rel="noopener">${t[lang].contact.book}</a><a class="btn btn-outline" href="${href(lang, '/about/')}">${F.cta} ${arrow}</a></div>
+  </div>
+</div></section>`;
+};
 const methodBlock = (lang) => {
   const L = t[lang];
   const imgs = L.steps.map((_, i) => pic((homeImages.method || [])[i], `method-${i + 1}`, PROVISIONAL.method[i % 4]));
@@ -332,6 +347,7 @@ for (const lang of LANGS) {
 </div></section>
 ${photoBand(pic(homeImages.band1, 'band-1', PROVISIONAL.band1), L.band1)}
 ${methodBlock(lang)}
+${founderBlock(lang)}
 
 <section class="section alt"><div class="wrap">
   <div class="sec-head row"><div><h2>${L.homeIndustriesTitle}</h2><p>${L.homeIndustriesText}</p></div><a class="link-arrow" href="${href(lang, '/industries/')}">${L.allIndustries} ${arrow}</a></div>
@@ -478,7 +494,7 @@ ${ctaBand(lang)}`,
     body: `${pageHead('', A.title, A.lead, crumbs(lang, [['ACCOUNT\'S', '/'], [A.title]]))}
 <section class="section"><div class="wrap two-col">
   <div class="prose"><h2>${A.storyTitle}</h2>${A.story.map((p) => `<p>${p}</p>`).join('')}</div>
-  <aside class="side-box mission"><p class="eyebrow">${A.missionTitle}</p><p class="quote">${A.mission}</p></aside>
+  <aside class="side-box mission"><img class="mission-img" src="${ver('/assets/img/team/rodney-bureau.jpg')}" alt="Rodney Fotsing" loading="lazy"><p class="eyebrow">${A.missionTitle}</p><p class="quote">${A.mission}</p></aside>
 </div></section>
 <section class="section alt"><div class="wrap"><div class="sec-head"><h2>${A.valuesTitle}</h2></div>
   <div class="grid g4">${A.values.map(([h, p]) => `<div class="value"><h3>${h}</h3><p>${p}</p></div>`).join('')}</div>
@@ -486,7 +502,7 @@ ${ctaBand(lang)}`,
 <section class="section"><div class="wrap"><div class="sec-head"><h2>${A.teamTitle}</h2><p>${A.teamText}</p></div>
   <div class="team-grid">${team.map((m) => `
   <article class="member">
-    <div class="photo">${m.photo ? `<img src="${m.photo}" alt="${esc(m.name)}" loading="lazy">` : `<div class="ph"><span>${m.name.split(' ').map((w) => w[0]).join('')}</span><small>${L.photoSoon}</small></div>`}</div>
+    <div class="photo">${m.photo ? `<img src="${ver(m.photo)}" alt="${esc(m.name)}" loading="lazy">` : `<div class="ph"><span>${m.name.split(' ').map((w) => w[0]).join('')}</span><small>${L.photoSoon}</small></div>`}</div>
     <div><h3>${esc(m.name)}</h3><p class="role">${esc(m[lang].role)}</p><p>${esc(m[lang].bio)}</p></div>
   </article>`).join('')}</div>
 </div></section>
@@ -525,7 +541,7 @@ ${ctaBand(lang)}`,
     <p class="form-status" role="status" aria-live="polite"></p>
   </form>
   <aside class="side-box contact-side">
-    <div class="book-box"><p>${C.bookText}</p><a class="btn btn-primary btn-block" href="${bookUrl(lang)}" target="_blank" rel="noopener">${C.book}</a></div>
+    <div class="book-box"><div class="book-who"><img src="${ver('/assets/img/team/rodney-avatar.jpg')}" alt="" width="56" height="56"><div><strong>Rodney Fotsing</strong><small>${L.founder.role}</small></div></div><p>${C.bookText}</p><a class="btn btn-primary btn-block" href="${bookUrl(lang)}" target="_blank" rel="noopener">${C.book}</a></div>
     <h3>${C.direct}</h3>
     <ul class="contact-list">
       <li>${icon('mail')}<a href="mailto:${config.email}">${config.email}</a></li>
