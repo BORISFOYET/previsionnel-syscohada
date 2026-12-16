@@ -427,3 +427,54 @@ a.card:hover .card-img img { transform: scale(1.05); }
 .book-who strong { display: block; font-size: .95rem; }
 .book-who small { color: var(--muted); font-size: .82rem; }
 @media (max-width: 900px) { .founder-in { grid-template-columns: 1fr; gap: 32px; } }
+
+/* Our approach: a jet taxis past each step, seen from above */
+.taxi { position: relative; height: 460vh; --taxi-bg: #331C77; background: var(--taxi-bg); }
+.taxi-stage { position: sticky; top: 0; height: 100vh; overflow: hidden; contain: layout paint; background: var(--taxi-bg) var(--asphalt) repeat; background-size: 640px 320px; background-blend-mode: overlay; color: #fff; }
+.taxi-ground { position: absolute; top: 0; left: 0; width: 100%; height: 620%; background: var(--taxi-bg) var(--asphalt) repeat; background-size: 640px 320px; background-blend-mode: overlay; will-change: transform; }
+.taxi-paint { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.taxi-paint polyline { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.taxi-tyres { stroke: rgb(10 5 30 / .3); stroke-width: 46px; }
+.taxi-line { stroke: #f2f3f4; stroke-width: 4px; opacity: .8; }
+.taxi-light { position: absolute; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #8fb4ff; box-shadow: 0 0 6px 2px rgb(70 130 255 / .75), 0 0 22px 6px rgb(60 110 255 / .25); }
+.taxi-mark { position: absolute; font: 600 clamp(64px, 11vmin, 140px)/1 var(--ui); letter-spacing: -.04em; color: #f2f3f4; opacity: .7; transform: translateY(-50%); }
+.taxi-runway { position: absolute; bottom: 0; background: rgb(0 0 0 / .16); box-shadow: inset 4px 0 0 rgb(236 238 240 / .8), inset -4px 0 0 rgb(236 238 240 / .8); }
+.taxi-threshold { display: flex; justify-content: center; gap: 2.2%; height: 2.6%; margin-top: 1.4%; padding: 0 6%; }
+.taxi-threshold span { flex: 1; background: rgb(236 238 240 / .86); }
+.taxi-designator { display: block; margin-top: 1.6%; font: 600 clamp(90px, 16vmin, 200px)/1 var(--ui); text-align: center; color: rgb(236 238 240 / .86); transform: rotate(180deg); }
+.taxi-centre { position: absolute; top: 14%; bottom: 0; left: 50%; width: 6px; margin-left: -3px; background: repeating-linear-gradient(180deg, rgb(236 238 240 / .86) 0 60px, transparent 60px 110px); }
+.taxi-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(14 8 40 / .7) 0%, rgb(14 8 40 / .25) 38%, rgb(14 8 40 / 0) 55%), radial-gradient(120% 90% at 62% 40%, rgb(0 0 0 / 0) 50%, rgb(0 0 0 / .35) 100%); }
+.taxi-jet { position: absolute; top: 40%; left: 0; height: min(36vmin, 400px); aspect-ratio: 672 / 750; will-change: transform; }
+.taxi-jet-img { display: block; width: 100%; height: 100%; max-width: none; }
+.taxi-jet--shadow .taxi-jet-img { filter: brightness(0); }
+.jl { position: absolute; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; }
+.jl-port { top: 63.5%; left: 3.6%; background: #ff5a4a; box-shadow: 0 0 6px 2px rgb(255 70 50 / .7); }
+.jl-star { top: 62.5%; left: 96.3%; background: #4ee08a; box-shadow: 0 0 6px 2px rgb(60 220 120 / .7); }
+.jl-strobe { background: #fff; box-shadow: 0 0 8px 3px rgb(255 255 255 / .85); opacity: 0; animation: jl-strobe 1.6s infinite; }
+.jl-sp { top: 65.5%; left: 3.6%; } .jl-ss { top: 64.5%; left: 96.3%; }
+.jl-beacon { top: 50%; left: 50%; background: #ff3b30; box-shadow: 0 0 8px 3px rgb(255 59 48 / .7); animation: jl-beacon 1.2s infinite; }
+@keyframes jl-strobe { 0%, 6%, 12%, 100% { opacity: 0; } 3%, 9% { opacity: 1; } }
+@keyframes jl-beacon { 0%, 100% { opacity: .15; } 10%, 30% { opacity: 1; } }
+.taxi-copy { position: absolute; top: 50%; left: max(24px, calc((100vw - 1240px) / 2 + 24px)); width: min(34vw, 440px); transform: translateY(-50%); }
+.taxi-label { font: 600 .74rem var(--ui); letter-spacing: .17em; text-transform: uppercase; color: rgb(255 255 255 / .7); margin: 0 0 18px; }
+.taxi-copy h2 { color: #fff; font: 500 clamp(2rem, 3.4vw, 3.4rem)/1.05 var(--head); letter-spacing: -.02em; margin: 0; }
+.taxi-copy h2 span { display: block; }
+.taxi-copy h2 em { font-style: italic; color: #c9bff0; }
+.taxi-steps { list-style: none; display: grid; gap: clamp(14px, 2.4vh, 24px); margin: clamp(26px, 5vh, 48px) 0 0; padding: 0; }
+.taxi-steps li { opacity: .3; transition: opacity .5s; }
+.taxi-steps li.is-on { opacity: .55; }
+.taxi-steps li.is-now { opacity: 1; }
+.taxi-steps h3 { display: flex; gap: 14px; margin: 0; font: 600 .78rem var(--ui); letter-spacing: .18em; text-transform: uppercase; color: #fff; }
+.taxi-steps h3 span { color: #b3a6ec; }
+.taxi-steps p { margin: 6px 0 0; font-size: clamp(1rem, 1.2vw, 1.15rem); color: rgb(255 255 255 / .86); }
+@media (max-width: 640px), (max-aspect-ratio: 4/5) {
+  .taxi { height: 400vh; }
+  .taxi-shade { background: linear-gradient(180deg, rgb(14 8 40 / .75) 0%, rgb(14 8 40 / 0) 32%, rgb(14 8 40 / 0) 60%, rgb(14 8 40 / .85) 100%); }
+  .taxi-jet { top: 46%; height: min(52vw, 34vh); }
+  .taxi-copy { inset: calc(80px + 3vh) 24px 5vh; width: auto; display: flex; flex-direction: column; transform: none; }
+  .taxi-steps { margin-top: auto; }
+  .taxi-steps li { grid-area: 1 / 1; opacity: 0; }
+  .taxi-steps li.is-now { opacity: 1; }
+}
+.taxi.taxi--still { height: auto; }
+.taxi--still .taxi-stage { position: relative; min-height: 560px; }

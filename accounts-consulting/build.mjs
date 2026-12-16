@@ -208,6 +208,7 @@ ${body}
 ${footer(lang)}
 <script src="${ver('/assets/main.js')}" defer></script>
 <script src="${ver('/assets/motion.js')}" defer></script>
+${body.includes('data-taxi') ? `<script src="${ver('/assets/taxi.js')}" defer></script>` : ''}
 ${body.includes('data-tilted') ? `<script src="${ver('/assets/tilted.js')}" defer></script>` : ''}
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -295,15 +296,21 @@ const founderBlock = (lang) => {
 };
 const methodBlock = (lang) => {
   const L = t[lang];
-  const imgs = L.steps.map((_, i) => pic((homeImages.method || [])[i], `method-${i + 1}`, PROVISIONAL.method[i % 4]));
+  const jetImg = (cls) => `<div class="taxi-jet${cls}" aria-hidden="true"><img class="taxi-jet-img" src="${ver('/assets/img/approach/jet.webp')}" alt="" decoding="async">${cls ? '' : '<span class="jl jl-port"></span><span class="jl jl-star"></span><span class="jl jl-strobe jl-sp"></span><span class="jl jl-strobe jl-ss"></span><span class="jl jl-beacon"></span>'}</div>`;
   return `
-<section class="section method"><div class="wrap">
-  <div class="sec-head"><h2>${L.methodTitle}</h2><p>${L.methodText}</p></div>
-  <div class="method-in">
-    <div class="method-media" aria-hidden="true">${imgs.map((src, i) => `<img src="${src}" alt="" loading="lazy" class="${i === 0 ? 'on' : ''}" data-step="${i}">`).join('')}</div>
-    <ol class="method-steps">${L.steps.map(([a, b], i) => `<li data-step="${i}"${i === 0 ? ' class="on"' : ''}><img class="m-mobile" src="${imgs[i]}" alt="" loading="lazy"><span class="num">0${i + 1}</span><h3>${a}</h3><p>${b}</p></li>`).join('')}</ol>
+<section class="taxi" data-taxi aria-labelledby="taxi-title" style="--asphalt:url('${ver('/assets/img/approach/asphalt.webp')}')">
+  <div class="taxi-stage">
+    <div class="taxi-ground" aria-hidden="true"></div>
+    <div class="taxi-shade" aria-hidden="true"></div>
+    ${jetImg(' taxi-jet--shadow')}
+    ${jetImg('')}
+    <div class="taxi-copy">
+      <p class="taxi-label">${L.methodTitle}</p>
+      <h2 id="taxi-title">${L.taxiTitle.map((x) => `<span>${x}</span>`).join(' ')}</h2>
+      <ol class="taxi-steps">${L.steps.map(([a, b], i) => `<li${i === 0 ? ' class="is-on is-now"' : ''}><h3><span>0${i + 1}</span>${a}</h3><p>${b}</p></li>`).join('')}</ol>
+    </div>
   </div>
-</div></section>`;
+</section>`;
 };
 
 const clientsBlock = (lang) => `
