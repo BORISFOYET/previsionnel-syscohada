@@ -310,7 +310,7 @@ content:
         list: true
         options:
           media: site
-        description: 'Format portrait 4:5 (ex. 1200×1500).'
+        description: 'Format paysage 16:9 (ex. 1600×900), le sujet bien au centre.'
     - name: en
       label: English (main language)
       type: object
