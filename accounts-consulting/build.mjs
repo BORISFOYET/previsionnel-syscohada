@@ -157,6 +157,7 @@ function page({ lang, path, title, description, body, type = 'website', jsonld }
 <meta property="og:image" content="${config.url}/assets/img/og.jpg">
 <meta property="og:locale" content="${L.locale}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${config.url}/assets/img/og.jpg">
 <meta name="theme-color" content="#331C77">
 <link rel="icon" type="image/png" href="/assets/img/favicon.png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
