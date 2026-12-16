@@ -951,6 +951,7 @@ content:
         type: select
         options:
           values:
+          - LinkedIn
           - Facebook
           - Instagram
           - TikTok

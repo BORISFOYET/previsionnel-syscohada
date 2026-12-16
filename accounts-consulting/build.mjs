@@ -60,6 +60,7 @@ const icon = (name, cls = 'ic') => `<svg class="${cls}" viewBox="0 0 24 24" fill
 const arrow = icon('arrow', 'ic ic-arrow');
 
 const socialIcons = {
+  LinkedIn: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7.5 10v6.5M7.5 7.5v.01M11 16.5V10M11 13c0-2 1.2-3 2.7-3s2.3 1 2.3 3v3.5"/>',
   Facebook: '<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H7v4h3v8h4v-8h3l1-4h-4V8z"/>',
   Instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
   TikTok: '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.5 3 2.5 5 6 5"/>',
@@ -336,9 +337,7 @@ ${methodBlock(lang)}
   <div class="sec-head row"><div><h2>${L.homeIndustriesTitle}</h2><p>${L.homeIndustriesText}</p></div><a class="link-arrow" href="${href(lang, '/industries/')}">${L.allIndustries} ${arrow}</a></div>
 </div>
 ${industryWall(lang)}
-<div class="wrap">
-  <ul class="ind-list">${industries.map((i) => `<li><a href="${href(lang, `/industries/${i.slug}/`)}">${esc(i[lang].title)} ${arrow}</a></li>`).join('')}</ul>
-</div></section>
+</section>
 
 <section class="section"><div class="wrap">
   <div class="sec-head row"><div><h2>${L.homeInsightsTitle}</h2><p>${L.homeInsightsText}</p></div><a class="link-arrow" href="${href(lang, '/insights/')}">${L.allInsights} ${arrow}</a></div>
