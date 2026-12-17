@@ -1,0 +1,46 @@
+{
+  "order": 8,
+  "icon": "ledger",
+  "en": {
+    "title": "Internal & External Audit",
+    "short": "Internal & external audit",
+    "summary": "Internal audits of your procedures and external audits for your partners, banks or investors.",
+    "intro": "Writing procedures is not enough: they must be applied, and your partners need figures they can trust. Internally, we compare how your company really works with its own rules and give you a plan to correct the gaps. Externally, we carry out independent audit missions requested by your shareholders, banks, investors or donors.",
+    "what": [
+      "Annual or half-yearly internal audit, depending on your size and risks",
+      "Review of how internal procedures and company rules are applied (purchases, sales, stock, expense approval)",
+      "Tests on a sample of transactions, cash and stock",
+      "Identification of gaps and their causes, with a corrective action plan",
+      "External audit missions: contractual audit, review before an acquisition or a new partner (due diligence), audits requested by a bank, an investor or a donor",
+      "Follow-up of recommendations at the next audit"
+    ],
+    "deliverables": [
+      "Internal audit report and corrective action plan",
+      "External audit report",
+      "Follow-up of previous recommendations"
+    ],
+    "audience": "Companies that have written procedures, owners who manage from a distance, and businesses that must reassure a partner, a bank, an investor or a donor.",
+    "note": "External audit and account certification work is carried out with our partner chartered accounting firm, registered with ONECCA, in line with the rules of the accounting profession."
+  },
+  "fr": {
+    "title": "Audit interne et externe",
+    "short": "Audit interne et externe",
+    "summary": "Des audits internes de vos procédures et des audits externes pour vos associés, banques ou investisseurs.",
+    "intro": "Écrire des procédures ne suffit pas : il faut qu'elles soient appliquées, et vos partenaires ont besoin de chiffres fiables. En interne, nous comparons le fonctionnement réel de votre entreprise à ses propres règles et vous remettons un plan pour corriger les écarts. En externe, nous réalisons des missions d'audit indépendantes demandées par vos associés, vos banques, vos investisseurs ou vos bailleurs.",
+    "what": [
+      "Audit interne annuel ou semestriel, selon votre taille et vos risques",
+      "Revue de l'application des procédures internes et des règlements de l'entreprise (achats, ventes, stocks, validation des dépenses)",
+      "Tests sur un échantillon d'opérations, sur la caisse et sur les stocks",
+      "Identification des écarts et de leurs causes, avec un plan d'actions correctives",
+      "Missions d'audit externe : audit contractuel, revue avant une acquisition ou l'entrée d'un associé (due diligence), audits demandés par une banque, un investisseur ou un bailleur",
+      "Suivi des recommandations lors de l'audit suivant"
+    ],
+    "deliverables": [
+      "Rapport d'audit interne et plan d'actions correctives",
+      "Rapport d'audit externe",
+      "Suivi des recommandations précédentes"
+    ],
+    "audience": "Les entreprises dotées de procédures écrites, les dirigeants qui gèrent à distance et celles qui doivent rassurer un associé, une banque, un investisseur ou un bailleur.",
+    "note": "Les travaux d'audit externe et de certification des comptes sont réalisés avec notre cabinet d'expertise comptable partenaire, inscrit au tableau de l'ONECCA, conformément à la réglementation de la profession comptable."
+  }
+}

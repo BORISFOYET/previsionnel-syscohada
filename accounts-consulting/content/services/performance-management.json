@@ -1,0 +1,44 @@
+{
+  "order": 6,
+  "icon": "chart",
+  "en": {
+    "title": "Performance Management",
+    "short": "Performance management",
+    "summary": "Clear objectives, the right KPIs and regular reviews so that every activity and every team delivers results.",
+    "intro": "A company grows when everyone knows what is expected and can see where they stand. We turn your strategy into figures-based objectives for each activity and team, choose the indicators that really matter for your business, and run regular performance reviews with you to decide and act.",
+    "what": [
+      "Translation of your strategy into figures-based objectives by activity, site and team",
+      "Definition of KPIs adapted to your business (financial and operational)",
+      "Performance dashboard and target-versus-actual tracking",
+      "Monthly performance reviews with management",
+      "Analysis of under-performance and action plans",
+      "Objectives and incentive schemes for managers and sales teams"
+    ],
+    "deliverables": [
+      "Objectives and KPI framework",
+      "Performance dashboard",
+      "Review minutes and action plans"
+    ],
+    "audience": "Owners who want to steer with figures, companies with several activities or sites, and teams that need clear targets."
+  },
+  "fr": {
+    "title": "Pilotage de la performance",
+    "short": "Pilotage de la performance",
+    "summary": "Des objectifs clairs, les bons KPI et des revues régulières pour que chaque activité et chaque équipe atteigne ses résultats.",
+    "intro": "Une entreprise grandit quand chacun sait ce qu'on attend de lui et voit où il en est. Nous traduisons votre stratégie en objectifs chiffrés par activité et par équipe, choisissons les indicateurs qui comptent vraiment pour votre métier et animons avec vous des revues de performance régulières pour décider et agir.",
+    "what": [
+      "Traduction de votre stratégie en objectifs chiffrés par activité, site et équipe",
+      "Définition d'indicateurs (KPI) adaptés à votre métier, financiers et opérationnels",
+      "Tableau de bord de performance et suivi objectifs/réalisé",
+      "Revues de performance mensuelles avec la direction",
+      "Analyse des sous-performances et plans d'actions",
+      "Objectifs et systèmes de primes pour les responsables et les équipes commerciales"
+    ],
+    "deliverables": [
+      "Référentiel d'objectifs et de KPI",
+      "Tableau de bord de performance",
+      "Comptes rendus de revue et plans d'actions"
+    ],
+    "audience": "Les dirigeants qui veulent piloter par les chiffres, les entreprises à plusieurs activités ou sites, et les équipes qui ont besoin d'objectifs clairs."
+  }
+}
