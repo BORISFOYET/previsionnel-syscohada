@@ -910,10 +910,12 @@ content:
           label: "Juridique annuel"
         - value: management-control-dashboards
           label: "Contrôle de gestion et tableaux de bord"
+        - value: performance-management
+          label: "Pilotage de la performance"
         - value: internal-control-procedures
           label: "Organisation et contrôle interne"
-        - value: internal-audit
-          label: "Audit interne"
+        - value: internal-external-audit
+          label: "Audit interne et externe"
         - value: financial-advisory
           label: "Conseil financier"
         - value: monthly-reporting

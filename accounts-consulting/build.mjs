@@ -24,7 +24,7 @@ const PROVISIONAL = {
   method: ['real-estate', 'professional-services', 'construction-public-works', 'retail-distribution'],
   'business-plan-financial-forecast': 'financial-services',
   'business-creation': 'technology-digital', training: 'education-training',
-  'financial-advisory': 'financial-services', 'internal-audit': 'manufacturing-industry', 'monthly-reporting': 'retail-distribution', 'financial-setup-digitalisation': 'technology-digital', 'tax-audit-support': 'import-export-trade',
+  'financial-advisory': 'financial-services', 'internal-external-audit': 'manufacturing-industry', 'performance-management': 'professional-services', 'monthly-reporting': 'retail-distribution', 'financial-setup-digitalisation': 'technology-digital', 'tax-audit-support': 'import-export-trade',
   'corporate-secretarial': 'professional-services', 'management-control-dashboards': 'retail-distribution', 'internal-control-procedures': 'manufacturing-industry', 'payroll-social': 'hospitality-tourism',
   'what-a-banker-looks-for-in-your-business-plan': 'financial-services', 'four-ways-to-finance-your-project': 'diaspora-investors',
   'choosing-your-legal-form-under-ohada': 'crafts-creative', 'syscohada-essentials-for-business-owners': 'manufacturing-industry',

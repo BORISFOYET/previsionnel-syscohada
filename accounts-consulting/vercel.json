@@ -37,6 +37,16 @@
       "source": "/fr/services/year-end-closing-financial-statements/",
       "destination": "/fr/services/",
       "permanent": true
+    },
+    {
+      "source": "/services/internal-audit/",
+      "destination": "/services/internal-external-audit/",
+      "permanent": true
+    },
+    {
+      "source": "/fr/services/internal-audit/",
+      "destination": "/fr/services/internal-external-audit/",
+      "permanent": true
     }
   ]
 }
