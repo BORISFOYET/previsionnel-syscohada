@@ -211,6 +211,7 @@ ${body}
 ${footer(lang)}
 <script src="${ver('/assets/main.js')}" defer></script>
 <script src="${ver('/assets/motion.js')}" defer></script>
+${body.includes('data-squeeze') ? `<script src="${ver('/assets/squeeze.js')}" defer></script>` : ''}
 ${body.includes('data-taxi') ? `<script src="${ver('/assets/taxi.js')}" defer></script>` : ''}
 ${body.includes('data-tilted') ? `<script src="${ver('/assets/tilted.js')}" defer></script>` : ''}
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
@@ -280,6 +281,16 @@ const clientsMarquee = (lang) => {
   <div class="sec-head"><h2>${t[lang].clientsTitle}</h2><p>${t[lang].clientsText}</p></div></div>
   <div class="marquee" aria-label="${esc(t[lang].clientsTitle)}"><div class="mq-track"><ul>${row}<li class="dot" aria-hidden="true"></li></ul><ul aria-hidden="true">${row}<li class="dot" aria-hidden="true"></li></ul></div></div>
 </section>`;
+};
+
+const squeezeBlock = (lang) => {
+  const L = t[lang];
+  return `<div class="sq" data-squeeze>
+    <div class="sq-ctrl"><button type="button" class="sq-arrow sq-prev" aria-label="${lang === 'fr' ? 'Précédent' : 'Previous'}"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M9.6 2.6 5.1 7.1h9.1v1.8H5.1l4.5 4.5-1.2 1.2-6-6L1.8 8l.6-.6 6-6 1.2 1.2Z"/></svg></button><button type="button" class="sq-arrow sq-next" aria-label="${lang === 'fr' ? 'Suivant' : 'Next'}"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.4 2.6l4.5 4.5H1.8v1.8h9.1l-4.5 4.5 1.2 1.2 6-6 .6-.6-.6-.6-6-6-1.2 1.2Z"/></svg></button></div>
+    <div class="sq-view"><div class="sq-strip" role="tablist" aria-label="${esc(L.homeServicesTitle)}"></div></div>
+    <div class="sq-panel" role="tabpanel" aria-live="polite">${services.map((s) => `<div class="sq-copy"><p><span class="sq-t">${esc(s[lang].title)}.</span> <span class="sq-d">${esc(s[lang].summary)}</span></p><a class="btn btn-primary" href="${href(lang, `/services/${s.slug}/`)}">${L.learnMore} ${arrow}</a></div>`).join('')}</div>
+    <ul class="sq-data" hidden>${services.map((s) => `<li data-img="${svcImg(s)}" data-title="${esc(s[lang].short)}"></li>`).join('')}</ul>
+  </div>`;
 };
 
 const founderBlock = (lang) => {
@@ -356,9 +367,10 @@ for (const lang of LANGS) {
 <div class="wrap stats">${L.stats.map(([n, l]) => `<div class="stat" data-rv><strong data-count="${esc(n)}">${n}</strong><span>${l}</span></div>`).join('')}</div>
 </section>
 
-<section class="section"><div class="wrap">
+<section class="section sq-section"><div class="wrap">
   <div class="sec-head"><h2>${L.homeServicesTitle}</h2><p>${L.homeServicesText}</p></div>
-  <div class="grid g4">${featuredServices.map((s) => serviceCard(lang, s, true)).join('')}</div>
+  ${squeezeBlock(lang)}
+  <div class="sq-fallback">${services.map((s) => serviceCard(lang, s, true)).join('')}</div>
 </div></section>
 ${photoBand(pic(homeImages.band1, 'band-1', PROVISIONAL.band1), L.band1)}
 ${methodBlock(lang)}
