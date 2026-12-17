@@ -349,6 +349,7 @@ a.card:hover .card-img img { transform: scale(1.05); }
 /* Large picture under a page title */
 .page-visual { position: relative; overflow: hidden; height: clamp(240px, 38vw, 500px); background: var(--dark); }
 .pv-img { position: absolute; left: 0; right: 0; top: -14%; bottom: -14%; }
+.pv-img.pv-still { top: 0; bottom: 0; }
 .article-cover { margin-top: 48px; }
 .article-cover { position: relative; overflow: hidden; aspect-ratio: 21/9; border-radius: var(--radius); background: var(--bg-alt); }
 .article-cover .pv-img { top: -10%; bottom: -10%; }
