@@ -20,8 +20,7 @@
       "External audit report",
       "Follow-up of previous recommendations"
     ],
-    "audience": "Companies that have written procedures, owners who manage from a distance, and businesses that must reassure a partner, a bank, an investor or a donor.",
-    "note": "External audit and account certification work is carried out with our partner chartered accounting firm, registered with ONECCA, in line with the rules of the accounting profession."
+    "audience": "Companies that have written procedures, owners who manage from a distance, and businesses that must reassure a partner, a bank, an investor or a donor."
   },
   "fr": {
     "title": "Audit interne et externe",
@@ -41,7 +40,6 @@
       "Rapport d'audit externe",
       "Suivi des recommandations précédentes"
     ],
-    "audience": "Les entreprises dotées de procédures écrites, les dirigeants qui gèrent à distance et celles qui doivent rassurer un associé, une banque, un investisseur ou un bailleur.",
-    "note": "Les travaux d'audit externe et de certification des comptes sont réalisés avec notre cabinet d'expertise comptable partenaire, inscrit au tableau de l'ONECCA, conformément à la réglementation de la profession comptable."
+    "audience": "Les entreprises dotées de procédures écrites, les dirigeants qui gèrent à distance et celles qui doivent rassurer un associé, une banque, un investisseur ou un bailleur."
   }
 }
