@@ -22,11 +22,14 @@ const pic = (chosen, name, fallback) => {
 const PROVISIONAL = {
   hero: 'professional-services', band1: 'agriculture-agribusiness', band2: 'import-export-trade',
   method: ['real-estate', 'professional-services', 'construction-public-works', 'retail-distribution'],
-  'business-plan-financial-forecast': 'financial-services', 'ohada-accounting-tax': 'diaspora-investors',
+  'business-plan-financial-forecast': 'financial-services',
   'business-creation': 'technology-digital', training: 'education-training',
+  'year-end-closing-financial-statements': 'financial-services', 'accounting-setup-digitalisation': 'technology-digital', 'tax-audit-support': 'import-export-trade',
+  'corporate-secretarial': 'professional-services', 'management-control-dashboards': 'retail-distribution', 'internal-control-procedures': 'manufacturing-industry', 'payroll-social': 'hospitality-tourism',
   'what-a-banker-looks-for-in-your-business-plan': 'financial-services', 'four-ways-to-finance-your-project': 'diaspora-investors',
   'choosing-your-legal-form-under-ohada': 'crafts-creative', 'syscohada-essentials-for-business-owners': 'manufacturing-industry',
 };
+const featuredServices = services.filter((s) => s.featured);
 const svcImg = (s) => pic(s.image, `service-${s.slug}`, PROVISIONAL[s.slug] || 'professional-services');
 const insImg = (a) => pic(a.image, `insight-${a.slug}`, PROVISIONAL[a.slug] || 'professional-services');
 const indImg = (i) => ver(i.image || `/assets/img/industries/${i.slug}.jpg`);
@@ -350,7 +353,7 @@ for (const lang of LANGS) {
 
 <section class="section"><div class="wrap">
   <div class="sec-head"><h2>${L.homeServicesTitle}</h2><p>${L.homeServicesText}</p></div>
-  <div class="grid g4">${services.map((s) => serviceCard(lang, s, true)).join('')}</div>
+  <div class="grid g4">${featuredServices.map((s) => serviceCard(lang, s, true)).join('')}</div>
 </div></section>
 ${photoBand(pic(homeImages.band1, 'band-1', PROVISIONAL.band1), L.band1)}
 ${methodBlock(lang)}
@@ -397,6 +400,7 @@ ${pageVisual(svcImg(s), S.title, s.image_focus)}
 <section class="section"><div class="wrap two-col">
   <div class="prose">
     <p class="big">${esc(S.intro)}</p>
+    ${S.note ? `<p class="svc-note">${esc(S.note)}</p>` : ''}
     <h2>${L.whatWeDo}</h2>
     <ul class="checks">${S.what.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
     <h2>${L.forWho}</h2>
@@ -439,7 +443,7 @@ ${pageVisual(indImg(i), I.title)}
 </div></section>
 <section class="section alt"><div class="wrap">
   <div class="sec-head"><h2>${L.howWeHelp}</h2><p>${L.industryHelp}</p></div>
-  <div class="grid g4">${services.map((s) => serviceCard(lang, s)).join('')}</div>
+  <div class="grid g4">${featuredServices.map((s) => serviceCard(lang, s)).join('')}</div>
 </div></section>
 <section class="section"><div class="wrap">
   <div class="sec-head row"><h2>${L.otherIndustries}</h2><a class="link-arrow" href="${href(lang, '/industries/')}">${L.allIndustries} ${arrow}</a></div>

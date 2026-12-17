@@ -1,0 +1,42 @@
+{
+  "order": 4,
+  "icon": "ledger",
+  "en": {
+    "title": "Tax Audit Support",
+    "short": "Tax audit support",
+    "summary": "Calm, documented support when the tax authority audits your company.",
+    "intro": "A tax audit is stressful, especially when documents are missing. We help you prepare, organise your supporting documents and answer the tax authority in a structured, well-argued way.",
+    "what": [
+      "Pre-audit review of your tax position and main risks",
+      "Preparation and organisation of your supporting documents",
+      "Advice throughout the audit",
+      "Drafting of replies to notifications and requests from the tax authority",
+      "Analysis of proposed reassessments and recommendations"
+    ],
+    "deliverables": [
+      "Organised audit file",
+      "Draft replies to the tax authority",
+      "Summary of risks and recommendations"
+    ],
+    "audience": "SMEs undergoing or expecting a tax audit, and companies that want to check their tax position beforehand."
+  },
+  "fr": {
+    "title": "Assistance en cas de contrôle fiscal",
+    "short": "Contrôle fiscal",
+    "summary": "Un accompagnement serein et documenté lorsque l'administration fiscale contrôle votre entreprise.",
+    "intro": "Un contrôle fiscal est une période stressante, surtout quand des pièces manquent. Nous vous aidons à vous préparer, à organiser vos justificatifs et à répondre à l'administration de façon structurée et argumentée.",
+    "what": [
+      "Revue préalable de votre situation fiscale et des principaux risques",
+      "Préparation et classement de vos justificatifs",
+      "Conseils tout au long du contrôle",
+      "Rédaction des projets de réponse aux notifications et demandes de l'administration",
+      "Analyse des redressements proposés et recommandations"
+    ],
+    "deliverables": [
+      "Dossier de contrôle organisé",
+      "Projets de réponse à l'administration",
+      "Synthèse des risques et recommandations"
+    ],
+    "audience": "Les PME en cours de contrôle ou qui s'y attendent, et les entreprises qui veulent vérifier leur situation fiscale en amont."
+  }
+}

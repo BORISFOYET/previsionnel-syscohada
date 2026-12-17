@@ -479,3 +479,5 @@ a.card:hover .card-img img { transform: scale(1.05); }
 }
 .taxi.taxi--still { height: auto; }
 .taxi--still .taxi-stage { position: relative; min-height: 560px; }
+
+.svc-note { border-left: 3px solid var(--violet); background: var(--bg-alt); padding: 14px 18px; font-size: .95rem; margin: 8px 0 24px; }

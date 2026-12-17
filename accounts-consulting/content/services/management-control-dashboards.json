@@ -1,0 +1,44 @@
+{
+  "order": 6,
+  "icon": "chart",
+  "en": {
+    "title": "Management Control & Dashboards",
+    "short": "Management control",
+    "summary": "Budgets, cost analysis and dashboards to steer your company month after month.",
+    "intro": "Annual accounts tell you what happened; management control tells you what to do next. We build simple tools that show your margins, costs and cash so you can decide quickly.",
+    "what": [
+      "Annual budget and monthly budget-versus-actual follow-up",
+      "Cost and margin analysis by product, service or site",
+      "Monthly dashboards with key indicators",
+      "Cash flow forecasting",
+      "Pricing analysis",
+      "Management reporting for partners or investors"
+    ],
+    "deliverables": [
+      "Budget and follow-up model",
+      "Monthly dashboard",
+      "Management report"
+    ],
+    "audience": "Business owners who want to understand their numbers and steer their company, not just file their accounts."
+  },
+  "fr": {
+    "title": "Contrôle de gestion et tableaux de bord",
+    "short": "Contrôle de gestion",
+    "summary": "Budgets, analyse des coûts et tableaux de bord pour piloter votre entreprise mois après mois.",
+    "intro": "Les comptes annuels disent ce qui s'est passé ; le contrôle de gestion dit quoi faire ensuite. Nous construisons des outils simples qui montrent vos marges, vos coûts et votre trésorerie pour décider vite.",
+    "what": [
+      "Budget annuel et suivi mensuel réalisé contre budget",
+      "Analyse des coûts et des marges par produit, service ou site",
+      "Tableaux de bord mensuels avec indicateurs clés",
+      "Prévisions de trésorerie",
+      "Analyse des prix de vente",
+      "Reporting de gestion pour les associés ou les investisseurs"
+    ],
+    "deliverables": [
+      "Modèle de budget et de suivi",
+      "Tableau de bord mensuel",
+      "Rapport de gestion"
+    ],
+    "audience": "Les dirigeants qui veulent comprendre leurs chiffres et piloter leur entreprise, pas seulement déposer leurs comptes."
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "order": 2,
+  "icon": "ledger",
+  "en": {
+    "title": "Year-End Closing & Financial Statements",
+    "short": "Year-end closing",
+    "summary": "Closing your accounts, preparing your SYSCOHADA financial statements and filing your annual tax and statistical return (DSF).",
+    "intro": "The year-end closing turns a year of transactions into the financial statements your banker, partners and the tax authority will read. We check and justify your balances, record the closing entries and prepare complete, consistent annual accounts.",
+    "what": [
+      "Justification of balances and consistency checks on the main accounts",
+      "Analytical review of the accounts as a whole",
+      "Closing entries: depreciation, impairment, provisions, accruals",
+      "Update of the fixed asset register and of the DSF schedules",
+      "Reconciliation of the trial balance with your inventories (fixed assets, stock, cash) and bank statements",
+      "Calculation of the balance of taxes due",
+      "Draft balance sheet, income statement, cash flow statement and notes",
+      "Preparation and online filing of the DSF"
+    ],
+    "deliverables": [
+      "Annual financial statements under SYSCOHADA",
+      "Annual tax and statistical return (DSF) filed",
+      "Statement of taxes and social charges due"
+    ],
+    "audience": "Companies of all sizes that must produce annual accounts and a DSF, including those that keep their own books during the year.",
+    "note": "Bookkeeping, account review and attestation work is carried out with our partner chartered accounting firm, registered with ONECCA, in line with the rules of the accounting profession."
+  },
+  "fr": {
+    "title": "Clôture des comptes et états financiers",
+    "short": "Clôture et états financiers",
+    "summary": "Clôture de vos comptes, établissement de vos états financiers SYSCOHADA et dépôt de votre déclaration statistique et fiscale (DSF).",
+    "intro": "La clôture transforme une année d'opérations en états financiers que liront votre banquier, vos associés et l'administration fiscale. Nous justifions vos soldes, passons les écritures d'inventaire et préparons des comptes annuels complets et cohérents.",
+    "what": [
+      "Justification des soldes et contrôles de cohérence des principaux comptes",
+      "Revue analytique des comptes pris dans leur ensemble",
+      "Écritures d'inventaire : amortissements, dépréciations, provisions, régularisations",
+      "Mise à jour du tableau des immobilisations et des tableaux de la DSF",
+      "Contrôle de la balance avec vos inventaires (immobilisations, stocks, caisse) et les rapprochements bancaires",
+      "Calcul des soldes d'impôts",
+      "Projet de bilan, de compte de résultat, de tableau des flux de trésorerie et des notes annexes",
+      "Établissement et télédéclaration de la DSF"
+    ],
+    "deliverables": [
+      "États financiers annuels SYSCOHADA",
+      "DSF télédéclarée",
+      "Situation fiscale et sociale (impôts et charges à payer)"
+    ],
+    "audience": "Les entreprises de toute taille qui doivent produire leurs comptes annuels et leur DSF, y compris celles qui tiennent elles-mêmes leur comptabilité en cours d'année.",
+    "note": "Les travaux de tenue, de révision et d'attestation des comptes sont réalisés avec notre cabinet d'expertise comptable partenaire, inscrit au tableau de l'ONECCA, conformément à la réglementation de la profession comptable."
+  }
+}
