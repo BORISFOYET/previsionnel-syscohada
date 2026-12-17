@@ -7,6 +7,36 @@
   "cleanUrls": true,
   "trailingSlash": true,
   "headers": [
-    { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600, must-revalidate" }] }
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, must-revalidate"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/services/accounting-setup-digitalisation/",
+      "destination": "/services/financial-setup-digitalisation/",
+      "permanent": true
+    },
+    {
+      "source": "/fr/services/accounting-setup-digitalisation/",
+      "destination": "/fr/services/financial-setup-digitalisation/",
+      "permanent": true
+    },
+    {
+      "source": "/services/year-end-closing-financial-statements/",
+      "destination": "/services/",
+      "permanent": true
+    },
+    {
+      "source": "/fr/services/year-end-closing-financial-statements/",
+      "destination": "/fr/services/",
+      "permanent": true
+    }
   ]
 }

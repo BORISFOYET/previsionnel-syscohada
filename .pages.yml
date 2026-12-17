@@ -901,13 +901,29 @@ content:
       options:
         values:
         - value: business-plan-financial-forecast
-          label: Business plan et prévisionnel financier
-        - value: ohada-accounting-tax
-          label: Comptabilité et fiscalité OHADA
+          label: "Business plan et prévisionnel financier"
+        - value: financial-setup-digitalisation
+          label: "Organisation financière et digitalisation"
+        - value: tax-audit-support
+          label: "Assistance en cas de contrôle fiscal"
+        - value: corporate-secretarial
+          label: "Juridique annuel"
+        - value: management-control-dashboards
+          label: "Contrôle de gestion et tableaux de bord"
+        - value: internal-control-procedures
+          label: "Organisation et contrôle interne"
+        - value: internal-audit
+          label: "Audit interne"
+        - value: financial-advisory
+          label: "Conseil financier"
+        - value: monthly-reporting
+          label: "Reporting mensuel financier et non financier"
+        - value: payroll-social
+          label: "Paie et déclarations sociales"
         - value: business-creation
-          label: Création d'entreprise
+          label: "Création d'entreprise"
         - value: training
-          label: Formation
+          label: "Formation"
     - name: minutes
       label: Temps de lecture (minutes)
       type: number
