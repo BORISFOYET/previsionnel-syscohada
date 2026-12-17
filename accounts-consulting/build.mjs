@@ -267,8 +267,8 @@ const photoBand = (src, text) => `
 <section class="photo-band"><div class="pb-img" data-parallax="0.18"><img src="${src}" alt="" loading="lazy"></div>
   <div class="wrap pb-in"><p class="pb-quote" data-rv>${esc(text)}</p></div></section>`;
 
-const pageVisual = (src, alt = '') => `
-<div class="page-visual"><div class="pv-img" data-parallax="0.12"><img src="${src}" alt="${esc(alt)}"></div></div>`;
+const pageVisual = (src, alt = '', focus = '') => `
+<div class="page-visual"><div class="pv-img${focus ? ' pv-still' : ''}"${focus ? '' : ' data-parallax="0.12"'}><img src="${src}" alt="${esc(alt)}"${focus ? ` style="object-position:${esc(focus)}"` : ''}></div></div>`;
 
 const clientsMarquee = (lang) => {
   const row = clients.map((c) => `<li>${esc(c)}</li>`).join('<li class="dot" aria-hidden="true"></li>');
@@ -393,7 +393,7 @@ ${ctaBand(lang)}`,
     page({
       lang, path: `/services/${s.slug}/`, title: S.title, description: S.summary,
       body: `${pageHead(L.nav.services, S.title, S.summary, crumbs(lang, [['ACCOUNT\'S', '/'], [L.nav.services, '/services/'], [S.short]]))}
-${pageVisual(svcImg(s), S.title)}
+${pageVisual(svcImg(s), S.title, s.image_focus)}
 <section class="section"><div class="wrap two-col">
   <div class="prose">
     <p class="big">${esc(S.intro)}</p>

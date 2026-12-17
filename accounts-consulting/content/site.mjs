@@ -3,7 +3,7 @@ export const ui = {
   en: {
     lang: 'en', locale: 'en_GB', otherLang: 'Français',
     tagline: 'Your partner to structure and grow your business',
-    description: 'ACCOUNT\'S CONSULTING advises and supports SMEs and entrepreneurs: business plans and financial forecasts, OHADA accounting and tax, business creation and training.',
+    description: 'ACCOUNT\'S CONSULTING advises and supports SMEs and entrepreneurs: business plans and financial forecasts, OHADA accounting and tax, business creation, financial advisory and training.',
     nav: { services: 'Services', industries: 'Industries', insights: 'Insights', products: 'Digital products', about: 'About us', contact: 'Contact us' },
     menu: 'Menu', close: 'Close', skip: 'Skip to content',
     servicesLead: 'How we help our clients structure, finance and grow their business.',
@@ -47,7 +47,7 @@ export const ui = {
   fr: {
     lang: 'fr', locale: 'fr_FR', otherLang: 'English',
     tagline: 'Votre partenaire pour structurer et faire grandir votre entreprise',
-    description: 'ACCOUNT\'S CONSULTING conseille et accompagne les PME et les entrepreneurs : business plan et prévisionnel, comptabilité et fiscalité OHADA, création d\'entreprise et formation.',
+    description: 'ACCOUNT\'S CONSULTING conseille et accompagne les PME et les entrepreneurs : business plan et prévisionnel, comptabilité et fiscalité OHADA, création d\'entreprise, conseil financier et formation.',
     nav: { services: 'Services', industries: 'Secteurs', insights: 'Publications', products: 'Produits digitaux', about: 'À propos', contact: 'Nous contacter' },
     menu: 'Menu', close: 'Fermer', skip: 'Aller au contenu',
     servicesLead: 'Comment nous aidons nos clients à structurer, financer et développer leur entreprise.',
