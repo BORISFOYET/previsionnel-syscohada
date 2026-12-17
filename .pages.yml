@@ -616,6 +616,20 @@ content:
         - name: bio
           label: Biographie
           type: text
+        - name: background
+          label: Parcours (2e paragraphe)
+          type: text
+        - name: quote
+          label: Citation
+          type: string
+        - name: stats
+          label: Chiffres clés (valeur | libellé)
+          type: string
+          list: true
+        - name: expertise
+          label: Domaines d'expertise
+          type: string
+          list: true
       - name: fr
         label: Français
         type: object
@@ -626,6 +640,20 @@ content:
         - name: bio
           label: Biographie
           type: text
+        - name: background
+          label: Parcours (2e paragraphe)
+          type: text
+        - name: quote
+          label: Citation
+          type: string
+        - name: stats
+          label: Chiffres clés (valeur | libellé)
+          type: string
+          list: true
+        - name: expertise
+          label: Domaines d'expertise
+          type: string
+          list: true
       list: true
   - name: ac_clients
     label: Références clients
