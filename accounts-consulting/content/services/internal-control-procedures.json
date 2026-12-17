@@ -1,5 +1,6 @@
 {
-  "order": 7,
+  "order": 21,
+  "category": "governance-risk-compliance",
   "icon": "building",
   "en": {
     "title": "Organisation & Internal Control",

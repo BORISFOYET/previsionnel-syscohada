@@ -1,0 +1,43 @@
+{
+  "order": 28,
+  "category": "digital-finance",
+  "icon": "building",
+  "en": {
+    "title": "Finance Digitalisation",
+    "short": "Finance digitalisation",
+    "summary": "Move your finance function from paper and scattered files to connected digital tools.",
+    "intro": "Digital tools save time and reduce errors. We assess your current practices, choose the right tools with you and organise the switch, from invoicing to bank reconciliation.",
+    "what": [
+      "Diagnosis of current tools and flows",
+      "Choice of invoicing, expense and banking tools",
+      "Digitisation and archiving of documents",
+      "Bank connections and automatic rules",
+      "Training and support for your team"
+    ],
+    "deliverables": [
+      "Digitalisation roadmap",
+      "Configured tools",
+      "Trained team"
+    ],
+    "audience": "Companies still working on paper or spreadsheets, and growing SMEs whose information is scattered."
+  },
+  "fr": {
+    "title": "Digitalisation de la fonction finance",
+    "short": "Digitalisation de la finance",
+    "summary": "Passez du papier et des fichiers éparpillés à des outils numériques connectés.",
+    "intro": "Les outils numériques font gagner du temps et réduisent les erreurs. Nous évaluons vos pratiques actuelles, choisissons avec vous les bons outils et organisons la bascule, de la facturation au rapprochement bancaire.",
+    "what": [
+      "Diagnostic des outils et des flux actuels",
+      "Choix des outils de facturation, de notes de frais et de banque",
+      "Numérisation et archivage des pièces",
+      "Connexions bancaires et règles automatiques",
+      "Formation et accompagnement de votre équipe"
+    ],
+    "deliverables": [
+      "Feuille de route de digitalisation",
+      "Outils paramétrés",
+      "Équipe formée"
+    ],
+    "audience": "Les entreprises qui travaillent encore sur papier ou tableur et les PME en croissance dont l'information est éparpillée."
+  }
+}

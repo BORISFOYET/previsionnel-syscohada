@@ -1,0 +1,43 @@
+{
+  "order": 14,
+  "category": "finance-performance",
+  "icon": "chart",
+  "en": {
+    "title": "Budgeting & Forecasting",
+    "short": "Budgeting & forecasting",
+    "summary": "An annual budget built with your teams and rolling forecasts to adjust course during the year.",
+    "intro": "A budget is a commitment; a forecast is a compass. We build your annual budget with your managers and update your forecasts regularly so that you always know where the year will end.",
+    "what": [
+      "Budget process and calendar",
+      "Sales, cost and investment budgets by activity",
+      "Budget consolidation and validation",
+      "Rolling forecasts (quarterly or monthly)",
+      "Analysis of variances and corrective actions"
+    ],
+    "deliverables": [
+      "Annual budget",
+      "Forecast model",
+      "Variance analysis"
+    ],
+    "audience": "Companies that want to plan their year and manage it against clear targets."
+  },
+  "fr": {
+    "title": "Budget et prévisions",
+    "short": "Budget et prévisions",
+    "summary": "Un budget annuel construit avec vos équipes et des prévisions glissantes pour ajuster le cap en cours d'année.",
+    "intro": "Un budget est un engagement ; une prévision est une boussole. Nous construisons votre budget annuel avec vos responsables et mettons à jour vos prévisions régulièrement pour que vous sachiez toujours comment l'année va se terminer.",
+    "what": [
+      "Processus et calendrier budgétaires",
+      "Budgets des ventes, des charges et des investissements par activité",
+      "Consolidation et validation du budget",
+      "Prévisions glissantes (trimestrielles ou mensuelles)",
+      "Analyse des écarts et actions correctives"
+    ],
+    "deliverables": [
+      "Budget annuel",
+      "Modèle de prévisions",
+      "Analyse des écarts"
+    ],
+    "audience": "Les entreprises qui veulent planifier leur année et la piloter avec des objectifs clairs."
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "order": 3,
+  "category": "strategy-growth",
+  "icon": "chart",
+  "en": {
+    "title": "Feasibility Studies",
+    "short": "Feasibility studies",
+    "summary": "Find out whether your project is technically, commercially and financially viable before you invest.",
+    "intro": "Before committing money, you need to know if the project holds up. We test your idea against the market, the technical constraints, the regulations and the numbers, and give you a clear go, adjust or stop recommendation.",
+    "what": [
+      "Market and demand assessment",
+      "Technical and operational requirements",
+      "Regulatory and administrative constraints",
+      "Investment budget, operating costs and profitability",
+      "Risk analysis and sensitivity scenarios"
+    ],
+    "deliverables": [
+      "Feasibility report",
+      "Financial model with scenarios",
+      "Go / adjust / stop recommendation"
+    ],
+    "audience": "Project owners, investors and companies considering a new activity, site or product."
+  },
+  "fr": {
+    "title": "Études de faisabilité",
+    "short": "Études de faisabilité",
+    "summary": "Sachez si votre projet est viable sur les plans technique, commercial et financier avant d'investir.",
+    "intro": "Avant d'engager de l'argent, il faut savoir si le projet tient la route. Nous confrontons votre idée au marché, aux contraintes techniques, à la réglementation et aux chiffres, puis vous donnons une recommandation claire : lancer, ajuster ou renoncer.",
+    "what": [
+      "Évaluation du marché et de la demande",
+      "Besoins techniques et organisationnels",
+      "Contraintes réglementaires et administratives",
+      "Budget d'investissement, coûts d'exploitation et rentabilité",
+      "Analyse des risques et scénarios de sensibilité"
+    ],
+    "deliverables": [
+      "Rapport de faisabilité",
+      "Modèle financier avec scénarios",
+      "Recommandation : lancer, ajuster ou renoncer"
+    ],
+    "audience": "Les porteurs de projet, les investisseurs et les entreprises qui envisagent une nouvelle activité, un nouveau site ou un nouveau produit."
+  }
+}

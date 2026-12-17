@@ -1,0 +1,43 @@
+{
+  "order": 7,
+  "category": "strategy-growth",
+  "icon": "chart",
+  "en": {
+    "title": "Business Valuation",
+    "short": "Business valuation",
+    "summary": "An argued estimate of what your company is worth, for a sale, a fundraising or a new partner.",
+    "intro": "Knowing what your company is worth helps you negotiate with confidence. We apply recognised valuation methods to your figures and your market, and explain the result clearly.",
+    "what": [
+      "Analysis of historical and forecast financial statements",
+      "Valuation by several methods (discounted cash flows, multiples, net assets)",
+      "Sensitivity analysis",
+      "Valuation range and key value drivers",
+      "Support in discussions with buyers, investors or partners"
+    ],
+    "deliverables": [
+      "Valuation report",
+      "Valuation model",
+      "Summary for negotiation"
+    ],
+    "audience": "Owners preparing a sale, a fundraising, a partner entry or exit, or a family transfer."
+  },
+  "fr": {
+    "title": "Évaluation d'entreprise",
+    "short": "Évaluation d'entreprise",
+    "summary": "Une estimation argumentée de la valeur de votre entreprise, pour une cession, une levée de fonds ou l'entrée d'un associé.",
+    "intro": "Connaître la valeur de votre entreprise vous permet de négocier en confiance. Nous appliquons des méthodes d'évaluation reconnues à vos chiffres et à votre marché, et vous expliquons clairement le résultat.",
+    "what": [
+      "Analyse des états financiers historiques et prévisionnels",
+      "Évaluation par plusieurs méthodes (flux de trésorerie actualisés, multiples, actif net)",
+      "Analyse de sensibilité",
+      "Fourchette de valeur et principaux leviers de valeur",
+      "Appui dans les discussions avec acquéreurs, investisseurs ou associés"
+    ],
+    "deliverables": [
+      "Rapport d'évaluation",
+      "Modèle d'évaluation",
+      "Synthèse pour la négociation"
+    ],
+    "audience": "Les dirigeants qui préparent une cession, une levée de fonds, l'entrée ou la sortie d'un associé, ou une transmission familiale."
+  }
+}

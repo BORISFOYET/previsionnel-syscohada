@@ -1,0 +1,43 @@
+{
+  "order": 11,
+  "category": "finance-performance",
+  "icon": "chart",
+  "en": {
+    "title": "Outsourced CFO / Fractional CFO",
+    "short": "Outsourced CFO",
+    "summary": "An experienced finance director on a part-time basis, for the price of a few days a month.",
+    "intro": "Most SMEs need a finance director, but not full time. Our outsourced CFO joins your management team a few days a month to steer finance, manage banks and support your decisions.",
+    "what": [
+      "Steering of the finance function and your team",
+      "Budget, cash and monthly performance reviews",
+      "Relations with banks, investors and auditors",
+      "Support for strategic and investment decisions",
+      "Preparation of board and shareholder meetings"
+    ],
+    "deliverables": [
+      "Monthly CFO time as agreed",
+      "Finance roadmap",
+      "Board and management reporting"
+    ],
+    "audience": "SMEs too small for a full-time finance director, and growing companies that need senior financial support."
+  },
+  "fr": {
+    "title": "Directeur financier à temps partagé",
+    "short": "DAF à temps partagé",
+    "summary": "Un directeur financier expérimenté à temps partiel, pour le prix de quelques jours par mois.",
+    "intro": "La plupart des PME ont besoin d'un directeur financier, mais pas à plein temps. Notre DAF externalisé rejoint votre équipe de direction quelques jours par mois pour piloter la finance, gérer les banques et appuyer vos décisions.",
+    "what": [
+      "Pilotage de la fonction finance et de votre équipe",
+      "Revues mensuelles du budget, de la trésorerie et de la performance",
+      "Relations avec les banques, les investisseurs et les auditeurs",
+      "Appui aux décisions stratégiques et d'investissement",
+      "Préparation des conseils d'administration et des assemblées"
+    ],
+    "deliverables": [
+      "Temps de DAF mensuel selon le contrat",
+      "Feuille de route de la fonction finance",
+      "Reporting pour la direction et le conseil"
+    ],
+    "audience": "Les PME trop petites pour un directeur financier à plein temps et les entreprises en croissance qui ont besoin d'un appui financier senior."
+  }
+}

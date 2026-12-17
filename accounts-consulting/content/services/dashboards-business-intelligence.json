@@ -1,0 +1,43 @@
+{
+  "order": 29,
+  "category": "digital-finance",
+  "icon": "chart",
+  "en": {
+    "title": "Custom Dashboards & Business Intelligence",
+    "short": "Dashboards & BI",
+    "summary": "Interactive dashboards (Power BI, Looker Studio…) that bring all your figures together.",
+    "intro": "Your data is spread across several tools. We connect them and build interactive dashboards that show your key figures at a glance, on computer or phone.",
+    "what": [
+      "Definition of indicators and users",
+      "Connection of data sources (accounting, sales, stock, CRM)",
+      "Dashboard design in Power BI, Looker Studio or similar",
+      "Access rights and sharing",
+      "Training and handover"
+    ],
+    "deliverables": [
+      "Interactive dashboards",
+      "Data source documentation",
+      "User training"
+    ],
+    "audience": "Owners and managers who want to see their figures in real time without rebuilding spreadsheets."
+  },
+  "fr": {
+    "title": "Tableaux de bord sur mesure et Business Intelligence",
+    "short": "Tableaux de bord et BI",
+    "summary": "Des tableaux de bord interactifs (Power BI, Looker Studio…) qui réunissent tous vos chiffres.",
+    "intro": "Vos données sont dispersées dans plusieurs outils. Nous les connectons et construisons des tableaux de bord interactifs qui montrent vos chiffres clés en un coup d'œil, sur ordinateur ou téléphone.",
+    "what": [
+      "Définition des indicateurs et des utilisateurs",
+      "Connexion des sources de données (comptabilité, ventes, stocks, CRM)",
+      "Conception des tableaux de bord sous Power BI, Looker Studio ou équivalent",
+      "Droits d'accès et partage",
+      "Formation et transfert"
+    ],
+    "deliverables": [
+      "Tableaux de bord interactifs",
+      "Documentation des sources de données",
+      "Formation des utilisateurs"
+    ],
+    "audience": "Les dirigeants et responsables qui veulent voir leurs chiffres en temps réel sans refaire des tableurs."
+  }
+}

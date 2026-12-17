@@ -1,0 +1,47 @@
+{
+  "order": 18,
+  "category": "finance-performance",
+  "icon": "building",
+  "en": {
+    "title": "Finance Function Set-Up",
+    "short": "Finance function set-up",
+    "summary": "We set up your finance function: organisation, roles, chart of accounts, procedures and monthly closing calendar.",
+    "intro": "A reliable finance function is the base of every good decision. We define who does what in finance, how information flows from operations to the figures, and the routines that make your numbers available on time every month.",
+    "what": [
+      "Diagnosis of your current finance organisation",
+      "Roles and responsibilities in the finance team",
+      "Design of your chart of accounts under SYSCOHADA",
+      "Set-up of your management software and journals",
+      "Procedures for collecting, processing and archiving financial documents",
+      "Monthly closing calendar and checklists",
+      "Training of your team"
+    ],
+    "deliverables": [
+      "Finance organisation chart and roles",
+      "Chart of accounts and configured software",
+      "Procedures and closing calendar"
+    ],
+    "audience": "New companies, growing SMEs whose finance is still informal, and companies reorganising their finance team."
+  },
+  "fr": {
+    "title": "Mise en place de la fonction finance",
+    "short": "Mise en place de la fonction finance",
+    "summary": "Nous mettons en place votre fonction finance : organisation, rôles, plan des comptes, procédures et calendrier de clôture mensuelle.",
+    "intro": "Une fonction finance fiable est la base de toute bonne décision. Nous définissons qui fait quoi en finance, comment l'information circule de l'activité vers les chiffres, et les routines qui rendent vos chiffres disponibles à temps chaque mois.",
+    "what": [
+      "Diagnostic de votre organisation financière actuelle",
+      "Rôles et responsabilités dans l'équipe finance",
+      "Conception de votre plan des comptes SYSCOHADA",
+      "Paramétrage de votre logiciel de gestion et des journaux",
+      "Procédures de collecte, de traitement et d'archivage des pièces",
+      "Calendrier et check-lists de clôture mensuelle",
+      "Formation de votre équipe"
+    ],
+    "deliverables": [
+      "Organigramme et rôles de la fonction finance",
+      "Plan des comptes et logiciel paramétré",
+      "Procédures et calendrier de clôture"
+    ],
+    "audience": "Les entreprises qui démarrent, les PME en croissance dont la finance est encore informelle et celles qui réorganisent leur équipe finance."
+  }
+}

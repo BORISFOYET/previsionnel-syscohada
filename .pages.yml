@@ -713,6 +713,44 @@ content:
           type: string
           list: true
       list: true
+  - name: ac_service_categories
+    label: Catégories de services
+    type: file
+    path: accounts-consulting/content/service-categories.json
+    fields:
+    - name: categories
+      label: Catégories
+      type: object
+      list: true
+      fields:
+      - name: slug
+        label: Identifiant (ne pas modifier)
+        type: string
+      - name: image
+        label: Image de la catégorie (accueil)
+        type: image
+        options:
+          media: site
+      - name: en
+        label: English
+        type: object
+        fields:
+        - name: title
+          label: Titre
+          type: string
+        - name: summary
+          label: Résumé
+          type: text
+      - name: fr
+        label: Français
+        type: object
+        fields:
+        - name: title
+          label: Titre
+          type: string
+        - name: summary
+          label: Résumé
+          type: text
   - name: ac_services
     label: Services
     type: collection
@@ -733,6 +771,21 @@ content:
       label: Ordre d'affichage
       type: number
       description: 1 = en premier
+    - name: category
+      label: Catégorie
+      type: select
+      options:
+        values:
+        - value: strategy-growth
+          label: "Stratégie et croissance"
+        - value: finance-performance
+          label: "Finance et pilotage de la performance"
+        - value: governance-risk-compliance
+          label: "Gouvernance, risques et conformité"
+        - value: digital-finance
+          label: "Solutions de finance digitale"
+        - value: training
+          label: "Formation et renforcement des capacités"
     - name: icon
       label: Icône
       type: select
@@ -901,31 +954,81 @@ content:
       options:
         values:
         - value: business-plan-financial-forecast
-          label: "Business plan et prévisionnel financier"
-        - value: financial-setup-digitalisation
-          label: "Organisation financière et digitalisation"
-        - value: tax-audit-support
-          label: "Assistance en cas de contrôle fiscal"
-        - value: corporate-secretarial
-          label: "Juridique annuel"
-        - value: management-control-dashboards
-          label: "Contrôle de gestion et tableaux de bord"
-        - value: performance-management
-          label: "Pilotage de la performance"
-        - value: internal-control-procedures
-          label: "Organisation et contrôle interne"
-        - value: internal-external-audit
-          label: "Audit interne et externe"
+          label: "Business plan et projections financières"
+        - value: business-creation
+          label: "Création d'entreprise et accompagnement au démarrage"
+        - value: feasibility-studies
+          label: "Études de faisabilité"
+        - value: market-research
+          label: "Études et analyses de marché"
+        - value: fundraising-support
+          label: "Accompagnement à la levée de fonds"
+        - value: investor-pitch-memorandum
+          label: "Pitch investisseurs et mémorandum d'investissement"
+        - value: business-valuation
+          label: "Évaluation d'entreprise"
+        - value: growth-strategy
+          label: "Stratégie de développement"
+        - value: restructuring-turnaround
+          label: "Redressement d'entreprise"
         - value: financial-advisory
           label: "Conseil financier"
+        - value: outsourced-cfo
+          label: "Directeur financier à temps partagé"
+        - value: management-control-dashboards
+          label: "Contrôle de gestion et tableaux de bord KPI"
         - value: monthly-reporting
-          label: "Reporting mensuel financier et non financier"
+          label: "Reporting de gestion mensuel (financier et non financier)"
+        - value: budgeting-forecasting
+          label: "Budget et prévisions"
+        - value: cash-flow-management
+          label: "Gestion de trésorerie"
+        - value: cost-optimisation
+          label: "Réduction des coûts"
+        - value: financial-modelling
+          label: "Modélisation financière"
+        - value: finance-function-setup
+          label: "Mise en place de la fonction finance"
         - value: payroll-social
-          label: "Paie et déclarations sociales"
-        - value: business-creation
-          label: "Création d'entreprise"
+          label: "Gestion de la paie et déclarations sociales"
+        - value: internal-external-audit
+          label: "Audit interne et externe"
+        - value: internal-control-procedures
+          label: "Organisation et contrôle interne"
+        - value: risk-management
+          label: "Gestion et cartographie des risques"
+        - value: procedures-manuals
+          label: "Rédaction des manuels de procédures"
+        - value: corporate-secretarial
+          label: "Secrétariat juridique"
+        - value: corporate-governance
+          label: "Conseil en gouvernance d'entreprise"
+        - value: regulatory-compliance
+          label: "Accompagnement à la conformité réglementaire"
+        - value: tax-compliance-tax-audit
+          label: "Conformité fiscale et assistance au contrôle fiscal"
+        - value: finance-digitalisation
+          label: "Digitalisation de la fonction finance"
+        - value: dashboards-business-intelligence
+          label: "Tableaux de bord sur mesure et Business Intelligence"
+        - value: financial-modelling-tools
+          label: "Outils de modélisation financière et modèles de business plan"
+        - value: budgeting-forecasting-tools
+          label: "Outils de budget et de prévisions"
+        - value: cash-flow-forecasting-tools
+          label: "Outils de prévision de trésorerie"
+        - value: automated-reporting
+          label: "Solutions de reporting automatisé"
+        - value: internal-control-risk-tools
+          label: "Outils de contrôle interne et de gestion des risques"
+        - value: erp-selection-implementation
+          label: "Accompagnement au choix et au déploiement d'un ERP"
+        - value: process-automation
+          label: "Automatisation des processus"
+        - value: data-analytics
+          label: "Analyse de données"
         - value: training
-          label: "Formation"
+          label: "Formation et renforcement des capacités"
     - name: minutes
       label: Temps de lecture (minutes)
       type: number

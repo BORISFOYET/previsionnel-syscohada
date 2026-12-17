@@ -28,6 +28,7 @@ export const team = read('team.json').members || [];
 
 const byOrder = (a, b) => (a.order ?? 99) - (b.order ?? 99) || a.slug.localeCompare(b.slug);
 export const services = folder('services').sort(byOrder);
+export const categories = (read('service-categories.json').categories || []).map((c) => ({ ...c, services: services.filter((x) => x.category === c.slug) })).filter((c) => c.services.length);
 export const industries = folder('industries').sort(byOrder);
 export const insights = folder('insights').filter((a) => !a.draft).sort((a, b) => String(b.date).localeCompare(String(a.date)));
 

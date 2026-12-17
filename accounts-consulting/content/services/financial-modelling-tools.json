@@ -1,0 +1,43 @@
+{
+  "order": 30,
+  "category": "digital-finance",
+  "icon": "chart",
+  "en": {
+    "title": "Financial Modelling Tools & Business Plan Templates",
+    "short": "Modelling tools & templates",
+    "summary": "Ready-to-use Excel and online models for your business plan, forecast and financing file.",
+    "intro": "Not every project needs a tailor-made model. Our ready-to-use templates and online tools let you build a professional forecast quickly, following the standards banks expect.",
+    "what": [
+      "Online financial forecast tool for OHADA countries",
+      "Excel business plan and forecast templates",
+      "Investment and financing plan templates",
+      "Guides and examples",
+      "Optional review by our consultants"
+    ],
+    "deliverables": [
+      "Templates and tools ready to use",
+      "User guide",
+      "Optional expert review"
+    ],
+    "audience": "Entrepreneurs, students, incubators and consultants who want reliable tools to build a business plan."
+  },
+  "fr": {
+    "title": "Outils de modélisation financière et modèles de business plan",
+    "short": "Outils et modèles de BP",
+    "summary": "Des modèles Excel ou en ligne prêts à l'emploi pour votre business plan, votre prévisionnel et votre dossier de financement.",
+    "intro": "Tous les projets n'ont pas besoin d'un modèle sur mesure. Nos modèles prêts à l'emploi et nos outils en ligne vous permettent de construire rapidement un prévisionnel professionnel, selon les standards attendus par les banques.",
+    "what": [
+      "Outil de prévisionnel financier en ligne pour les pays OHADA",
+      "Modèles Excel de business plan et de prévisionnel",
+      "Modèles de plan d'investissement et de financement",
+      "Guides et exemples",
+      "Relecture optionnelle par nos consultants"
+    ],
+    "deliverables": [
+      "Modèles et outils prêts à l'emploi",
+      "Guide d'utilisation",
+      "Relecture experte en option"
+    ],
+    "audience": "Les entrepreneurs, étudiants, incubateurs et consultants qui veulent des outils fiables pour construire un business plan."
+  }
+}

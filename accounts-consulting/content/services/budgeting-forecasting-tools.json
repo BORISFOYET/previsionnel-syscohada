@@ -1,0 +1,43 @@
+{
+  "order": 31,
+  "category": "digital-finance",
+  "icon": "chart",
+  "en": {
+    "title": "Budgeting & Forecasting Tools",
+    "short": "Budgeting tools",
+    "summary": "Digital budget and forecast tools that your managers can fill in and update easily.",
+    "intro": "Budgets built in scattered spreadsheets are hard to consolidate. We set up a budgeting and forecasting tool adapted to your organisation, with clear input forms and automatic consolidation.",
+    "what": [
+      "Choice or design of the budgeting tool",
+      "Input templates by activity and manager",
+      "Automatic consolidation and versions",
+      "Budget-versus-actual comparison",
+      "Training of users"
+    ],
+    "deliverables": [
+      "Configured budgeting tool",
+      "Input templates",
+      "User training"
+    ],
+    "audience": "Companies with several activities, sites or managers involved in the budget."
+  },
+  "fr": {
+    "title": "Outils de budget et de prévisions",
+    "short": "Outils budgétaires",
+    "summary": "Des outils numériques de budget et de prévision que vos responsables remplissent et mettent à jour facilement.",
+    "intro": "Un budget construit dans des tableurs éparpillés est difficile à consolider. Nous mettons en place un outil de budget et de prévisions adapté à votre organisation, avec des formulaires de saisie clairs et une consolidation automatique.",
+    "what": [
+      "Choix ou conception de l'outil budgétaire",
+      "Modèles de saisie par activité et par responsable",
+      "Consolidation automatique et gestion des versions",
+      "Comparaison budget/réalisé",
+      "Formation des utilisateurs"
+    ],
+    "deliverables": [
+      "Outil budgétaire paramétré",
+      "Modèles de saisie",
+      "Formation des utilisateurs"
+    ],
+    "audience": "Les entreprises dont le budget implique plusieurs activités, sites ou responsables."
+  }
+}

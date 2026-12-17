@@ -1,0 +1,43 @@
+{
+  "order": 37,
+  "category": "digital-finance",
+  "icon": "chart",
+  "en": {
+    "title": "Data Analytics",
+    "short": "Data analytics",
+    "summary": "Turn your sales, customer and operational data into decisions.",
+    "intro": "Your data holds answers: which customers are profitable, which products sell, where you lose money. We analyse it and present clear, actionable conclusions.",
+    "what": [
+      "Collection and cleaning of your data",
+      "Profitability analysis by customer, product and channel",
+      "Sales and customer behaviour analysis",
+      "Simple forecasting models",
+      "Presentation of findings and recommendations"
+    ],
+    "deliverables": [
+      "Analysis report",
+      "Data visualisations",
+      "Recommendations"
+    ],
+    "audience": "Companies with sales, customer or operational data they do not yet use to decide."
+  },
+  "fr": {
+    "title": "Analyse de données",
+    "short": "Analyse de données",
+    "summary": "Transformez vos données de ventes, de clients et d'activité en décisions.",
+    "intro": "Vos données contiennent des réponses : quels clients sont rentables, quels produits se vendent, où vous perdez de l'argent. Nous les analysons et vous présentons des conclusions claires et actionnables.",
+    "what": [
+      "Collecte et nettoyage de vos données",
+      "Analyse de la rentabilité par client, produit et canal",
+      "Analyse des ventes et du comportement des clients",
+      "Modèles de prévision simples",
+      "Présentation des constats et recommandations"
+    ],
+    "deliverables": [
+      "Rapport d'analyse",
+      "Visualisations des données",
+      "Recommandations"
+    ],
+    "audience": "Les entreprises qui disposent de données de ventes, de clients ou d'activité qu'elles n'utilisent pas encore pour décider."
+  }
+}

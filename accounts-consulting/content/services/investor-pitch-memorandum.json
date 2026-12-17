@@ -1,0 +1,43 @@
+{
+  "order": 6,
+  "category": "strategy-growth",
+  "icon": "chart",
+  "en": {
+    "title": "Investor Pitch & Investment Memorandum",
+    "short": "Investor pitch & memorandum",
+    "summary": "A pitch deck and an investment memorandum that tell your story and answer investors' questions.",
+    "intro": "Investors read dozens of files. Yours must be clear, credible and complete. We write your investment memorandum, design your pitch deck and train you to present it.",
+    "what": [
+      "Investment thesis and key messages",
+      "Investment memorandum (company, market, model, financials, deal)",
+      "Pitch deck design",
+      "Data room checklist",
+      "Pitch rehearsal and Q&A preparation"
+    ],
+    "deliverables": [
+      "Investment memorandum",
+      "Pitch deck",
+      "Data room checklist"
+    ],
+    "audience": "Founders and companies preparing an investor round or the entry of a strategic partner."
+  },
+  "fr": {
+    "title": "Pitch investisseurs et mémorandum d'investissement",
+    "short": "Pitch et mémorandum",
+    "summary": "Un pitch deck et un mémorandum d'investissement qui racontent votre projet et répondent aux questions des investisseurs.",
+    "intro": "Les investisseurs lisent des dizaines de dossiers. Le vôtre doit être clair, crédible et complet. Nous rédigeons votre mémorandum d'investissement, concevons votre pitch deck et vous entraînons à le présenter.",
+    "what": [
+      "Thèse d'investissement et messages clés",
+      "Mémorandum d'investissement (entreprise, marché, modèle, chiffres, opération)",
+      "Conception du pitch deck",
+      "Liste des pièces de la data room",
+      "Répétition du pitch et préparation aux questions"
+    ],
+    "deliverables": [
+      "Mémorandum d'investissement",
+      "Pitch deck",
+      "Liste des pièces de la data room"
+    ],
+    "audience": "Les dirigeants et entreprises qui préparent une levée de fonds ou l'entrée d'un partenaire stratégique."
+  }
+}

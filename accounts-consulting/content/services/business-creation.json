@@ -1,9 +1,10 @@
 {
-  "order": 12,
+  "order": 2,
+  "category": "strategy-growth",
   "icon": "building",
   "en": {
-    "title": "Business Creation",
-    "short": "Business Creation",
+    "title": "Business Creation & Start-up Support",
+    "short": "Business creation & start-up",
     "summary": "From the choice of legal form to your first months of activity, we set up your company on solid ground.",
     "intro": "The first decisions shape the future of a company. We help you choose the right legal form under OHADA law, draft your founding documents, complete the formalities and organise your first months of activity, whether you are on site or abroad.",
     "what": [
@@ -22,8 +23,8 @@
     "audience": "New entrepreneurs, founders formalising an informal activity, and diaspora investors creating a company in Africa."
   },
   "fr": {
-    "title": "Création d'entreprise",
-    "short": "Création d'entreprise",
+    "title": "Création d'entreprise et accompagnement au démarrage",
+    "short": "Création et démarrage",
     "summary": "Du choix de la forme juridique à vos premiers mois d'activité, nous installons votre société sur des bases solides.",
     "intro": "Les premières décisions conditionnent l'avenir d'une entreprise. Nous vous aidons à choisir la bonne forme juridique en droit OHADA, à rédiger vos documents de constitution, à accomplir les formalités et à organiser vos premiers mois d'activité, que vous soyez sur place ou à l'étranger.",
     "what": [

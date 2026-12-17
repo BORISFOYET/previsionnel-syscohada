@@ -1,0 +1,43 @@
+{
+  "order": 4,
+  "category": "strategy-growth",
+  "icon": "chart",
+  "en": {
+    "title": "Market Research & Analysis",
+    "short": "Market research",
+    "summary": "Reliable, sourced data on your market, customers and competitors to make the right decisions.",
+    "intro": "A good decision starts with good information. We collect and analyse data on your market, your target customers and your competitors, combining desk research and field surveys, to size the opportunity and sharpen your positioning.",
+    "what": [
+      "Market sizing and trends",
+      "Customer surveys and interviews",
+      "Competitor mapping and benchmarking",
+      "Price and distribution analysis",
+      "Positioning and segmentation recommendations"
+    ],
+    "deliverables": [
+      "Market study report",
+      "Competitor benchmark",
+      "Key figures and sources"
+    ],
+    "audience": "Founders preparing a business plan, companies entering a new market and investors assessing an opportunity."
+  },
+  "fr": {
+    "title": "Études et analyses de marché",
+    "short": "Études de marché",
+    "summary": "Des données fiables et sourcées sur votre marché, vos clients et vos concurrents pour bien décider.",
+    "intro": "Une bonne décision commence par une bonne information. Nous collectons et analysons les données de votre marché, de vos clients cibles et de vos concurrents, en combinant recherche documentaire et enquêtes terrain, pour mesurer l'opportunité et affiner votre positionnement.",
+    "what": [
+      "Taille et tendances du marché",
+      "Enquêtes et entretiens clients",
+      "Cartographie et benchmark des concurrents",
+      "Analyse des prix et de la distribution",
+      "Recommandations de positionnement et de segmentation"
+    ],
+    "deliverables": [
+      "Rapport d'étude de marché",
+      "Benchmark concurrentiel",
+      "Chiffres clés et sources"
+    ],
+    "audience": "Les porteurs de projet qui préparent un business plan, les entreprises qui abordent un nouveau marché et les investisseurs qui évaluent une opportunité."
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "order": 25,
+  "category": "governance-risk-compliance",
+  "icon": "building",
+  "en": {
+    "title": "Corporate Governance Advisory",
+    "short": "Corporate governance",
+    "summary": "Clear rules between shareholders, the board and management to make better decisions and attract investors.",
+    "intro": "Good governance builds trust. We help you organise the roles of shareholders, the board and management, and set up the rules and committees adapted to your company.",
+    "what": [
+      "Governance diagnosis",
+      "Roles and responsibilities of shareholders, board and management",
+      "Board charter, delegations of authority and internal rules",
+      "Organisation of board and committee meetings",
+      "Preparation for the entry of investors"
+    ],
+    "deliverables": [
+      "Governance diagnosis",
+      "Board charter and delegation matrix",
+      "Governance calendar"
+    ],
+    "audience": "Family businesses, companies opening their capital and organisations that want to professionalise their decision-making."
+  },
+  "fr": {
+    "title": "Conseil en gouvernance d'entreprise",
+    "short": "Gouvernance d'entreprise",
+    "summary": "Des règles claires entre associés, conseil et direction pour mieux décider et attirer des investisseurs.",
+    "intro": "Une bonne gouvernance crée la confiance. Nous vous aidons à organiser les rôles des associés, du conseil et de la direction, et à mettre en place les règles et comités adaptés à votre entreprise.",
+    "what": [
+      "Diagnostic de gouvernance",
+      "Rôles et responsabilités des associés, du conseil et de la direction",
+      "Charte du conseil, délégations de pouvoirs et règlement intérieur",
+      "Organisation des conseils et des comités",
+      "Préparation à l'entrée d'investisseurs"
+    ],
+    "deliverables": [
+      "Diagnostic de gouvernance",
+      "Charte du conseil et matrice des délégations",
+      "Calendrier de gouvernance"
+    ],
+    "audience": "Les entreprises familiales, celles qui ouvrent leur capital et les organisations qui veulent professionnaliser leurs décisions."
+  }
+}

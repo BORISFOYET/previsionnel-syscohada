@@ -1,9 +1,10 @@
 {
-  "order": 11,
+  "order": 19,
+  "category": "finance-performance",
   "icon": "ledger",
   "en": {
-    "title": "Payroll & Social Declarations",
-    "short": "Payroll & social",
+    "title": "Payroll Management & Social Declarations",
+    "short": "Payroll & social declarations",
     "summary": "Accurate payslips and on-time social declarations for your employees.",
     "intro": "Payroll errors cost money and trust. We prepare your payslips, calculate contributions and file your social declarations on time.",
     "what": [
@@ -21,7 +22,7 @@
     "audience": "Companies with employees that want reliable payroll without an in-house specialist."
   },
   "fr": {
-    "title": "Paie et déclarations sociales",
+    "title": "Gestion de la paie et déclarations sociales",
     "short": "Paie et déclarations sociales",
     "summary": "Des bulletins de paie justes et des déclarations sociales déposées à temps.",
     "intro": "Les erreurs de paie coûtent de l'argent et de la confiance. Nous établissons vos bulletins, calculons les cotisations et déposons vos déclarations sociales dans les délais.",
