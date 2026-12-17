@@ -1,5 +1,5 @@
 {
-  "order": 6,
+  "order": 5,
   "icon": "chart",
   "en": {
     "title": "Management Control & Dashboards",
@@ -10,7 +10,6 @@
       "Annual budget and monthly budget-versus-actual follow-up",
       "Cost and margin analysis by product, service or site",
       "Monthly dashboards with key indicators",
-      "Cash flow forecasting",
       "Pricing analysis",
       "Management reporting for partners or investors"
     ],
@@ -30,7 +29,6 @@
       "Budget annuel et suivi mensuel réalisé contre budget",
       "Analyse des coûts et des marges par produit, service ou site",
       "Tableaux de bord mensuels avec indicateurs clés",
-      "Prévisions de trésorerie",
       "Analyse des prix de vente",
       "Reporting de gestion pour les associés ou les investisseurs"
     ],

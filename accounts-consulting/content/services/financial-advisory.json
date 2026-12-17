@@ -1,0 +1,53 @@
+{
+  "order": 8,
+  "icon": "chart",
+  "en": {
+    "title": "Financial Advisory",
+    "short": "Financial Advisory",
+    "summary": "Financial strategy and performance steering: cash, sales targets, budgets and savings, reviewed with you every month.",
+    "intro": "Growth is decided in the numbers. We translate your ambitions into realistic targets, anticipate cash tensions and financing needs, set budgets for your costs and check every month that you stay on course, with concrete ideas to save and optimise.",
+    "what": [
+      "Anticipation of cash tensions and financing needs",
+      "Translation of your ambitions into realistic sales targets",
+      "Budget envelopes for your costs and follow-up of their respect",
+      "Monthly comparison of budget and actual figures",
+      "Identification of cost items that drift",
+      "Concrete proposals for savings and optimisation",
+      "Follow-up of the KPIs defined together",
+      "Financing strategy: bank loans, investors, grants and partners",
+      "Support for investment and development decisions"
+    ],
+    "deliverables": [
+      "Cash forecast and financing plan",
+      "Sales targets and annual budget",
+      "Monthly budget-versus-actual review with recommendations",
+      "Savings and optimisation plan"
+    ],
+    "audience": "Growing SMEs, owners who want a financial partner at their side, and companies preparing an investment or a financing request."
+  },
+  "fr": {
+    "title": "Conseil financier",
+    "short": "Conseil financier",
+    "summary": "Stratégie financière et pilotage de la performance : trésorerie, objectifs de ventes, budgets et économies, revus avec vous chaque mois.",
+    "intro": "La croissance se décide dans les chiffres. Nous traduisons vos ambitions en objectifs réalistes, anticipons les tensions de trésorerie et les besoins de financement, fixons des enveloppes à vos charges et vérifions chaque mois que vous gardez le cap, avec des pistes concrètes d'économies et d'optimisation.",
+    "what": [
+      "Anticipation des tensions de trésorerie et des besoins de financement",
+      "Traduction de vos ambitions en objectifs de ventes réalistes",
+      "Fixation d'enveloppes budgétaires pour vos charges et suivi de leur respect",
+      "Comparaison mensuelle du budget et du réalisé",
+      "Identification des postes de charges qui dérivent",
+      "Propositions concrètes d'économies et d'optimisation",
+      "Suivi des KPI définis ensemble",
+      "Stratégie de financement : crédit bancaire, investisseurs, subventions et partenaires",
+      "Accompagnement des décisions d'investissement et de développement"
+    ],
+    "deliverables": [
+      "Prévisions de trésorerie et plan de financement",
+      "Objectifs de ventes et budget annuel",
+      "Revue mensuelle budget/réalisé avec recommandations",
+      "Plan d'économies et d'optimisation"
+    ],
+    "audience": "Les PME en croissance, les dirigeants qui veulent un partenaire financier à leurs côtés et les entreprises qui préparent un investissement ou une demande de financement."
+  },
+  "featured": true
+}

@@ -1,0 +1,44 @@
+{
+  "order": 7,
+  "icon": "ledger",
+  "en": {
+    "title": "Internal Audit",
+    "short": "Internal audit",
+    "summary": "An annual or half-yearly audit to check that your procedures are really applied and correct the gaps.",
+    "intro": "Writing procedures is not enough: they must be applied. Once or twice a year, we review how your company actually works against its own rules, measure the gaps and give you a clear plan to fix them.",
+    "what": [
+      "Annual or half-yearly audit, depending on your size and risks",
+      "Review of how internal procedures and company rules are applied (purchases, sales, stock, expense approval)",
+      "Tests on a sample of transactions, cash and stock",
+      "Identification of gaps and their causes",
+      "Proposal of a corrective action plan with priorities and owners",
+      "Follow-up of the action plan at the next audit"
+    ],
+    "deliverables": [
+      "Audit report",
+      "Corrective action plan",
+      "Follow-up of previous recommendations"
+    ],
+    "audience": "Companies that have written procedures, owners who manage from a distance, and businesses preparing to welcome a partner or investor."
+  },
+  "fr": {
+    "title": "Audit interne",
+    "short": "Audit interne",
+    "summary": "Un audit annuel ou semestriel pour vérifier que vos procédures sont vraiment appliquées et corriger les écarts.",
+    "intro": "Écrire des procédures ne suffit pas : il faut qu'elles soient appliquées. Une ou deux fois par an, nous comparons le fonctionnement réel de votre entreprise à ses propres règles, mesurons les écarts et vous remettons un plan clair pour les corriger.",
+    "what": [
+      "Audit annuel ou semestriel, selon votre taille et vos risques",
+      "Revue de l'application des procédures internes et des règlements de l'entreprise (achats, ventes, stocks, validation des dépenses)",
+      "Tests sur un échantillon d'opérations, sur la caisse et sur les stocks",
+      "Identification des écarts et de leurs causes",
+      "Proposition d'un plan d'actions correctives, avec priorités et responsables",
+      "Suivi du plan d'actions lors de l'audit suivant"
+    ],
+    "deliverables": [
+      "Rapport d'audit",
+      "Plan d'actions correctives",
+      "Suivi des recommandations précédentes"
+    ],
+    "audience": "Les entreprises dotées de procédures écrites, les dirigeants qui gèrent à distance et celles qui préparent l'arrivée d'un associé ou d'un investisseur."
+  }
+}

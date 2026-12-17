@@ -1,10 +1,10 @@
 {
-  "order": 3,
+  "order": 2,
   "icon": "building",
   "en": {
-    "title": "Accounting Set-Up & Digitalisation",
-    "short": "Accounting set-up & digital",
-    "summary": "We organise your accounting from day one: chart of accounts, software, document flows and digital tools.",
+    "title": "Financial Set-Up & Digitalisation",
+    "short": "Financial set-up & digital",
+    "summary": "We organise your financial function from day one: chart of accounts, software, document flows and digital tools.",
     "intro": "Good accounting starts with good organisation. We design how your financial information is collected, processed and stored, set up your software and digital tools, and train your team so that every document reaches the books on time.",
     "what": [
       "Initial review of your business and information flows",
@@ -23,9 +23,9 @@
     "audience": "New companies, growing SMEs whose records are scattered, and businesses moving from paper to digital accounting."
   },
   "fr": {
-    "title": "Organisation comptable et digitalisation",
-    "short": "Organisation et digitalisation",
-    "summary": "Nous organisons votre comptabilité dès le départ : plan des comptes, logiciel, circuit des pièces et outils numériques.",
+    "title": "Organisation financière et digitalisation",
+    "short": "Organisation financière et digitalisation",
+    "summary": "Nous organisons votre fonction financière dès le départ : plan des comptes, logiciel, circuit des pièces et outils numériques.",
     "intro": "Une bonne comptabilité commence par une bonne organisation. Nous définissons la façon dont vos informations financières sont collectées, traitées et conservées, paramétrons votre logiciel et vos outils numériques, et formons votre équipe pour que chaque pièce arrive en comptabilité à temps.",
     "what": [
       "Prise de connaissance générale de votre activité et de vos flux d'information",

@@ -1,0 +1,44 @@
+{
+  "order": 9,
+  "icon": "chart",
+  "en": {
+    "title": "Monthly Reporting (Financial & Non-Financial)",
+    "short": "Monthly reporting",
+    "summary": "A monthly management report with your financial and non-financial indicators, delivered by the 10th of the following month.",
+    "intro": "Every month you receive one clear document that shows where your company stands: the money, but also the activity, the customers and the teams. With our analysis and recommendations, so you can decide quickly.",
+    "what": [
+      "Financial indicators: revenue, margins, costs, cash and receivables",
+      "Non-financial indicators: sales volumes, customers, stock, productivity, staff, quality",
+      "Budget-versus-actual analysis and explanation of the gaps",
+      "Follow-up of the KPIs defined together",
+      "Recommendations for the following month",
+      "Delivery by the 10th of the month following the period"
+    ],
+    "deliverables": [
+      "Monthly management report",
+      "Financial and non-financial dashboard",
+      "Recommendations"
+    ],
+    "audience": "Owners who want to see the whole picture of their company every month, and companies that report to partners or investors."
+  },
+  "fr": {
+    "title": "Reporting mensuel financier et non financier",
+    "short": "Reporting mensuel",
+    "summary": "Un reporting de gestion mensuel avec vos indicateurs financiers et non financiers, remis au plus tard le 10 du mois suivant.",
+    "intro": "Chaque mois, vous recevez un document clair qui montre où en est votre entreprise : l'argent, mais aussi l'activité, les clients et les équipes. Avec notre analyse et nos recommandations, pour décider vite.",
+    "what": [
+      "Indicateurs financiers : chiffre d'affaires, marges, charges, trésorerie et créances",
+      "Indicateurs non financiers : volumes vendus, clients, stocks, productivité, effectifs, qualité",
+      "Analyse budget/réalisé et explication des écarts",
+      "Suivi des KPI définis ensemble",
+      "Recommandations pour le mois suivant",
+      "Remise au plus tard le 10 du mois suivant la période"
+    ],
+    "deliverables": [
+      "Reporting mensuel de gestion",
+      "Tableau de bord financier et non financier",
+      "Recommandations"
+    ],
+    "audience": "Les dirigeants qui veulent voir chaque mois l'ensemble de leur entreprise, et celles qui rendent des comptes à des associés ou des investisseurs."
+  }
+}

@@ -1,42 +1,40 @@
 {
-  "order": 7,
+  "order": 6,
   "icon": "building",
   "en": {
-    "title": "Internal Control & Procedures",
-    "short": "Internal control & procedures",
-    "summary": "Clear procedures and controls to protect your cash, stock and assets.",
-    "intro": "Losses often come from missing procedures: unchecked cash, untracked stock, unclear approvals. We map your processes, identify the risks and put simple, written controls in place.",
+    "title": "Organisation & Internal Control",
+    "short": "Organisation & internal control",
+    "summary": "Written procedures, internal rules and figures-based objectives to organise and protect your company.",
+    "intro": "Losses often come from missing procedures: unchecked cash, untracked stock, unclear approvals. We write your internal procedures and rules, set measurable objectives for each activity and put simple controls in place.",
     "what": [
       "Mapping of your key processes (sales, purchases, cash, stock, payroll)",
-      "Identification of risks and control weaknesses",
-      "Procedure manual and approval rules",
-      "Assistance with physical stock counts and cash counts",
+      "Drafting of internal procedures and company rules: purchases, sales, stock management and expense approval",
+      "Figures-based objectives for each activity and KPIs adapted to your business",
       "Separation of duties and access rights",
-      "Follow-up of recommendations"
+      "Assistance with physical stock counts and cash counts"
     ],
     "deliverables": [
-      "Risk map",
-      "Procedure manual",
+      "Procedure manual and internal rules",
+      "Objectives and KPI grid by activity",
       "Action plan"
     ],
     "audience": "Companies with several employees, sites or cash points, and owners who manage their business from a distance."
   },
   "fr": {
-    "title": "Contrôle interne et procédures",
-    "short": "Contrôle interne et procédures",
-    "summary": "Des procédures et des contrôles clairs pour protéger votre trésorerie, vos stocks et vos actifs.",
-    "intro": "Les pertes viennent souvent de procédures absentes : caisse non contrôlée, stock non suivi, validations floues. Nous cartographions vos processus, identifions les risques et mettons en place des contrôles simples et écrits.",
+    "title": "Organisation et contrôle interne",
+    "short": "Organisation et contrôle interne",
+    "summary": "Procédures écrites, règlements internes et objectifs chiffrés pour organiser et protéger votre entreprise.",
+    "intro": "Les pertes viennent souvent de procédures absentes : caisse non contrôlée, stock non suivi, validations floues. Nous rédigeons vos procédures et règlements internes, fixons des objectifs chiffrés par activité et mettons en place des contrôles simples.",
     "what": [
       "Cartographie de vos processus clés (ventes, achats, caisse, stocks, paie)",
-      "Identification des risques et des faiblesses de contrôle",
-      "Manuel de procédures et règles de validation",
-      "Assistance aux inventaires physiques de stock et de caisse",
+      "Rédaction des procédures internes et des règlements de l'entreprise : achats, ventes, gestion des stocks et validation des dépenses",
+      "Fixation d'objectifs chiffrés par activité et d'indicateurs (KPI) adaptés à votre métier",
       "Séparation des tâches et droits d'accès",
-      "Suivi de la mise en œuvre des recommandations"
+      "Assistance aux inventaires physiques de stock et de caisse"
     ],
     "deliverables": [
-      "Cartographie des risques",
-      "Manuel de procédures",
+      "Manuel de procédures et règlements internes",
+      "Grille d'objectifs et de KPI par activité",
       "Plan d'actions"
     ],
     "audience": "Les entreprises avec plusieurs salariés, sites ou points de caisse, et les dirigeants qui gèrent leur activité à distance."

@@ -1,51 +1,45 @@
 {
-  "order": 9,
+  "order": 11,
   "icon": "building",
   "en": {
-    "title": "Business Creation & Financial Advisory",
-    "short": "Business Creation & Financial Advisory",
-    "summary": "From setting up your company to its key financial decisions, we put it on solid ground and help it grow.",
-    "intro": "The first decisions shape the future of a company, and the financial ones keep shaping it. We help you choose the right legal form under OHADA law, complete the formalities and organise your first months of activity. We then advise you on financing, cash management and the financial choices that drive your growth.",
+    "title": "Business Creation",
+    "short": "Business Creation",
+    "summary": "From the choice of legal form to your first months of activity, we set up your company on solid ground.",
+    "intro": "The first decisions shape the future of a company. We help you choose the right legal form under OHADA law, draft your founding documents, complete the formalities and organise your first months of activity, whether you are on site or abroad.",
     "what": [
       "Choice of legal form (SARL, SAS, SA, sole proprietorship, branch)",
       "Articles of association and shareholder agreements",
       "Registration formalities, tax identification and bank account opening",
-      "Financial diagnosis and performance review",
-      "Financing strategy: bank loans, investors, grants and partners",
-      "Cash management and budget planning",
-      "Support for investment and development decisions",
+      "Organisation of your first months: invoicing, filing, first tax obligations",
+      "Formalisation of an existing informal activity",
       "Support for diaspora founders creating a company remotely"
     ],
     "deliverables": [
       "Registered company and incorporation documents",
-      "Financial diagnosis with clear recommendations",
-      "Financing plan and support with your financing requests",
-      "Cash flow and budget monitoring tools"
+      "Start-up checklist and calendar of obligations",
+      "Advice on your first organisation"
     ],
-    "audience": "New entrepreneurs, growing SMEs that need financial guidance, founders formalising an informal activity, and diaspora investors creating a company in Africa."
+    "audience": "New entrepreneurs, founders formalising an informal activity, and diaspora investors creating a company in Africa."
   },
   "fr": {
-    "title": "Création d'entreprise & conseil financier",
-    "short": "Création d'entreprise & conseil financier",
-    "summary": "De la création de votre société à ses grandes décisions financières, nous l'installons sur des bases solides et l'aidons à grandir.",
-    "intro": "Les premières décisions conditionnent l'avenir d'une entreprise, et les décisions financières continuent de le façonner. Nous vous aidons à choisir la bonne forme juridique en droit OHADA, à accomplir les formalités et à organiser vos premiers mois d'activité. Nous vous conseillons ensuite sur le financement, la gestion de trésorerie et les choix financiers qui portent votre croissance.",
+    "title": "Création d'entreprise",
+    "short": "Création d'entreprise",
+    "summary": "Du choix de la forme juridique à vos premiers mois d'activité, nous installons votre société sur des bases solides.",
+    "intro": "Les premières décisions conditionnent l'avenir d'une entreprise. Nous vous aidons à choisir la bonne forme juridique en droit OHADA, à rédiger vos documents de constitution, à accomplir les formalités et à organiser vos premiers mois d'activité, que vous soyez sur place ou à l'étranger.",
     "what": [
       "Choix de la forme juridique (SARL, SAS, SA, entreprise individuelle, succursale)",
       "Rédaction des statuts et des pactes d'associés",
       "Formalités d'immatriculation, identification fiscale et ouverture du compte bancaire",
-      "Diagnostic financier et analyse de la performance",
-      "Stratégie de financement : crédit bancaire, investisseurs, subventions et partenaires",
-      "Gestion de trésorerie et pilotage budgétaire",
-      "Accompagnement des décisions d'investissement et de développement",
+      "Organisation de vos premiers mois : facturation, classement, premières obligations fiscales",
+      "Formalisation d'une activité informelle existante",
       "Accompagnement des fondateurs de la diaspora qui créent à distance"
     ],
     "deliverables": [
       "Société immatriculée et documents de constitution",
-      "Diagnostic financier avec recommandations claires",
-      "Plan de financement et appui à vos demandes de financement",
-      "Outils de suivi de trésorerie et de budget"
+      "Check-list de démarrage et calendrier des obligations",
+      "Conseils pour votre première organisation"
     ],
-    "audience": "Les nouveaux entrepreneurs, les PME en croissance qui ont besoin d'un regard financier, les dirigeants qui formalisent une activité informelle et les investisseurs de la diaspora qui créent en Afrique."
+    "audience": "Les nouveaux entrepreneurs, les dirigeants qui formalisent une activité informelle et les investisseurs de la diaspora qui créent en Afrique."
   },
   "image_focus": "50% 8%",
   "featured": true
