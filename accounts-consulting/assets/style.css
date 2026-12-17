@@ -481,3 +481,11 @@ a.card:hover .card-img img { transform: scale(1.05); }
 .taxi--still .taxi-stage { position: relative; min-height: 560px; }
 
 .svc-note { border-left: 3px solid var(--violet); background: var(--bg-alt); padding: 14px 18px; font-size: .95rem; margin: 8px 0 24px; }
+.founder-quote { margin: 20px 0; padding-left: 18px; border-left: 3px solid var(--violet); font-family: var(--head); font-size: 1.25rem; font-style: italic; color: var(--ink, #14112a); }
+.founder-stats { list-style: none; padding: 0; margin: 24px 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; border-top: 1px solid var(--line, #e5e3ee); padding-top: 20px; }
+.founder-stats strong { display: block; font-family: var(--head); font-size: 2rem; font-weight: 500; color: var(--violet); line-height: 1.1; }
+.founder-stats span { font-size: .85rem; color: var(--muted); }
+.founder-sub { font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; color: var(--ink, #14112a) !important; margin-bottom: 10px; }
+.founder-tags { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.founder-tags li { font-size: .85rem; padding: 6px 12px; border: 1px solid var(--violet-50); background: var(--violet-50); color: var(--violet); border-radius: 999px; }
+@media (min-width: 901px) { .founder-in { align-items: stretch; } .founder-img { aspect-ratio: auto; min-height: 100%; } }

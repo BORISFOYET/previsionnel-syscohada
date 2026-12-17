@@ -285,6 +285,7 @@ const clientsMarquee = (lang) => {
 const founderBlock = (lang) => {
   const m = team[0]; if (!m) return '';
   const F = t[lang].founder;
+  const M = m[lang];
   return `
 <section class="section founder"><div class="wrap founder-in">
   <div class="founder-img" data-rv><img src="${ver('/assets/img/team/rodney-conseil.jpg')}" alt="${esc(m.name)}" loading="lazy"></div>
@@ -293,6 +294,10 @@ const founderBlock = (lang) => {
     <h2>${F.title}</h2>
     <p class="role">${esc(m[lang].role)}</p>
     <p>${esc(m[lang].bio)}</p>
+    ${M.background ? `<p>${esc(M.background)}</p>` : ''}
+    ${M.quote ? `<blockquote class="founder-quote">${lang === 'fr' ? `« ${esc(M.quote)} »` : `“${esc(M.quote)}”`}</blockquote>` : ''}
+    ${(M.stats || []).length ? `<ul class="founder-stats">${M.stats.map((x) => { const [v, l] = x.split('|'); return `<li><strong>${esc(v)}</strong><span>${esc(l || '')}</span></li>`; }).join('')}</ul>` : ''}
+    ${(M.expertise || []).length ? `<p class="founder-sub">${F.expertise}</p><ul class="founder-tags">${M.expertise.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
     <div class="actions"><a class="btn btn-primary" href="${bookUrl(lang)}" target="_blank" rel="noopener">${t[lang].contact.book}</a><a class="btn btn-outline" href="${href(lang, '/about/')}">${F.cta} ${arrow}</a></div>
   </div>
 </div></section>`;
