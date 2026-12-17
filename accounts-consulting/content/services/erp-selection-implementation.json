@@ -1,0 +1,43 @@
+{
+  "order": 35,
+  "category": "digital-finance",
+  "icon": "building",
+  "en": {
+    "title": "ERP Selection & Implementation Support",
+    "short": "ERP selection & implementation",
+    "summary": "Help to choose and deploy the management software that fits your company.",
+    "intro": "A management software project is a major investment. We help you define your needs, compare solutions, and steer the implementation so that the tool is really used.",
+    "what": [
+      "Needs analysis and specifications",
+      "Market review and comparison of solutions",
+      "Support in vendor selection and negotiation",
+      "Project management during implementation",
+      "Data migration, testing and user training"
+    ],
+    "deliverables": [
+      "Specifications",
+      "Solution comparison",
+      "Implementation follow-up"
+    ],
+    "audience": "Growing SMEs that have outgrown their spreadsheets or their first software."
+  },
+  "fr": {
+    "title": "Accompagnement au choix et au déploiement d'un ERP",
+    "short": "Choix et déploiement ERP",
+    "summary": "Une aide pour choisir et déployer le logiciel de gestion adapté à votre entreprise.",
+    "intro": "Un projet de logiciel de gestion est un investissement important. Nous vous aidons à définir vos besoins, à comparer les solutions et à piloter le déploiement pour que l'outil soit réellement utilisé.",
+    "what": [
+      "Analyse des besoins et cahier des charges",
+      "Étude du marché et comparaison des solutions",
+      "Appui au choix de l'éditeur et à la négociation",
+      "Pilotage du projet pendant le déploiement",
+      "Reprise des données, tests et formation des utilisateurs"
+    ],
+    "deliverables": [
+      "Cahier des charges",
+      "Comparatif des solutions",
+      "Suivi du déploiement"
+    ],
+    "audience": "Les PME en croissance qui ont dépassé leurs tableurs ou leur premier logiciel."
+  }
+}

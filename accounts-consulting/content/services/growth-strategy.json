@@ -1,0 +1,43 @@
+{
+  "order": 8,
+  "category": "strategy-growth",
+  "icon": "chart",
+  "en": {
+    "title": "Growth Strategy",
+    "short": "Growth strategy",
+    "summary": "A clear development plan: which markets, which offers, which resources, in what order.",
+    "intro": "Growing without a plan wastes cash. We analyse your position, your options and your resources, and build with you a realistic growth strategy and the roadmap to execute it.",
+    "what": [
+      "Strategic diagnosis of your company and market",
+      "Growth options: new products, new markets, new channels, acquisitions",
+      "Prioritisation and resource requirements",
+      "Financial impact of each option",
+      "Roadmap with milestones and indicators"
+    ],
+    "deliverables": [
+      "Strategic diagnosis",
+      "Growth plan and roadmap",
+      "Financial impact estimate"
+    ],
+    "audience": "SMEs that want to grow in a structured way, and owners preparing a new phase of development."
+  },
+  "fr": {
+    "title": "Stratégie de développement",
+    "short": "Stratégie de développement",
+    "summary": "Un plan de développement clair : quels marchés, quelles offres, quels moyens, dans quel ordre.",
+    "intro": "Grandir sans plan consomme de la trésorerie. Nous analysons votre position, vos options et vos moyens, puis construisons avec vous une stratégie de croissance réaliste et la feuille de route pour la mettre en œuvre.",
+    "what": [
+      "Diagnostic stratégique de votre entreprise et de votre marché",
+      "Options de croissance : nouveaux produits, nouveaux marchés, nouveaux canaux, acquisitions",
+      "Priorisation et besoins en moyens",
+      "Impact financier de chaque option",
+      "Feuille de route avec étapes et indicateurs"
+    ],
+    "deliverables": [
+      "Diagnostic stratégique",
+      "Plan de croissance et feuille de route",
+      "Estimation de l'impact financier"
+    ],
+    "audience": "Les PME qui veulent grandir de façon structurée et les dirigeants qui préparent une nouvelle étape de développement."
+  }
+}

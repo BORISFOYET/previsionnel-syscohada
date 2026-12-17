@@ -1,0 +1,47 @@
+{
+  "order": 27,
+  "category": "governance-risk-compliance",
+  "icon": "ledger",
+  "en": {
+    "title": "Tax Compliance & Tax Audit Support",
+    "short": "Tax compliance & audit",
+    "summary": "Stay up to date with your tax obligations and get calm, documented support during a tax audit.",
+    "intro": "Tax obligations are numerous and penalties are heavy. We help you know your obligations, check your tax position, and prepare and support you when the tax authority audits your company.",
+    "what": [
+      "Tax calendar and review of your obligations",
+      "Review of your tax position and main risks",
+      "Preparation and organisation of supporting documents",
+      "Advice throughout a tax audit",
+      "Drafting of replies to notifications from the tax authority",
+      "Analysis of proposed reassessments and recommendations"
+    ],
+    "deliverables": [
+      "Organised audit file",
+      "Draft replies to the tax authority",
+      "Summary of risks and recommendations"
+    ],
+    "audience": "SMEs undergoing or expecting a tax audit, and companies that want to check their tax position beforehand.",
+    "note": "Tax filings and representation before the tax authority are handled with our partner chartered accounting firm, registered with ONECCA, in line with the applicable regulations."
+  },
+  "fr": {
+    "title": "Conformité fiscale et assistance au contrôle fiscal",
+    "short": "Conformité et contrôle fiscal",
+    "summary": "Restez à jour de vos obligations fiscales et bénéficiez d'un accompagnement serein et documenté lors d'un contrôle.",
+    "intro": "Les obligations fiscales sont nombreuses et les pénalités lourdes. Nous vous aidons à connaître vos obligations, à vérifier votre situation fiscale, puis à vous préparer et à vous accompagner lorsque l'administration contrôle votre entreprise.",
+    "what": [
+      "Calendrier fiscal et revue de vos obligations",
+      "Revue de votre situation fiscale et des principaux risques",
+      "Préparation et classement des justificatifs",
+      "Conseils tout au long d'un contrôle fiscal",
+      "Rédaction des projets de réponse aux notifications de l'administration",
+      "Analyse des redressements proposés et recommandations"
+    ],
+    "deliverables": [
+      "Dossier de contrôle organisé",
+      "Projets de réponse à l'administration",
+      "Synthèse des risques et recommandations"
+    ],
+    "audience": "Les PME en cours de contrôle ou qui s'y attendent, et les entreprises qui veulent vérifier leur situation fiscale en amont.",
+    "note": "Les déclarations fiscales et la représentation devant l'administration sont assurées avec notre cabinet d'expertise comptable partenaire, inscrit au tableau de l'ONECCA, conformément à la réglementation en vigueur."
+  }
+}

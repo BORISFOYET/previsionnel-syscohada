@@ -1,0 +1,43 @@
+{
+  "order": 9,
+  "category": "strategy-growth",
+  "icon": "chart",
+  "en": {
+    "title": "Restructuring & Turnaround",
+    "short": "Restructuring & turnaround",
+    "summary": "Rapid diagnosis and a recovery plan when your company faces losses or cash difficulties.",
+    "intro": "When cash runs short, every week counts. We quickly identify the causes of the difficulties, secure cash, and build with you a credible recovery plan that you can present to your banks, suppliers and partners.",
+    "what": [
+      "Rapid financial and operational diagnosis",
+      "Short-term cash plan and emergency measures",
+      "Cost reduction and restructuring options",
+      "Recovery plan and business plan",
+      "Support in discussions with banks, creditors and partners"
+    ],
+    "deliverables": [
+      "Diagnosis report",
+      "13-week cash plan",
+      "Recovery plan"
+    ],
+    "audience": "Companies facing losses, cash tensions or heavy debt, and owners who want to act before it is too late."
+  },
+  "fr": {
+    "title": "Redressement d'entreprise",
+    "short": "Redressement d'entreprise",
+    "summary": "Un diagnostic rapide et un plan de redressement lorsque votre entreprise fait face à des pertes ou à des difficultés de trésorerie.",
+    "intro": "Quand la trésorerie manque, chaque semaine compte. Nous identifions rapidement les causes des difficultés, sécurisons la trésorerie et construisons avec vous un plan de redressement crédible, présentable à vos banques, fournisseurs et partenaires.",
+    "what": [
+      "Diagnostic financier et opérationnel rapide",
+      "Plan de trésorerie à court terme et mesures d'urgence",
+      "Options de réduction des coûts et de restructuration",
+      "Plan de redressement et business plan",
+      "Appui dans les discussions avec les banques, les créanciers et les partenaires"
+    ],
+    "deliverables": [
+      "Rapport de diagnostic",
+      "Plan de trésorerie à 13 semaines",
+      "Plan de redressement"
+    ],
+    "audience": "Les entreprises confrontées à des pertes, à des tensions de trésorerie ou à un endettement élevé, et les dirigeants qui veulent agir avant qu'il ne soit trop tard."
+  }
+}

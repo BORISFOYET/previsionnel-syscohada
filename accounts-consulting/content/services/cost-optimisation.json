@@ -1,0 +1,43 @@
+{
+  "order": 16,
+  "category": "finance-performance",
+  "icon": "chart",
+  "en": {
+    "title": "Cost Optimisation",
+    "short": "Cost optimisation",
+    "summary": "Find the costs that drift and reduce them without weakening your activity.",
+    "intro": "Every franc saved goes straight to your margin. We analyse your costs line by line, compare them with good practice and propose concrete, quantified savings.",
+    "what": [
+      "Analysis of costs by nature, activity and site",
+      "Identification of cost items that drift",
+      "Purchasing and supplier review",
+      "Concrete, quantified savings proposals",
+      "Follow-up of savings achieved"
+    ],
+    "deliverables": [
+      "Cost diagnosis",
+      "Quantified savings plan",
+      "Savings tracking"
+    ],
+    "audience": "Companies whose margins are falling, and owners who want to regain control of their expenses."
+  },
+  "fr": {
+    "title": "Réduction des coûts",
+    "short": "Réduction des coûts",
+    "summary": "Repérez les charges qui dérivent et réduisez-les sans affaiblir votre activité.",
+    "intro": "Chaque franc économisé va directement dans votre marge. Nous analysons vos charges ligne par ligne, les comparons aux bonnes pratiques et proposons des économies concrètes et chiffrées.",
+    "what": [
+      "Analyse des charges par nature, activité et site",
+      "Identification des postes de charges qui dérivent",
+      "Revue des achats et des fournisseurs",
+      "Propositions d'économies concrètes et chiffrées",
+      "Suivi des économies réalisées"
+    ],
+    "deliverables": [
+      "Diagnostic des coûts",
+      "Plan d'économies chiffré",
+      "Suivi des économies"
+    ],
+    "audience": "Les entreprises dont les marges baissent et les dirigeants qui veulent reprendre la main sur leurs dépenses."
+  }
+}

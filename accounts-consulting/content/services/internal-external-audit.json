@@ -1,5 +1,6 @@
 {
-  "order": 8,
+  "order": 20,
+  "category": "governance-risk-compliance",
   "icon": "ledger",
   "en": {
     "title": "Internal & External Audit",

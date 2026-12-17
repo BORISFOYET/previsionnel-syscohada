@@ -1,0 +1,43 @@
+{
+  "order": 34,
+  "category": "digital-finance",
+  "icon": "ledger",
+  "en": {
+    "title": "Internal Control & Risk Management Tools",
+    "short": "Control & risk tools",
+    "summary": "Digital risk matrices and control tracking to follow your internal control in real time.",
+    "intro": "Internal control works only if it is followed. We set up simple digital tools to track your risks, controls, incidents and action plans.",
+    "what": [
+      "Digital risk matrix",
+      "Control plan and tracking of control execution",
+      "Incident and anomaly log",
+      "Action plan follow-up",
+      "Dashboards for management"
+    ],
+    "deliverables": [
+      "Risk and control matrix",
+      "Tracking tool",
+      "Management dashboard"
+    ],
+    "audience": "Companies that have mapped their risks or written procedures and want to follow them over time."
+  },
+  "fr": {
+    "title": "Outils de contrôle interne et de gestion des risques",
+    "short": "Outils contrôle et risques",
+    "summary": "Des matrices de risques numériques et un suivi des contrôles pour piloter votre contrôle interne en temps réel.",
+    "intro": "Le contrôle interne ne fonctionne que s'il est suivi. Nous mettons en place des outils numériques simples pour suivre vos risques, vos contrôles, vos incidents et vos plans d'actions.",
+    "what": [
+      "Matrice des risques numérique",
+      "Plan de contrôle et suivi de la réalisation des contrôles",
+      "Registre des incidents et anomalies",
+      "Suivi des plans d'actions",
+      "Tableaux de bord pour la direction"
+    ],
+    "deliverables": [
+      "Matrice des risques et des contrôles",
+      "Outil de suivi",
+      "Tableau de bord de la direction"
+    ],
+    "audience": "Les entreprises qui ont cartographié leurs risques ou rédigé leurs procédures et veulent les suivre dans la durée."
+  }
+}

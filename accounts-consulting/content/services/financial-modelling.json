@@ -1,0 +1,43 @@
+{
+  "order": 17,
+  "category": "finance-performance",
+  "icon": "chart",
+  "en": {
+    "title": "Financial Modelling",
+    "short": "Financial modelling",
+    "summary": "Robust, easy-to-use financial models to test your decisions before you take them.",
+    "intro": "A good model lets you ask 'what if?' and get a reliable answer. We build clear, documented financial models for your projects, investments and financing.",
+    "what": [
+      "Model design and key assumptions",
+      "Income statement, cash flow and balance sheet projections",
+      "Scenarios and sensitivity analysis",
+      "Investment and financing analysis",
+      "Documentation and handover to your team"
+    ],
+    "deliverables": [
+      "Excel financial model with live formulas",
+      "User guide",
+      "Scenario summary"
+    ],
+    "audience": "Companies, investors and project owners who need to quantify a decision."
+  },
+  "fr": {
+    "title": "Modélisation financière",
+    "short": "Modélisation financière",
+    "summary": "Des modèles financiers solides et simples à utiliser pour tester vos décisions avant de les prendre.",
+    "intro": "Un bon modèle vous permet de vous demander « et si ? » et d'obtenir une réponse fiable. Nous construisons des modèles financiers clairs et documentés pour vos projets, investissements et financements.",
+    "what": [
+      "Conception du modèle et hypothèses clés",
+      "Projections du compte de résultat, de la trésorerie et du bilan",
+      "Scénarios et analyses de sensibilité",
+      "Analyse des investissements et des financements",
+      "Documentation et transfert à votre équipe"
+    ],
+    "deliverables": [
+      "Modèle financier Excel en formules",
+      "Guide d'utilisation",
+      "Synthèse des scénarios"
+    ],
+    "audience": "Les entreprises, investisseurs et porteurs de projet qui doivent chiffrer une décision."
+  }
+}

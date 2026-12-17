@@ -1,0 +1,43 @@
+{
+  "order": 5,
+  "category": "strategy-growth",
+  "icon": "chart",
+  "en": {
+    "title": "Fundraising Support",
+    "short": "Fundraising support",
+    "summary": "Support to raise equity or obtain a bank loan, from the file to the negotiation.",
+    "intro": "Financing is a process, not a document. We help you choose the right type of financing, prepare a convincing file, identify the right banks, investors or funds, and accompany you through meetings and negotiation.",
+    "what": [
+      "Financing needs assessment and choice of instruments",
+      "Preparation of the bank or investor file",
+      "Identification of banks, investors, funds and grant programmes",
+      "Preparation for meetings and answers to questions",
+      "Support during negotiation of terms"
+    ],
+    "deliverables": [
+      "Complete financing file",
+      "Target list of financiers",
+      "Negotiation support"
+    ],
+    "audience": "Companies seeking a bank loan, equity investment, grant or partner."
+  },
+  "fr": {
+    "title": "Accompagnement à la levée de fonds",
+    "short": "Levée de fonds",
+    "summary": "Un accompagnement pour lever des fonds ou obtenir un prêt bancaire, du dossier à la négociation.",
+    "intro": "Un financement est un processus, pas seulement un document. Nous vous aidons à choisir le bon type de financement, à préparer un dossier convaincant, à identifier les bonnes banques, les bons investisseurs ou fonds, et nous vous accompagnons pendant les rendez-vous et la négociation.",
+    "what": [
+      "Évaluation du besoin de financement et choix des instruments",
+      "Préparation du dossier bancaire ou investisseur",
+      "Identification des banques, investisseurs, fonds et programmes de subvention",
+      "Préparation des rendez-vous et des réponses aux questions",
+      "Accompagnement dans la négociation des conditions"
+    ],
+    "deliverables": [
+      "Dossier de financement complet",
+      "Liste ciblée de financeurs",
+      "Appui à la négociation"
+    ],
+    "audience": "Les entreprises qui recherchent un prêt bancaire, une entrée au capital, une subvention ou un associé."
+  }
+}

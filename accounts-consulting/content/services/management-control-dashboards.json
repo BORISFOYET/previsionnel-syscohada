@@ -1,41 +1,44 @@
 {
-  "order": 5,
+  "order": 12,
+  "category": "finance-performance",
   "icon": "chart",
   "en": {
-    "title": "Management Control & Dashboards",
-    "short": "Management control",
-    "summary": "Budgets, cost analysis and dashboards to steer your company month after month.",
+    "title": "Management Control & KPI Dashboards",
+    "short": "Management control & KPIs",
+    "summary": "Objectives, KPIs and dashboards to steer your company's performance month after month.",
     "intro": "Annual accounts tell you what happened; management control tells you what to do next. We build simple tools that show your margins, costs and cash so you can decide quickly.",
     "what": [
       "Annual budget and monthly budget-versus-actual follow-up",
+      "Figures-based objectives by activity, site and team",
+      "KPIs adapted to your business, financial and operational",
+      "KPI dashboards and target-versus-actual tracking",
       "Cost and margin analysis by product, service or site",
-      "Monthly dashboards with key indicators",
-      "Pricing analysis",
-      "Management reporting for partners or investors"
+      "Monthly performance reviews and action plans"
     ],
     "deliverables": [
-      "Budget and follow-up model",
-      "Monthly dashboard",
-      "Management report"
+      "Objectives and KPI framework",
+      "KPI dashboard",
+      "Budget and follow-up model"
     ],
     "audience": "Business owners who want to understand their numbers and steer their company, not just file their accounts."
   },
   "fr": {
-    "title": "Contrôle de gestion et tableaux de bord",
-    "short": "Contrôle de gestion",
-    "summary": "Budgets, analyse des coûts et tableaux de bord pour piloter votre entreprise mois après mois.",
+    "title": "Contrôle de gestion et tableaux de bord KPI",
+    "short": "Contrôle de gestion et KPI",
+    "summary": "Objectifs, KPI et tableaux de bord pour piloter la performance de votre entreprise mois après mois.",
     "intro": "Les comptes annuels disent ce qui s'est passé ; le contrôle de gestion dit quoi faire ensuite. Nous construisons des outils simples qui montrent vos marges, vos coûts et votre trésorerie pour décider vite.",
     "what": [
       "Budget annuel et suivi mensuel réalisé contre budget",
+      "Objectifs chiffrés par activité, site et équipe",
+      "Indicateurs (KPI) adaptés à votre métier, financiers et opérationnels",
+      "Tableaux de bord KPI et suivi objectifs/réalisé",
       "Analyse des coûts et des marges par produit, service ou site",
-      "Tableaux de bord mensuels avec indicateurs clés",
-      "Analyse des prix de vente",
-      "Reporting de gestion pour les associés ou les investisseurs"
+      "Revues de performance mensuelles et plans d'actions"
     ],
     "deliverables": [
-      "Modèle de budget et de suivi",
-      "Tableau de bord mensuel",
-      "Rapport de gestion"
+      "Référentiel d'objectifs et de KPI",
+      "Tableau de bord KPI",
+      "Modèle de budget et de suivi"
     ],
     "audience": "Les dirigeants qui veulent comprendre leurs chiffres et piloter leur entreprise, pas seulement déposer leurs comptes."
   }

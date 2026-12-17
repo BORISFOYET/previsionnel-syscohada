@@ -1,0 +1,43 @@
+{
+  "order": 22,
+  "category": "governance-risk-compliance",
+  "icon": "ledger",
+  "en": {
+    "title": "Risk Management & Risk Mapping",
+    "short": "Risk management",
+    "summary": "Identify, assess and control the risks that could hurt your company.",
+    "intro": "You cannot control what you have not identified. We map your risks with your teams, assess their likelihood and impact, and set up the actions and controls to keep them under control.",
+    "what": [
+      "Identification of strategic, financial, operational and compliance risks",
+      "Assessment of likelihood and impact",
+      "Risk map and priorities",
+      "Risk treatment plans and owners",
+      "Periodic risk review"
+    ],
+    "deliverables": [
+      "Risk map",
+      "Risk register",
+      "Treatment action plan"
+    ],
+    "audience": "Companies that want to protect their activity, and those that must reassure banks, investors or donors."
+  },
+  "fr": {
+    "title": "Gestion et cartographie des risques",
+    "short": "Cartographie des risques",
+    "summary": "Identifiez, évaluez et maîtrisez les risques qui pourraient nuire à votre entreprise.",
+    "intro": "On ne maîtrise pas ce qu'on n'a pas identifié. Nous cartographions vos risques avec vos équipes, évaluons leur probabilité et leur impact, puis mettons en place les actions et les contrôles pour les maîtriser.",
+    "what": [
+      "Identification des risques stratégiques, financiers, opérationnels et de conformité",
+      "Évaluation de la probabilité et de l'impact",
+      "Cartographie des risques et priorités",
+      "Plans de traitement et responsables",
+      "Revue périodique des risques"
+    ],
+    "deliverables": [
+      "Cartographie des risques",
+      "Registre des risques",
+      "Plan de traitement"
+    ],
+    "audience": "Les entreprises qui veulent protéger leur activité et celles qui doivent rassurer des banques, des investisseurs ou des bailleurs."
+  }
+}

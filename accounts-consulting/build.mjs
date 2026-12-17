@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync, rmSync, cpSync, readFileSync, existsSync } fr
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { config, clients, products, team, t, services, industries, insights, homeImages } from './content/load.mjs';
+import { config, clients, products, team, t, services, categories, industries, insights, homeImages } from './content/load.mjs';
 import { legalPages, LEGAL_UPDATED } from './content/legal.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -22,15 +22,15 @@ const pic = (chosen, name, fallback) => {
 const PROVISIONAL = {
   hero: 'professional-services', band1: 'agriculture-agribusiness', band2: 'import-export-trade',
   method: ['real-estate', 'professional-services', 'construction-public-works', 'retail-distribution'],
-  'business-plan-financial-forecast': 'financial-services',
-  'business-creation': 'technology-digital', training: 'education-training',
-  'financial-advisory': 'financial-services', 'internal-external-audit': 'manufacturing-industry', 'performance-management': 'professional-services', 'monthly-reporting': 'retail-distribution', 'financial-setup-digitalisation': 'technology-digital', 'tax-audit-support': 'import-export-trade',
-  'corporate-secretarial': 'professional-services', 'management-control-dashboards': 'retail-distribution', 'internal-control-procedures': 'manufacturing-industry', 'payroll-social': 'hospitality-tourism',
+  'business-plan-financial-forecast': 'financial-services', 'business-creation': 'technology-digital', 'training': 'education-training', 'financial-advisory': 'financial-services', 'internal-external-audit': 'manufacturing-industry', 'monthly-reporting': 'retail-distribution', 'finance-function-setup': 'professional-services', 'tax-compliance-tax-audit': 'import-export-trade', 'corporate-secretarial': 'professional-services', 'management-control-dashboards': 'retail-distribution', 'internal-control-procedures': 'manufacturing-industry', 'payroll-social': 'hospitality-tourism', 'feasibility-studies': 'agriculture-agribusiness', 'market-research': 'retail-distribution', 'fundraising-support': 'diaspora-investors', 'investor-pitch-memorandum': 'professional-services', 'business-valuation': 'financial-services', 'growth-strategy': 'transport-logistics', 'restructuring-turnaround': 'construction-public-works', 'outsourced-cfo': 'professional-services', 'budgeting-forecasting': 'retail-distribution', 'cash-flow-management': 'financial-services', 'cost-optimisation': 'manufacturing-industry', 'financial-modelling': 'technology-digital', 'risk-management': 'energy-utilities', 'procedures-manuals': 'professional-services', 'corporate-governance': 'real-estate', 'regulatory-compliance': 'healthcare-pharmacy', 'finance-digitalisation': 'technology-digital', 'dashboards-business-intelligence': 'telecom-media', 'financial-modelling-tools': 'education-training', 'budgeting-forecasting-tools': 'retail-distribution', 'cash-flow-forecasting-tools': 'financial-services', 'automated-reporting': 'telecom-media', 'internal-control-risk-tools': 'manufacturing-industry', 'erp-selection-implementation': 'automotive-equipment', 'process-automation': 'technology-digital', 'data-analytics': 'telecom-media',
   'what-a-banker-looks-for-in-your-business-plan': 'financial-services', 'four-ways-to-finance-your-project': 'diaspora-investors',
   'choosing-your-legal-form-under-ohada': 'crafts-creative', 'syscohada-essentials-for-business-owners': 'manufacturing-industry',
 };
 const featuredServices = services.filter((s) => s.featured);
 const svcImg = (s) => pic(s.image, `service-${s.slug}`, PROVISIONAL[s.slug] || 'professional-services');
+const CAT_FALLBACK = { 'strategy-growth': ['service-business-plan-financial-forecast', 'financial-services'], 'finance-performance': ['category-finance-performance', 'financial-services'], 'governance-risk-compliance': ['category-governance-risk-compliance', 'manufacturing-industry'], 'digital-finance': ['category-digital-finance', 'technology-digital'], training: ['service-training', 'education-training'] };
+const catImg = (c) => pic(c.image, ...(CAT_FALLBACK[c.slug] || [`category-${c.slug}`, 'professional-services']));
+const catOf = (s) => categories.find((c) => c.slug === s.category);
 const insImg = (a) => pic(a.image, `insight-${a.slug}`, PROVISIONAL[a.slug] || 'professional-services');
 const indImg = (i) => ver(i.image || `/assets/img/industries/${i.slug}.jpg`);
 const out = join(root, 'dist');
@@ -82,7 +82,8 @@ const social = (s) => `<a href="${s.url}" target="_blank" rel="noopener" aria-la
 function header(lang, path) {
   const L = t[lang];
   const other = lang === 'en' ? 'fr' : 'en';
-  const svcLinks = services.map((s) => `<li><a href="${href(lang, `/services/${s.slug}/`)}">${esc(s[lang].title)}</a></li>`).join('');
+  const svcLinks = categories.map((c) => `<li class="m-cat">${esc(c[lang].title)}</li>${c.services.map((s) => `<li><a href="${href(lang, `/services/${s.slug}/`)}">${esc(s[lang].title)}</a></li>`).join('')}`).join('');
+  const megaCats = categories.map((c) => `<div class="mega-cat"><a class="mega-cat-t" href="${href(lang, `/services/#${c.slug}`)}">${esc(c[lang].title)}</a><ul>${c.services.map((s) => `<li><a href="${href(lang, `/services/${s.slug}/`)}">${esc(s[lang].title)}</a></li>`).join('')}</ul></div>`).join('');
   const indLinks = industries.map((i) => `<li><a href="${href(lang, `/industries/${i.slug}/`)}">${esc(i[lang].title)}</a></li>`).join('');
   const feat = insights[0];
   const isActive = (p) => (path.startsWith(p) ? ' aria-current="page"' : '');
@@ -96,16 +97,12 @@ function header(lang, path) {
     <nav class="main-nav" aria-label="Main">
       <ul>
         <li class="has-mega"><button class="nav-btn" aria-expanded="false" aria-controls="mega-services"${isActive('/services')}>${L.nav.services}${icon('chevron', 'ic chev')}</button>
-          <div class="mega" id="mega-services"><div class="wrap mega-in">
-            <div class="mega-main">
+          <div class="mega mega-svc" id="mega-services"><div class="wrap mega-in">
+            <div class="mega-main wide">
               <a class="mega-title" href="${href(lang, '/services/')}">${L.nav.services} ${arrow}</a>
               <p class="mega-lead">${L.servicesLead}</p>
-              <ul class="mega-list cols-2">${svcLinks}</ul>
+              <div class="mega-cats">${megaCats}</div>
             </div>
-            <aside class="mega-feat">
-              <p class="eyebrow">${L.featured}</p>
-              <a class="feat-link" href="${href(lang, `/insights/${feat.slug}/`)}"><strong>${esc(feat[lang].title)}</strong><span>${esc(feat[lang].excerpt)}</span></a>
-            </aside>
           </div></div>
         </li>
         <li class="has-mega"><button class="nav-btn" aria-expanded="false" aria-controls="mega-industries"${isActive('/industries')}>${L.nav.industries}${icon('chevron', 'ic chev')}</button>
@@ -151,7 +148,7 @@ function footer(lang) {
       <p>${L.tagline}</p>
       <div class="socials">${config.socials.map(social).join('')}</div>
     </div>
-    <div><h3>${L.nav.services}</h3><ul>${services.map((s) => `<li><a href="${href(lang, `/services/${s.slug}/`)}">${esc(s[lang].short)}</a></li>`).join('')}</ul></div>
+    <div><h3>${L.nav.services}</h3><ul>${categories.map((c) => `<li><a href="${href(lang, `/services/#${c.slug}`)}">${esc(c[lang].title)}</a></li>`).join('')}</ul></div>
     <div><h3>${L.footer.company}</h3><ul>
       <li><a href="${href(lang, '/about/')}">${L.nav.about}</a></li>
       <li><a href="${href(lang, '/industries/')}">${L.nav.industries}</a></li>
@@ -251,6 +248,14 @@ const serviceCard = (lang, s, withImg = false) => `
   <span class="more">${t[lang].learnMore} ${arrow}</span>
 </a>`;
 
+const catCard = (lang, c) => `
+<a class="card svc-card has-img" href="${href(lang, `/services/#${c.slug}`)}">
+  <div class="card-img"><img src="${catImg(c)}" alt="" loading="lazy"></div>
+  <h3>${esc(c[lang].title)}</h3>
+  <p>${esc(c[lang].summary)}</p>
+  <span class="more">${t[lang].learnMore} ${arrow}</span>
+</a>`;
+
 const insightCard = (lang, a, big = false) => `
 <a class="card ins-card${big ? ' big' : ''}" href="${href(lang, `/insights/${a.slug}/`)}">
   <div class="ins-art card-img" aria-hidden="true"><img src="${insImg(a)}" alt="" loading="lazy"></div>
@@ -288,8 +293,8 @@ const squeezeBlock = (lang) => {
   return `<div class="sq" data-squeeze>
     <div class="sq-ctrl"><button type="button" class="sq-arrow sq-prev" aria-label="${lang === 'fr' ? 'Précédent' : 'Previous'}"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M9.6 2.6 5.1 7.1h9.1v1.8H5.1l4.5 4.5-1.2 1.2-6-6L1.8 8l.6-.6 6-6 1.2 1.2Z"/></svg></button><button type="button" class="sq-arrow sq-next" aria-label="${lang === 'fr' ? 'Suivant' : 'Next'}"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.4 2.6l4.5 4.5H1.8v1.8h9.1l-4.5 4.5 1.2 1.2 6-6 .6-.6-.6-.6-6-6-1.2 1.2Z"/></svg></button></div>
     <div class="sq-view"><div class="sq-strip" role="tablist" aria-label="${esc(L.homeServicesTitle)}"></div></div>
-    <div class="sq-panel" role="tabpanel" aria-live="polite">${services.map((s) => `<div class="sq-copy"><p><span class="sq-t">${esc(s[lang].title)}.</span> <span class="sq-d">${esc(s[lang].summary)}</span></p><a class="btn btn-primary" href="${href(lang, `/services/${s.slug}/`)}">${L.learnMore} ${arrow}</a></div>`).join('')}</div>
-    <ul class="sq-data" hidden>${services.map((s) => `<li data-img="${svcImg(s)}" data-title="${esc(s[lang].short)}"></li>`).join('')}</ul>
+    <div class="sq-panel" role="tabpanel" aria-live="polite">${categories.map((c) => `<div class="sq-copy"><p><span class="sq-t">${esc(c[lang].title)}.</span> <span class="sq-d">${esc(c[lang].summary)}</span></p><a class="btn btn-primary" href="${href(lang, `/services/#${c.slug}`)}">${L.learnMore} ${arrow}</a></div>`).join('')}</div>
+    <ul class="sq-data" hidden>${categories.map((c) => `<li data-img="${catImg(c)}" data-title="${esc(c[lang].title)}"></li>`).join('')}</ul>
   </div>`;
 };
 
@@ -370,7 +375,7 @@ for (const lang of LANGS) {
 <section class="section sq-section"><div class="wrap">
   <div class="sec-head"><h2>${L.homeServicesTitle}</h2><p>${L.homeServicesText}</p></div>
   ${squeezeBlock(lang)}
-  <div class="sq-fallback">${services.map((s) => serviceCard(lang, s, true)).join('')}</div>
+  <div class="sq-fallback">${categories.map((c) => catCard(lang, c)).join('')}</div>
 </div></section>
 ${photoBand(pic(homeImages.band1, 'band-1', PROVISIONAL.band1), L.band1)}
 ${methodBlock(lang)}
@@ -400,7 +405,11 @@ ${ctaBand(lang)}`,
   page({
     lang, path: '/services/', title: L.nav.services, description: L.servicesLead,
     body: `${pageHead('', L.nav.services, L.servicesLead, crumbs(lang, [['ACCOUNT\'S', '/'], [L.nav.services]]))}
-<section class="section"><div class="wrap"><div class="grid g2">${services.map((s) => serviceCard(lang, s, true)).join('')}</div></div></section>
+<section class="section svc-cat-nav"><div class="wrap"><nav class="cat-chips" aria-label="${L.nav.services}">${categories.map((c, i) => `<a href="#${c.slug}"><span>0${i + 1}</span>${esc(c[lang].title)}</a>`).join('')}</nav></div></section>
+${categories.map((c, i) => `<section class="section svc-cat${i % 2 ? ' alt' : ''}" id="${c.slug}"><div class="wrap">
+  <div class="sec-head"><p class="eyebrow">0${i + 1}</p><h2>${esc(c[lang].title)}</h2><p>${esc(c[lang].summary)}</p></div>
+  <div class="grid g3">${c.services.map((s) => serviceCard(lang, s, true)).join('')}</div>
+</div></section>`).join('')}
 <section class="section alt"><div class="wrap"><div class="sec-head"><h2>${L.howWeWork}</h2></div>
 <ol class="steps">${L.steps.map(([a, b], i) => `<li><span class="num">0${i + 1}</span><h3>${a}</h3><p>${b}</p></li>`).join('')}</ol></div></section>
 ${ctaBand(lang)}`,
@@ -412,7 +421,7 @@ ${ctaBand(lang)}`,
     const related = insights.filter((a) => a.topic === s.slug);
     page({
       lang, path: `/services/${s.slug}/`, title: S.title, description: S.summary,
-      body: `${pageHead(L.nav.services, S.title, S.summary, crumbs(lang, [['ACCOUNT\'S', '/'], [L.nav.services, '/services/'], [S.short]]))}
+      body: `${pageHead(catOf(s) ? catOf(s)[lang].title : L.nav.services, S.title, S.summary, crumbs(lang, [['ACCOUNT\'S', '/'], [L.nav.services, '/services/'], ...(catOf(s) ? [[catOf(s)[lang].title, `/services/#${s.category}`]] : []), [S.short]]))}
 ${pageVisual(svcImg(s), S.title, s.image_focus)}
 <section class="section"><div class="wrap two-col">
   <div class="prose">
@@ -561,7 +570,7 @@ ${ctaBand(lang)}`,
     </div>
     <div class="f-row">
       <label>${C.country}<input name="country" autocomplete="country-name"></label>
-      <label>${C.service}<select name="service"><option value="">${C.choose}</option>${services.map((s) => `<option value="${s.slug}">${esc(s[lang].title)}</option>`).join('')}<option value="digital-products">${L.nav.products}</option><option value="other">${C.other}</option></select></label>
+      <label>${C.service}<select name="service"><option value="">${C.choose}</option>${categories.map((c) => `<optgroup label="${esc(c[lang].title)}">${c.services.map((s) => `<option value="${s.slug}">${esc(s[lang].title)}</option>`).join('')}</optgroup>`).join('')}<option value="digital-products">${L.nav.products}</option><option value="other">${C.other}</option></select></label>
     </div>
     <label>${C.message} *<textarea name="message" rows="6" required></textarea></label>
     <label class="check"><input type="checkbox" name="consent" value="yes" required> <span>${C.consent}</span></label>

@@ -20,12 +20,12 @@
   "redirects": [
     {
       "source": "/services/accounting-setup-digitalisation/",
-      "destination": "/services/financial-setup-digitalisation/",
+      "destination": "/services/finance-function-setup/",
       "permanent": true
     },
     {
       "source": "/fr/services/accounting-setup-digitalisation/",
-      "destination": "/fr/services/financial-setup-digitalisation/",
+      "destination": "/fr/services/finance-function-setup/",
       "permanent": true
     },
     {
@@ -46,6 +46,36 @@
     {
       "source": "/fr/services/internal-audit/",
       "destination": "/fr/services/internal-external-audit/",
+      "permanent": true
+    },
+    {
+      "source": "/services/performance-management/",
+      "destination": "/services/management-control-dashboards/",
+      "permanent": true
+    },
+    {
+      "source": "/fr/services/performance-management/",
+      "destination": "/fr/services/management-control-dashboards/",
+      "permanent": true
+    },
+    {
+      "source": "/services/financial-setup-digitalisation/",
+      "destination": "/services/finance-function-setup/",
+      "permanent": true
+    },
+    {
+      "source": "/fr/services/financial-setup-digitalisation/",
+      "destination": "/fr/services/finance-function-setup/",
+      "permanent": true
+    },
+    {
+      "source": "/services/tax-audit-support/",
+      "destination": "/services/tax-compliance-tax-audit/",
+      "permanent": true
+    },
+    {
+      "source": "/fr/services/tax-audit-support/",
+      "destination": "/fr/services/tax-compliance-tax-audit/",
       "permanent": true
     }
   ]

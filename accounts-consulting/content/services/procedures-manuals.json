@@ -1,0 +1,43 @@
+{
+  "order": 23,
+  "category": "governance-risk-compliance",
+  "icon": "ledger",
+  "en": {
+    "title": "Procedures Manuals",
+    "short": "Procedures manuals",
+    "summary": "Clear, written procedures so that everyone knows who does what, how and when.",
+    "intro": "Procedures protect your company and make it less dependent on individuals. We write practical procedures manuals with your teams, adapted to your size and your business.",
+    "what": [
+      "Inventory of processes to document",
+      "Interviews with the people concerned",
+      "Drafting of procedures, forms and flowcharts",
+      "Validation with management",
+      "Training of teams and update process"
+    ],
+    "deliverables": [
+      "Procedures manual",
+      "Forms and templates",
+      "Process flowcharts"
+    ],
+    "audience": "Growing companies, organisations with several sites, and projects funded by donors who require written procedures."
+  },
+  "fr": {
+    "title": "Rédaction des manuels de procédures",
+    "short": "Manuels de procédures",
+    "summary": "Des procédures claires et écrites pour que chacun sache qui fait quoi, comment et quand.",
+    "intro": "Les procédures protègent votre entreprise et la rendent moins dépendante des personnes. Nous rédigeons avec vos équipes des manuels de procédures pratiques, adaptés à votre taille et à votre métier.",
+    "what": [
+      "Inventaire des processus à documenter",
+      "Entretiens avec les personnes concernées",
+      "Rédaction des procédures, formulaires et logigrammes",
+      "Validation avec la direction",
+      "Formation des équipes et processus de mise à jour"
+    ],
+    "deliverables": [
+      "Manuel de procédures",
+      "Formulaires et modèles",
+      "Logigrammes des processus"
+    ],
+    "audience": "Les entreprises en croissance, les structures à plusieurs sites et les projets financés par des bailleurs qui exigent des procédures écrites."
+  }
+}

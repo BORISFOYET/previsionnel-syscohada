@@ -1,9 +1,10 @@
 {
-  "order": 10,
+  "order": 13,
+  "category": "finance-performance",
   "icon": "chart",
   "en": {
-    "title": "Monthly Reporting (Financial & Non-Financial)",
-    "short": "Monthly reporting",
+    "title": "Monthly Management Reporting (Financial & Non-Financial)",
+    "short": "Monthly management reporting",
     "summary": "A monthly management report with your financial and non-financial indicators, delivered by the 10th of the following month.",
     "intro": "Every month you receive one clear document that shows where your company stands: the money, but also the activity, the customers and the teams. With our analysis and recommendations, so you can decide quickly.",
     "what": [
@@ -22,8 +23,8 @@
     "audience": "Owners who want to see the whole picture of their company every month, and companies that report to partners or investors."
   },
   "fr": {
-    "title": "Reporting mensuel financier et non financier",
-    "short": "Reporting mensuel",
+    "title": "Reporting de gestion mensuel (financier et non financier)",
+    "short": "Reporting de gestion mensuel",
     "summary": "Un reporting de gestion mensuel avec vos indicateurs financiers et non financiers, remis au plus tard le 10 du mois suivant.",
     "intro": "Chaque mois, vous recevez un document clair qui montre où en est votre entreprise : l'argent, mais aussi l'activité, les clients et les équipes. Avec notre analyse et nos recommandations, pour décider vite.",
     "what": [

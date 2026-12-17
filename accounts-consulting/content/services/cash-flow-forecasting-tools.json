@@ -1,0 +1,43 @@
+{
+  "order": 32,
+  "category": "digital-finance",
+  "icon": "chart",
+  "en": {
+    "title": "Cash Flow Forecasting Tools",
+    "short": "Cash forecasting tools",
+    "summary": "A cash forecasting tool connected to your bank and invoices to see your cash weeks in advance.",
+    "intro": "Seeing your cash position in advance changes how you decide. We set up a cash forecasting tool fed by your bank data, receivables and payables.",
+    "what": [
+      "Choice or design of the cash forecasting tool",
+      "Connection to bank accounts, receivables and payables",
+      "Weekly and monthly forecast views",
+      "Alerts on cash thresholds",
+      "Training and handover"
+    ],
+    "deliverables": [
+      "Cash forecasting tool",
+      "Alert settings",
+      "User training"
+    ],
+    "audience": "Companies with tight cash or many transactions, and owners who want visibility on the weeks ahead."
+  },
+  "fr": {
+    "title": "Outils de prévision de trésorerie",
+    "short": "Outils de trésorerie",
+    "summary": "Un outil de prévision de trésorerie relié à votre banque et à vos factures pour voir votre trésorerie plusieurs semaines à l'avance.",
+    "intro": "Voir sa trésorerie à l'avance change la façon de décider. Nous mettons en place un outil de prévision de trésorerie alimenté par vos données bancaires, vos créances et vos dettes.",
+    "what": [
+      "Choix ou conception de l'outil de prévision",
+      "Connexion aux comptes bancaires, créances et dettes",
+      "Vues prévisionnelles hebdomadaires et mensuelles",
+      "Alertes sur les seuils de trésorerie",
+      "Formation et transfert"
+    ],
+    "deliverables": [
+      "Outil de prévision de trésorerie",
+      "Paramétrage des alertes",
+      "Formation des utilisateurs"
+    ],
+    "audience": "Les entreprises à trésorerie tendue ou à forte volumétrie d'opérations, et les dirigeants qui veulent de la visibilité sur les semaines à venir."
+  }
+}

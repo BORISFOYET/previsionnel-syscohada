@@ -1,9 +1,10 @@
 {
-  "order": 13,
+  "order": 38,
+  "category": "training",
   "icon": "cap",
   "en": {
-    "title": "Training",
-    "short": "Training",
+    "title": "Training & Capacity Building",
+    "short": "Training & capacity building",
     "summary": "Practical seminars and workshops so entrepreneurs and teams master business planning, finance and management.",
     "intro": "We share the methods we use with our clients. Our seminars and workshops are hands-on: participants work on their own project and leave with concrete results, not just notes.",
     "what": [
@@ -22,8 +23,8 @@
     "audience": "Entrepreneurs, business owners, managers and support organisations (incubators, associations, companies) who want to train their members or staff."
   },
   "fr": {
-    "title": "Formation",
-    "short": "Formation",
+    "title": "Formation et renforcement des capacités",
+    "short": "Formation et renforcement des capacités",
     "summary": "Des séminaires et ateliers pratiques pour que les entrepreneurs et les équipes maîtrisent le business plan, la finance et la gestion.",
     "intro": "Nous partageons les méthodes que nous utilisons avec nos clients. Nos séminaires et ateliers sont concrets : chaque participant travaille sur son propre projet et repart avec des résultats, pas seulement des notes.",
     "what": [

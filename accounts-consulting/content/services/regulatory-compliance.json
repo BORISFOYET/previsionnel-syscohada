@@ -1,0 +1,43 @@
+{
+  "order": 26,
+  "category": "governance-risk-compliance",
+  "icon": "ledger",
+  "en": {
+    "title": "Regulatory Compliance Support",
+    "short": "Regulatory compliance",
+    "summary": "Know your obligations and stay compliant with the rules that apply to your business.",
+    "intro": "Regulations change and penalties are costly. We identify the obligations that apply to your activity, check your compliance and help you put things in order.",
+    "what": [
+      "Inventory of applicable legal, tax, social and sector obligations",
+      "Compliance review and gap analysis",
+      "Action plan to correct gaps",
+      "Compliance calendar",
+      "Monitoring of regulatory changes"
+    ],
+    "deliverables": [
+      "Compliance review",
+      "Action plan",
+      "Compliance calendar"
+    ],
+    "audience": "Companies in regulated sectors, and owners who want to avoid penalties and disputes."
+  },
+  "fr": {
+    "title": "Accompagnement à la conformité réglementaire",
+    "short": "Conformité réglementaire",
+    "summary": "Connaissez vos obligations et restez en règle avec les textes qui s'appliquent à votre activité.",
+    "intro": "Les règles évoluent et les sanctions coûtent cher. Nous identifions les obligations qui s'appliquent à votre activité, vérifions votre conformité et vous aidons à vous mettre en règle.",
+    "what": [
+      "Inventaire des obligations légales, fiscales, sociales et sectorielles applicables",
+      "Revue de conformité et analyse des écarts",
+      "Plan d'actions pour corriger les écarts",
+      "Calendrier des obligations",
+      "Veille sur les évolutions réglementaires"
+    ],
+    "deliverables": [
+      "Revue de conformité",
+      "Plan d'actions",
+      "Calendrier des obligations"
+    ],
+    "audience": "Les entreprises des secteurs réglementés et les dirigeants qui veulent éviter les sanctions et les litiges."
+  }
+}

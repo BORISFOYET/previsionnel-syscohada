@@ -1,0 +1,34 @@
+{
+  "categories": [
+    {
+      "slug": "strategy-growth",
+      "image": "",
+      "en": { "title": "Strategy & Growth", "summary": "From the first idea to the next stage of growth: business plans, studies, fundraising, valuation and turnaround." },
+      "fr": { "title": "Stratégie et croissance", "summary": "De la première idée à la prochaine étape de croissance : business plans, études, levée de fonds, évaluation et redressement." }
+    },
+    {
+      "slug": "finance-performance",
+      "image": "",
+      "en": { "title": "Finance & Performance", "summary": "Steer your company with reliable figures: financial advice, part-time CFO, budgets, cash, KPIs and monthly reporting." },
+      "fr": { "title": "Finance et pilotage de la performance", "summary": "Pilotez votre entreprise avec des chiffres fiables : conseil financier, DAF à temps partagé, budgets, trésorerie, KPI et reporting mensuel." }
+    },
+    {
+      "slug": "governance-risk-compliance",
+      "image": "",
+      "en": { "title": "Governance, Risk & Compliance", "summary": "Protect and structure your company: audit, internal control, risk mapping, procedures, governance and compliance." },
+      "fr": { "title": "Gouvernance, risques et conformité", "summary": "Protégez et structurez votre entreprise : audit, contrôle interne, cartographie des risques, procédures, gouvernance et conformité." }
+    },
+    {
+      "slug": "digital-finance",
+      "image": "",
+      "en": { "title": "Digital Finance Solutions", "summary": "Digital tools serving strategy, finance and governance: dashboards, BI, models, automation and ERP." },
+      "fr": { "title": "Solutions de finance digitale", "summary": "Des outils digitaux au service de la stratégie, de la finance et de la gouvernance : tableaux de bord, BI, modèles, automatisation et ERP." }
+    },
+    {
+      "slug": "training",
+      "image": "",
+      "en": { "title": "Training & Capacity Building", "summary": "Practical seminars and in-company training so that entrepreneurs and teams master finance and management." },
+      "fr": { "title": "Formation et renforcement des capacités", "summary": "Des séminaires pratiques et des formations en entreprise pour que les entrepreneurs et les équipes maîtrisent la finance et la gestion." }
+    }
+  ]
+}

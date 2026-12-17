@@ -1,0 +1,43 @@
+{
+  "order": 33,
+  "category": "digital-finance",
+  "icon": "chart",
+  "en": {
+    "title": "Automated Reporting Solutions",
+    "short": "Automated reporting",
+    "summary": "Reports and dashboards fed automatically, so your team analyses instead of copying figures.",
+    "intro": "Building reports by hand takes days and creates errors. We automate the collection and formatting of your data so that your reports are ready on time, every time.",
+    "what": [
+      "Mapping of current reports and data sources",
+      "Automation of data collection and processing",
+      "Automatic report and dashboard generation",
+      "Scheduled distribution by email or online",
+      "Documentation and maintenance"
+    ],
+    "deliverables": [
+      "Automated reports",
+      "Data flow documentation",
+      "Distribution schedule"
+    ],
+    "audience": "Companies that spend too much time producing reports, and groups that report to shareholders or donors."
+  },
+  "fr": {
+    "title": "Solutions de reporting automatisé",
+    "short": "Reporting automatisé",
+    "summary": "Des rapports et tableaux de bord alimentés automatiquement, pour que votre équipe analyse au lieu de recopier des chiffres.",
+    "intro": "Construire des rapports à la main prend des jours et crée des erreurs. Nous automatisons la collecte et la mise en forme de vos données pour que vos rapports soient prêts à temps, à chaque fois.",
+    "what": [
+      "Inventaire des rapports existants et des sources de données",
+      "Automatisation de la collecte et du traitement des données",
+      "Génération automatique des rapports et tableaux de bord",
+      "Diffusion programmée par e-mail ou en ligne",
+      "Documentation et maintenance"
+    ],
+    "deliverables": [
+      "Rapports automatisés",
+      "Documentation des flux de données",
+      "Calendrier de diffusion"
+    ],
+    "audience": "Les entreprises qui passent trop de temps à produire leurs rapports et les groupes qui rendent des comptes à des actionnaires ou des bailleurs."
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "order": 15,
+  "category": "finance-performance",
+  "icon": "chart",
+  "en": {
+    "title": "Cash Flow Management",
+    "short": "Cash flow management",
+    "summary": "Anticipate your cash needs, speed up collections and avoid tensions with your banks and suppliers.",
+    "intro": "Profitable companies also fail when cash runs out. We set up cash forecasting, reduce your working capital needs and organise relations with your banks.",
+    "what": [
+      "Weekly and monthly cash forecasting",
+      "Customer collection and dunning process",
+      "Supplier payment policy",
+      "Stock and working capital optimisation",
+      "Bank relationship and short-term financing"
+    ],
+    "deliverables": [
+      "Cash forecast",
+      "Collection procedure",
+      "Working capital action plan"
+    ],
+    "audience": "Companies with tight cash, long customer payment delays or fast growth."
+  },
+  "fr": {
+    "title": "Gestion de trésorerie",
+    "short": "Gestion de trésorerie",
+    "summary": "Anticipez vos besoins de trésorerie, accélérez vos encaissements et évitez les tensions avec vos banques et fournisseurs.",
+    "intro": "Des entreprises rentables meurent aussi faute de trésorerie. Nous mettons en place des prévisions de trésorerie, réduisons votre besoin en fonds de roulement et organisons vos relations avec les banques.",
+    "what": [
+      "Prévisions de trésorerie hebdomadaires et mensuelles",
+      "Processus de recouvrement et de relance clients",
+      "Politique de paiement des fournisseurs",
+      "Optimisation des stocks et du besoin en fonds de roulement",
+      "Relations bancaires et financements à court terme"
+    ],
+    "deliverables": [
+      "Prévision de trésorerie",
+      "Procédure de recouvrement",
+      "Plan d'actions sur le BFR"
+    ],
+    "audience": "Les entreprises à trésorerie tendue, aux délais de paiement clients longs ou en forte croissance."
+  }
+}

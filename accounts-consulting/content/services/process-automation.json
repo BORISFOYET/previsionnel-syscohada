@@ -1,0 +1,43 @@
+{
+  "order": 36,
+  "category": "digital-finance",
+  "icon": "building",
+  "en": {
+    "title": "Process Automation",
+    "short": "Process automation",
+    "summary": "Automate repetitive tasks such as approvals, reminders and data entry.",
+    "intro": "Your team should not spend its days copying, chasing and validating by hand. We identify the repetitive tasks and automate them with simple, reliable tools.",
+    "what": [
+      "Identification of repetitive tasks",
+      "Automated approval workflows",
+      "Automatic customer and supplier reminders",
+      "Automated data entry and transfers between tools",
+      "Monitoring and documentation"
+    ],
+    "deliverables": [
+      "Automated workflows",
+      "Process documentation",
+      "Time saved estimate"
+    ],
+    "audience": "Companies whose teams spend a lot of time on manual, repetitive administrative tasks."
+  },
+  "fr": {
+    "title": "Automatisation des processus",
+    "short": "Automatisation des processus",
+    "summary": "Automatisez les tâches répétitives : validations, relances, saisies.",
+    "intro": "Votre équipe ne devrait pas passer ses journées à recopier, relancer et valider à la main. Nous identifions les tâches répétitives et les automatisons avec des outils simples et fiables.",
+    "what": [
+      "Identification des tâches répétitives",
+      "Circuits de validation automatisés",
+      "Relances automatiques des clients et des fournisseurs",
+      "Saisies et transferts automatiques entre outils",
+      "Suivi et documentation"
+    ],
+    "deliverables": [
+      "Circuits automatisés",
+      "Documentation des processus",
+      "Estimation du temps gagné"
+    ],
+    "audience": "Les entreprises dont les équipes passent beaucoup de temps sur des tâches administratives manuelles et répétitives."
+  }
+}

@@ -515,3 +515,22 @@ a.card:hover .card-img img { transform: scale(1.05); }
 .sq-fallback { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(260px, 80%); gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
 .sq-fallback > * { scroll-snap-align: start; }
 @media (min-width: 700px) { .sq-fallback { grid-auto-columns: minmax(280px, 40%); } }
+
+/* Services by category */
+.mega-svc .mega-in { padding: 32px 0 36px; }
+.mega-svc .mega-lead { margin-bottom: 20px; }
+.mega-svc { max-height: calc(100vh - 76px); overflow-y: auto; }
+.mega-cats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; }
+.mega-cat-t { display: block; font: 600 .78rem/1.35 var(--ui); letter-spacing: .08em; text-transform: uppercase; color: var(--violet); padding-bottom: 10px; margin-bottom: 6px; border-bottom: 2px solid var(--violet); text-decoration: none !important; }
+.mega-cat-t:hover { color: var(--ink); border-color: var(--ink); }
+.mega-cat ul { list-style: none; margin: 0; padding: 0; }
+.mega-cat a:not(.mega-cat-t) { display: block; padding: 4px 0; color: var(--text); font-size: .9rem; line-height: 1.35; }
+.mega-cat a:not(.mega-cat-t):hover { color: var(--violet); }
+.mobile-nav .m-cat { font: 600 .74rem var(--ui); letter-spacing: .08em; text-transform: uppercase; color: var(--violet); padding: 14px 0 2px; }
+.svc-cat-nav { padding: 0 0 8px; }
+.cat-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.cat-chips a { display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font-weight: 500; font-size: .95rem; text-decoration: none !important; }
+.cat-chips a span { color: var(--violet); font-weight: 600; font-size: .82rem; }
+.cat-chips a:hover { border-color: var(--violet); color: var(--violet); }
+.svc-cat { scroll-margin-top: 80px; }
+@media (max-width: 1100px) { .mega-cats { grid-template-columns: repeat(3, 1fr); } }
