@@ -1,5 +1,5 @@
 {
-  "order": 3,
+  "order": 9,
   "icon": "building",
   "en": {
     "title": "Business Creation & Financial Advisory",
@@ -47,5 +47,6 @@
     ],
     "audience": "Les nouveaux entrepreneurs, les PME en croissance qui ont besoin d'un regard financier, les dirigeants qui formalisent une activité informelle et les investisseurs de la diaspora qui créent en Afrique."
   },
-  "image_focus": "50% 8%"
+  "image_focus": "50% 8%",
+  "featured": true
 }

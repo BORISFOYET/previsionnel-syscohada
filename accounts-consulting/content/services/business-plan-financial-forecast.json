@@ -40,5 +40,6 @@
       "Synthèse et support de présentation"
     ],
     "audience": "Les porteurs de projet qui préparent un crédit bancaire, une demande de subvention, une levée de fonds ou l'entrée d'un associé, et les entreprises qui préparent un développement."
-  }
+  },
+  "featured": true
 }

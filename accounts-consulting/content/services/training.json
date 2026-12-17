@@ -1,5 +1,5 @@
 {
-  "order": 4,
+  "order": 10,
   "icon": "cap",
   "en": {
     "title": "Training",
@@ -41,5 +41,6 @@
     ],
     "audience": "Les entrepreneurs, dirigeants, managers et structures d'accompagnement (incubateurs, associations, entreprises) qui veulent former leurs membres ou leurs équipes."
   },
-  "image": "/assets/img/team/rodney-formation.jpg"
+  "image": "/assets/img/team/rodney-formation.jpg",
+  "featured": true
 }

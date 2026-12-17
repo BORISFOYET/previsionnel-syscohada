@@ -724,6 +724,13 @@ content:
       options:
         media: site
       description: 'Format paysage 16:9 (ex. 1600×900), affichée sur la carte et en haut de la page. Laisser vide pour l image provisoire.'
+    - name: image_focus
+      label: Cadrage de l'image (optionnel)
+      type: string
+      description: 'Ex. 50% 10% pour garder le haut de la photo (visages). Laisser vide = centré.'
+    - name: featured
+      label: Afficher sur l'accueil
+      type: boolean
     - name: en
       label: English (main language)
       type: object
@@ -751,6 +758,9 @@ content:
       - name: audience
         label: Pour qui
         type: text
+      - name: note
+        label: Mention (optionnel)
+        type: text
     - name: fr
       label: Français
       type: object
@@ -777,6 +787,9 @@ content:
         list: true
       - name: audience
         label: Pour qui
+        type: text
+      - name: note
+        label: Mention (optionnel)
         type: text
     filename: '{primary}.json'
   - name: ac_industries
