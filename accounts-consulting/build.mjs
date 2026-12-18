@@ -165,11 +165,25 @@ function footer(lang) {
 </footer>`;
 }
 
-function page({ lang, path, title, description, body, type = 'website', jsonld }) {
+function page({ lang, path, title, description, body, type = 'website', jsonld, image }) {
   const L = t[lang];
-  const fullTitle = title ? `${title} | ACCOUNT'S CONSULTING` : `ACCOUNT'S CONSULTING | ${L.tagline}`;
-  const desc = description || L.description;
+  const brand = "ACCOUNT'S CONSULTING";
+  let fullTitle = title ? `${title} | ${brand}` : `${brand} | ${L.seoTitle || L.tagline}`;
+  if (title && fullTitle.length > 65) fullTitle = title.length > 60 ? title : `${title} | ACCOUNT'S`;
+  let desc = description || L.description;
+  if (desc.length < 110 && L.seoSuffix && desc.length + L.seoSuffix.length + 1 <= 160) desc = `${desc} ${L.seoSuffix}`;
   const url = config.url + href(lang, path);
+  const ogImg = config.url + (image ? image.split('?')[0] : '/assets/img/og.jpg');
+  // Breadcrumb structured data, built from the path
+  const segs = path.split('/').filter(Boolean);
+  const secName = { services: L.nav.services, industries: L.nav.industries, insights: L.nav.insights };
+  const bcItems = [[brand, '/']];
+  if (segs.length) {
+    if (segs.length > 1 && secName[segs[0]]) bcItems.push([secName[segs[0]], `/${segs[0]}/`]);
+    bcItems.push([title || brand, path]);
+  }
+  const lds = [].concat(jsonld || []);
+  if (segs.length) lds.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: bcItems.map(([n, p], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: config.url + href(lang, p) })) });
   const html = `<!DOCTYPE html>
 <html lang="${lang}">
 <head>
@@ -186,10 +200,10 @@ function page({ lang, path, title, description, body, type = 'website', jsonld }
 <meta property="og:title" content="${esc(fullTitle)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${config.url}/assets/img/og.jpg">
+<meta property="og:image" content="${ogImg}">
 <meta property="og:locale" content="${L.locale}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="${config.url}/assets/img/og.jpg">
+<meta name="twitter:image" content="${ogImg}">
 <meta name="theme-color" content="#331C77">
 <script src="${ver('/assets/boot.js')}"></script>
 <link rel="icon" type="image/png" href="/assets/img/favicon.png">
@@ -198,7 +212,7 @@ function page({ lang, path, title, description, body, type = 'website', jsonld }
 <link rel="preload" href="/assets/fonts/sourceserif4-latin-3.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${ver('/assets/fonts/fonts.css')}">${config.gsv ? `\n<meta name="google-site-verification" content="${esc(config.gsv)}">` : ''}
 <link rel="stylesheet" href="${ver('/assets/style.css')}">
-${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>` : ''}
+${lds.map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('\n')}
 </head>
 <body>
 ${header(lang, path)}
@@ -358,7 +372,7 @@ for (const lang of LANGS) {
   // Home
   page({
     lang, path: '/', title: '',
-    jsonld: { '@context': 'https://schema.org', '@type': 'ProfessionalService', name: "ACCOUNT'S CONSULTING", url: config.url, email: config.email, telephone: config.phones.map((p) => p.display), slogan: t.en.tagline, address: { '@type': 'PostalAddress', streetAddress: 'Rue Drouot, Akwa', addressLocality: 'Douala', addressCountry: 'CM' }, sameAs: config.socials.map((s) => s.url), logo: `${config.url}/assets/img/symbol.png` },
+    jsonld: { '@context': 'https://schema.org', '@type': 'ProfessionalService', name: "ACCOUNT'S CONSULTING", url: config.url, email: config.email, telephone: config.phones.map((p) => p.display), slogan: L.tagline, description: L.description, image: `${config.url}/assets/img/og.jpg`, areaServed: ['Africa', 'Europe'], knowsAbout: categories.map((c) => c[lang].title), founder: { '@type': 'Person', name: 'Rodney Fotsing' }, address: { '@type': 'PostalAddress', streetAddress: 'Rue Drouot, Akwa', addressLocality: 'Douala', addressCountry: 'CM' }, sameAs: config.socials.map((s) => s.url), logo: `${config.url}/assets/img/symbol.png` },
     body: `
 <section class="hero"><div class="hero-bg" data-parallax="0.25"><img src="${pic(homeImages.hero, 'hero', PROVISIONAL.hero)}" alt="" fetchpriority="high"></div><div class="wrap hero-in">
   <div class="hero-text">
@@ -419,7 +433,8 @@ ${ctaBand(lang)}`,
     const S = s[lang];
     const related = insights.filter((a) => a.topic === s.slug);
     page({
-      lang, path: `/services/${s.slug}/`, title: S.title, description: S.summary,
+      lang, path: `/services/${s.slug}/`, title: S.title, description: S.summary, image: svcImg(s),
+      jsonld: { '@context': 'https://schema.org', '@type': 'Service', name: S.title, description: S.summary, serviceType: catOf(s) ? catOf(s)[lang].title : S.title, inLanguage: lang, areaServed: ['Africa', 'Europe'], url: config.url + href(lang, `/services/${s.slug}/`), image: config.url + svcImg(s).split('?')[0], provider: { '@type': 'ProfessionalService', name: "ACCOUNT'S CONSULTING", url: config.url } },
       body: `${pageHead(catOf(s) ? catOf(s)[lang].title : L.nav.services, S.title, S.summary, crumbs(lang, [['ACCOUNT\'S', '/'], [L.nav.services, '/services/'], ...(catOf(s) ? [[catOf(s)[lang].title, `/services/#${s.category}`]] : []), [S.short]]))}
 ${pageVisual(svcImg(s), S.title, s.image_focus)}
 <section class="section"><div class="wrap two-col">
@@ -459,7 +474,7 @@ ${ctaBand(lang)}`,
     const I = i[lang];
     const others = industries.filter((x) => x !== i).slice(idx % 18, (idx % 18) + 6);
     page({
-      lang, path: `/industries/${i.slug}/`, title: I.title, description: I.summary,
+      lang, path: `/industries/${i.slug}/`, title: I.title, description: I.summary, image: indImg(i),
       body: `${pageHead(L.nav.industries, I.title, I.summary, crumbs(lang, [['ACCOUNT\'S', '/'], [L.nav.industries, '/industries/'], [I.title]]))}
 ${pageVisual(indImg(i), I.title)}
 <section class="section"><div class="wrap">
@@ -496,8 +511,8 @@ ${ctaBand(lang)}`,
     const body = A.body || '';
     const more = insights.filter((x) => x !== a).slice(0, 3);
     page({
-      lang, path: `/insights/${a.slug}/`, title: A.title, description: A.excerpt, type: 'article',
-      jsonld: { '@context': 'https://schema.org', '@type': 'Article', headline: A.title, datePublished: a.date, inLanguage: lang, author: { '@type': 'Organization', name: "ACCOUNT'S CONSULTING" }, publisher: { '@type': 'Organization', name: "ACCOUNT'S CONSULTING" } },
+      lang, path: `/insights/${a.slug}/`, title: A.title, description: A.excerpt, type: 'article', image: insImg(a),
+      jsonld: { '@context': 'https://schema.org', '@type': 'Article', headline: A.title, description: A.excerpt, image: config.url + insImg(a).split('?')[0], datePublished: a.date, inLanguage: lang, mainEntityOfPage: config.url + href(lang, `/insights/${a.slug}/`), author: { '@type': 'Organization', name: "ACCOUNT'S CONSULTING" }, publisher: { '@type': 'Organization', name: "ACCOUNT'S CONSULTING" } },
       body: `
 <article>
 <section class="page-head article-head"><div class="wrap narrow">
@@ -609,6 +624,8 @@ ${ctaBand(lang)}`,
 }
 
 // sitemap and robots
-writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${config.url}${p}</loc></url>`).join('\n')}\n</urlset>\n`);
+const today = new Date().toISOString().slice(0, 10);
+const enPath = (p) => (p.startsWith('/fr/') ? p.slice(3) : p);
+writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${pages.map((p) => { const e = enPath(p); return `  <url><loc>${config.url}${p}</loc><lastmod>${today}</lastmod><xhtml:link rel="alternate" hreflang="en" href="${config.url}${e}"/><xhtml:link rel="alternate" hreflang="fr" href="${config.url}${href('fr', e)}"/><xhtml:link rel="alternate" hreflang="x-default" href="${config.url}${e}"/></url>`; }).join('\n')}\n</urlset>\n`);
 writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${config.url}/sitemap.xml\n`);
 console.log(`Built ${pages.length} pages into dist/`);
