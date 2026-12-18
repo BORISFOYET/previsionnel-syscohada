@@ -191,7 +191,7 @@ function page({ lang, path, title, description, body, type = 'website', jsonld }
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="${config.url}/assets/img/og.jpg">
 <meta name="theme-color" content="#331C77">
-<script>document.documentElement.classList.add('js')</script>
+<script src="${ver('/assets/boot.js')}"></script>
 <link rel="icon" type="image/png" href="/assets/img/favicon.png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/inter-latin-1.woff2" as="font" type="font/woff2" crossorigin>
@@ -211,7 +211,6 @@ ${footer(lang)}
 ${body.includes('data-squeeze') ? `<script src="${ver('/assets/squeeze.js')}" defer></script>` : ''}
 ${body.includes('data-taxi') ? `<script src="${ver('/assets/taxi.js')}" defer></script>` : ''}
 ${body.includes('data-tilted') ? `<script src="${ver('/assets/tilted.js')}" defer></script>` : ''}
-<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>`;
