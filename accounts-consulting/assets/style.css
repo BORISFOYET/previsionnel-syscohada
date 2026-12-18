@@ -378,7 +378,7 @@ a.card:hover .card-img img { transform: scale(1.05); }
 .mq-track li.dot { padding: 0; width: 6px; height: 6px; border-radius: 50%; background: var(--violet); opacity: .5; }
 @keyframes mq { to { transform: translateX(-50%); } }
 .mq-track li.logo { padding: 26px 44px; }
-.mq-track li.logo img, .client-grid li.logo img { display: block; height: 100px; width: auto; max-width: 260px; object-fit: contain; mix-blend-mode: multiply; }
+.mq-track li.logo img, .client-grid li.logo img { display: block; max-width: 100%; object-fit: contain; mix-blend-mode: multiply; }
 .client-grid li.logo { min-height: 160px; }
 
 /* Reveal on scroll (only when JS runs) */
@@ -394,7 +394,7 @@ a.card:hover .card-img img { transform: scale(1.05); }
   .m-mobile { display: block; width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: var(--radius); margin-bottom: 20px; }
   .mq-track li { padding: 24px 20px; font-size: .88rem; }
   .mq-track li.logo { padding: 20px 28px; }
-  .mq-track li.logo img { height: 56px; }
+  .mq-track li.logo img { zoom: .7; }
   .article-cover { aspect-ratio: 16/10; margin-top: 32px; }
 }
 @media (prefers-reduced-motion: reduce) {
