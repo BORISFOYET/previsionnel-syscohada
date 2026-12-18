@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block titre %}{{ 'Nouvelle publication' if nouveau else 'Modifier · ' ~ p.titre }}{% endblock %}
+{% block corps %}
+<div class="fil"><a href="/reseaux">Réseaux sociaux</a> › {{ 'Nouvelle publication' if nouveau else 'Modifier' }}</div>
+<h1 style="margin-bottom:18px">{{ 'Nouvelle publication' if nouveau else 'Modifier la publication' }}</h1>
+{% if request.query_params.get('erreur') %}<div class="note erreur">Tapez SUPPRIMER pour confirmer la suppression.</div>{% endif %}
+<form method="post" class="carte formulaire" action="{{ '/reseaux/ajouter' if nouveau else '/publication/' ~ p.id ~ '/modifier' }}">
+  <div class="champs-3">
+    <label>Réseau<select name="reseau">{% for r, lib in LISTE_RESEAUX %}<option value="{{ r }}" {{ 'selected' if p.reseau == r }}>{{ lib }}</option>{% endfor %}</select></label>
+    <label>Format<select name="format">{% for f, lib in LISTE_FORMATS %}<option value="{{ f }}" {{ 'selected' if p.format == f }}>{{ lib }}</option>{% endfor %}</select></label>
+    <label>Statut<select name="statut">{% for s, lib in LISTE_STATUTS_PUB %}<option value="{{ s }}" {{ 'selected' if p.statut == s }}>{{ lib }}</option>{% endfor %}</select></label>
+  </div>
+  <div class="champs-3">
+    <label>Date de publication<input type="date" name="date_publication" required value="{{ p.date_publication or '' }}"></label>
+    <label>Heure (Douala)<input type="time" name="heure" value="{{ p.heure }}"></label>
+    <label>Vidéo du calendrier <small>(facultatif)</small><select name="video_id"><option value="">Aucune</option>{% for v in videos_ %}<option value="{{ v.id }}" {{ 'selected' if p.video_id == v.id }}>{{ v.date_publication.strftime('%d/%m') }} · {{ v.titre[:60] }}</option>{% endfor %}</select></label>
+  </div>
+  <label>Titre<input name="titre" maxlength="200" required value="{{ p.titre }}"></label>
+  <label>Texte de la publication (légende, description)<textarea name="legende" rows="8">{{ p.legende }}</textarea></label>
+  <label>Hashtags<input name="hashtags" value="{{ p.hashtags }}"></label>
+  <div class="champs-2">
+    <label>Notes<textarea name="notes" rows="3">{{ p.notes }}</textarea></label>
+    <label>Lien de la publication<input name="lien" type="url" value="{{ p.lien }}" placeholder="https://"></label>
+  </div>
+  {% for k in ['vues','likes','commentaires','partages','abonnes_gagnes'] %}<input type="hidden" name="{{ k }}" value="{{ p[k] if p[k] is not none else '' }}">{% endfor %}
+  <div class="actions"><button class="btn">Enregistrer</button><a class="btn btn-sec" href="{{ '/reseaux' if nouveau else '/publication/' ~ p.id }}">Annuler</a></div>
+</form>
+{% if not nouveau %}
+<form method="post" action="/publication/{{ p.id }}/supprimer" class="carte zone-danger">
+  <h3>Supprimer cette publication</h3>
+  <p class="aide">La suppression est définitive. Tapez SUPPRIMER pour confirmer.</p>
+  <div class="ligne-form"><input name="confirmation" placeholder="SUPPRIMER"><button class="btn btn-danger">Supprimer</button></div>
+</form>
+{% endif %}
+{% endblock %}

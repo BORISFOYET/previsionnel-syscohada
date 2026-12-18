@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block titre %}Suivi des réseaux{% endblock %}
+{% block corps %}
+{% if request.query_params.get('ok') %}<div class="note ok">Compte mis à jour.</div>{% endif %}
+<div class="titre-page">
+  <div><h1>Suivi des réseaux sociaux</h1>
+  <p class="sous">Résultats des publications marquées « Publiée » et évolution des abonnés, réseau par réseau.</p></div>
+  <div class="puces">{% for k, lib in [('7','7 jours'),('30','30 jours'),('90','90 jours'),('tout','Depuis le début')] %}<a class="puce {{ 'actif' if periode == k }}" href="?periode={{ k }}">{{ lib }}</a>{% endfor %}</div>
+</div>
+<section class="chiffres c4">
+  <div class="chiffre"><span>Publications publiées</span><strong>{{ tot.nb }}</strong></div>
+  <div class="chiffre"><span>Vues cumulées</span><strong>{{ tot.vues|nombre }}</strong></div>
+  <div class="chiffre"><span>Abonnés (5 réseaux)</span><strong>{{ tot.abonnes|nombre }}</strong></div>
+  <div class="chiffre {{ 'alerte' if tot.a_saisir }}"><span>Résultats à saisir</span><strong>{{ tot.a_saisir }}</strong></div>
+</section>
+<div class="liste tableau">
+  <div class="t-ligne t-tete"><span>Réseau</span><span>Abonnés</span><span>Évolution</span><span>Publiées</span><span>Vues</span><span>Vues / publication</span><span>Engagement</span></div>
+  {% for s in stats %}
+  <div class="t-ligne">
+    <span class="t-res">{% set r = s.reseau %}{% include '_reseau.html' %}<span><strong>{{ s.lib }}</strong><small>{% if s.compte.url %}<a href="{{ s.compte.url }}" target="_blank" rel="noopener">{{ s.compte.identifiant }}</a>{% else %}{{ s.compte.identifiant }}{% endif %}</small></span></span>
+    <span class="num">{{ s.abonnes|nombre }}</span>
+    <span class="num {{ 'ok' if s.gain and s.gain > 0 }}">{% if s.gain is not none %}{{ '+' if s.gain > 0 }}{{ s.gain|nombre }}{% else %}—{% endif %}</span>
+    <span class="num">{{ s.nb }}</span>
+    <span class="num">{{ s.vues|nombre }}</span>
+    <span class="num">{{ s.vues_moy|nombre }}</span>
+    <span class="num">{% if s.engagement is not none %}{{ s.engagement }} %{% else %}—{% endif %}</span>
+  </div>
+  {% endfor %}
+</div>
+<p class="aide">Engagement = (j'aime + commentaires + partages) ÷ vues. Évolution des abonnés calculée à partir des relevés saisis ci-dessous.</p>
+<div class="grille g2">
+  <section class="carte">
+    <h3>Meilleures publications</h3>
+    {% if top %}
+    <div class="liste nue">
+    {% for p in top %}
+      <a class="ligne" href="/publication/{{ p.id }}">
+        <div class="quand">{% set r = p.reseau %}{% include '_reseau.html' %}<strong>{{ p.vues|nombre }} vues</strong></div>
+        <div class="quoi"><strong>{{ p.titre }}</strong><small>{{ p.date_publication|date_fr }}</small></div>
+        <div></div>
+      </a>
+    {% endfor %}
+    </div>
+    {% else %}<p class="vide">Pas encore de résultats saisis sur la période. Ouvrez une publication publiée et remplissez « Résultats ».</p>{% endif %}
+  </section>
+  <section class="carte">
+    <h3>Comptes et relevé des abonnés</h3>
+    {% if editeur %}
+    {% for s in stats %}
+    <form method="post" action="/reseaux/compte/{{ s.reseau }}" class="compte-form">
+      {% set r = s.reseau %}{% include '_reseau.html' %}
+      <input name="nom_compte" value="{{ s.compte.nom }}" placeholder="Nom du compte" title="Nom du compte">
+      <input name="identifiant" value="{{ s.compte.identifiant }}" placeholder="@identifiant">
+      <input name="url" value="{{ s.compte.url }}" placeholder="https://">
+      <input name="abonnes" inputmode="numeric" placeholder="Abonnés aujourd'hui">
+      <button class="btn btn-s">OK</button>
+    </form>
+    {% endfor %}
+    <p class="aide">Saisir le nombre d'abonnés une fois par semaine (le lundi par exemple) : chaque relevé est gardé pour mesurer l'évolution.</p>
+    {% else %}
+    <dl class="kv">{% for s in stats %}<dt>{{ s.lib }}</dt><dd>{% if s.compte.url %}<a href="{{ s.compte.url }}" target="_blank" rel="noopener">{{ s.compte.identifiant }}</a>{% else %}{{ s.compte.identifiant }}{% endif %}</dd>{% endfor %}</dl>
+    <p class="aide">Connectez-vous pour mettre à jour les comptes et saisir les abonnés.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

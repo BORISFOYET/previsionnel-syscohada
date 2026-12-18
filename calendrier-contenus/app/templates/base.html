@@ -7,7 +7,7 @@
 <title>{% block titre %}Calendrier de contenus{% endblock %} · Account's</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/style.css?v=1">
+<link rel="stylesheet" href="/static/style.css?v=2">
 </head>
 <body>
 <header class="entete">
@@ -15,6 +15,8 @@
   <nav>
     <a href="/" class="{{ 'actif' if chemin == '/' }}">Calendrier</a>
     <a href="/tournages" class="{{ 'actif' if chemin.startswith('/tournage') }}">Tournages</a>
+    <a href="/reseaux" class="{{ 'actif' if (chemin.startswith('/reseaux') or chemin.startswith('/publication')) and not chemin.startswith('/reseaux/suivi') }}">Réseaux sociaux</a>
+    <a href="/reseaux/suivi" class="{{ 'actif' if chemin.startswith('/reseaux/suivi') }}">Suivi</a>
     {% if editeur %}<a href="/ajouter" class="{{ 'actif' if chemin == '/ajouter' }}">Ajouter</a>{% endif %}
   </nav>
   <div class="qui">

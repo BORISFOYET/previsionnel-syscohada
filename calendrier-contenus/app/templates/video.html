@@ -33,6 +33,8 @@
       </form>
       {% else %}<p><span class="statut statut-{{ v.statut }}">{{ STATUTS[v.statut] }}</span></p>{% endif %}
       {% if v.lien %}<p><a href="{{ v.lien }}" target="_blank" rel="noopener">Voir la publication</a></p>{% endif %}
+      {% if diffusion %}<h3>Diffusion sur les réseaux</h3>
+      <div class="diffusion">{% for d in diffusion %}<a href="/publication/{{ d.id }}">{% set r = d.reseau %}{% include '_reseau.html' %}<span>{{ RESEAUX[d.reseau] }}</span><span class="statut statutp-{{ d.statut }}">{{ STATUTS_PUB[d.statut] }}</span></a>{% endfor %}</div>{% endif %}
       {% if v.notes %}<h3>Notes</h3>{% for l in v.notes.split('\n') %}<p>{{ l }}</p>{% endfor %}{% endif %}
       <p class="aide">Dernière modification : {{ v.maj_par or '—' }}{% if v.maj_le %}, le {{ v.maj_le.strftime('%d/%m/%Y à %H:%M') }} (UTC){% endif %}</p>
     </div>
