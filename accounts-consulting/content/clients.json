@@ -18,6 +18,10 @@
   ],
   "logos": [
     {
+      "name": "KISSYWEARS",
+      "logo": "/assets/img/clients/kissywears.png"
+    },
+    {
       "name": "Africa Food Industries",
       "logo": "/assets/img/clients/africa-food-industries.png"
     },
