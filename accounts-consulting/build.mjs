@@ -292,9 +292,17 @@ const photoBand = (src, text) => `
 const pageVisual = (src, alt = '', focus = '') => `
 <div class="page-visual"><div class="pv-img${focus ? ' pv-still' : ''}"${focus ? '' : ' data-parallax="0.12"'}><img src="${src}" alt="${esc(alt)}"${focus ? ` style="object-position:${esc(focus)}"` : ''}></div></div>`;
 
+// Logo sizing: same visual area for every client logo, whatever its shape (PNG size read from the file header).
+const logoStyle = (url, area = 12000) => {
+  try {
+    const b = readFileSync(join(root, url.replace(/^\//, '')));
+    const w = b.readUInt32BE(16), h = b.readUInt32BE(20), r = w / h;
+    return ` style="width:${Math.round(Math.sqrt(area * r))}px;height:${Math.round(Math.sqrt(area / r))}px"`;
+  } catch { return ''; }
+};
 const clientsMarquee = (lang) => {
   if (clientLogos.length) {
-    const logos = clientLogos.map((c) => `<li class="logo"><img src="${ver(c.logo)}" alt="${esc(c.name)}" loading="lazy"></li>`).join('');
+    const logos = clientLogos.map((c) => `<li class="logo"><img src="${ver(c.logo)}" alt="${esc(c.name)}"${logoStyle(c.logo)} loading="lazy"></li>`).join('');
     const set = logos.repeat(Math.max(1, Math.ceil(10 / clientLogos.length)));
     return `
 <section class="section clients"><div class="wrap">
@@ -362,7 +370,7 @@ const methodBlock = (lang) => {
 const clientsBlock = (lang) => `
 <section class="section clients"><div class="wrap">
   <div class="sec-head"><h2>${t[lang].clientsTitle}</h2><p>${t[lang].clientsText}</p></div>
-  <ul class="client-grid">${clientLogos.length ? clientLogos.map((c) => `<li class="logo"><img src="${ver(c.logo)}" alt="${esc(c.name)}" loading="lazy"></li>`).join('') : clients.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
+  <ul class="client-grid">${clientLogos.length ? clientLogos.map((c) => `<li class="logo"><img src="${ver(c.logo)}" alt="${esc(c.name)}"${logoStyle(c.logo)} loading="lazy"></li>`).join('') : clients.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
 </div></section>`;
 
 const productCard = (lang, p) => `
