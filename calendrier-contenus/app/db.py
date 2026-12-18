@@ -34,7 +34,7 @@ COMPTES_DEFAUT = [
     ('instagram', "ACCOUNT'S CONSEIL | PME Afrique", '@accounts.conseil', 'https://www.instagram.com/accounts.conseil'),
     ('facebook', "Account's", 'MyAccountsagency', 'https://www.facebook.com/MyAccountsagency'),
     ('youtube', "ACCOUNT'S CONSEIL", '@ACCOUNTS.CONSEIL', 'https://www.youtube.com/@ACCOUNTS.CONSEIL'),
-    ('linkedin', "ACCOUNT'S CONSULTING", 'à compléter', ''),
+    ('linkedin', "ACCOUNT'S CONSEIL", 'account-s-conseil', 'https://www.linkedin.com/company/account-s-conseil'),
 ]
 HASHTAGS = {
     'tiktok': '#entrepreneur #businessplan #afrique #pme #argent #conseil',
