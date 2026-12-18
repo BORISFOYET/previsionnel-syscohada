@@ -569,9 +569,11 @@ ${ctaBand(lang)}`,
 <section class="section"><div class="wrap contact-grid">
   <form class="contact-form" id="contact-form" action="${config.formEndpoint}" method="POST" novalidate
         data-sending="${esc(C.sending)}" data-ok="${esc(C.ok)}" data-error="${esc(C.error)}" data-email="${config.email}">
-    <input type="hidden" name="_subject" value="${lang === 'en' ? 'New request from the website' : 'Nouvelle demande depuis le site'}">
+    ${config.web3formsKey ? `<input type="hidden" name="access_key" value="${esc(config.web3formsKey)}">
+    <input type="hidden" name="subject" value="${lang === 'en' ? 'New request from accounts-consulting.com' : 'Nouvelle demande depuis accounts-consulting.com'}">
+    <input type="hidden" name="from_name" value="ACCOUNT'S CONSULTING - Website">` : `<input type="hidden" name="_subject" value="${lang === 'en' ? 'New request from the website' : 'Nouvelle demande depuis le site'}">
     <input type="hidden" name="_template" value="table">
-    <input type="hidden" name="_captcha" value="false">
+    <input type="hidden" name="_captcha" value="false">`}
     <input type="hidden" name="language" value="${lang.toUpperCase()}">
     <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <div class="f-row">

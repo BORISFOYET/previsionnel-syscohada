@@ -54,7 +54,8 @@
     try {
       const data = Object.fromEntries(new FormData(form).entries());
       data._replyto = data.email;
-      const res = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
+      const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 20000);
+      const res = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data), signal: ctl.signal }).finally(() => clearTimeout(timer));
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json.success === 'false' || json.success === false) throw new Error(json.message || res.status);
       form.reset();
