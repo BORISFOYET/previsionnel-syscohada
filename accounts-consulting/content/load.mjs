@@ -24,6 +24,7 @@ export const config = {
   gsv: s.google_site_verification || '',
 };
 export const clients = read('clients.json').clients || [];
+export const clientLogos = (read('clients.json').logos || []).filter((c) => c.logo);
 export const products = read('products.json').products || [];
 export const team = read('team.json').members || [];
 
