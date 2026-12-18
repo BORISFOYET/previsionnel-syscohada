@@ -19,7 +19,8 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import func, select
 
-from .db import CATEGORIES, CHAMPS_SCRIPT, PRODUITS, STATUTS, date_tournage_par_defaut, moteur, videos
+from .db import (CATEGORIES, CHAMPS_SCRIPT, FORMATS, HASHTAGS, HEURES, PRODUITS, RESEAUX, STATUTS, STATUTS_PUB,
+                 comptes, date_tournage_par_defaut, moteur, publications, publications_pour_video, releves, videos)
 
 ICI = Path(__file__).parent
 app = FastAPI(title="Calendrier de contenus Account's", docs_url=None, redoc_url=None, openapi_url=None)
@@ -47,7 +48,18 @@ def duree(v):
 
 tpl.env.filters['date_fr'] = date_fr
 tpl.env.globals.update(STATUTS=dict(STATUTS), CATEGORIES=dict(CATEGORIES), PRODUITS=dict(PRODUITS), duree=duree,
-                       LISTE_STATUTS=STATUTS, LISTE_CATEGORIES=CATEGORIES, LISTE_PRODUITS=PRODUITS)
+                       LISTE_STATUTS=STATUTS, LISTE_CATEGORIES=CATEGORIES, LISTE_PRODUITS=PRODUITS,
+                       RESEAUX=dict(RESEAUX), LISTE_RESEAUX=RESEAUX, FORMATS=dict(FORMATS), LISTE_FORMATS=FORMATS,
+                       STATUTS_PUB=dict(STATUTS_PUB), LISTE_STATUTS_PUB=STATUTS_PUB, JOURS=JOURS)
+
+
+def nombre(n):
+    if n is None:
+        return '—'
+    return f"{n:,}".replace(',', '\u202f')
+
+
+tpl.env.filters['nombre'] = nombre
 
 
 # ---------- accès ----------
@@ -170,8 +182,11 @@ def fiche(request: Request, vid: int):
     tout = _toutes()
     ids = [x['id'] for x in tout]
     i = ids.index(vid)
+    with moteur().connect() as cx:
+        diffusion = [dict(r._mapping) for r in cx.execute(
+            select(publications).where(publications.c.video_id == vid).order_by(publications.c.id))]
     return rendu(request, 'video.html', v=v, prec=tout[i - 1] if i > 0 else None,
-                 suiv=tout[i + 1] if i + 1 < len(tout) else None)
+                 suiv=tout[i + 1] if i + 1 < len(tout) else None, diffusion=diffusion)
 
 
 @app.get('/video/{vid}/imprimer', response_class=HTMLResponse)
@@ -244,6 +259,8 @@ async def ajouter(request: Request):
     val = _valeurs_formulaire(await request.form())
     with moteur().begin() as cx:
         vid = cx.execute(videos.insert().values(**val, maj_par=nom).returning(videos.c.id)).scalar()
+        pubs = publications_pour_video({**val, 'id': vid})
+        cx.execute(publications.insert(), [{**p, 'maj_par': nom} for p in pubs])
     return RedirectResponse(f'/video/{vid}?ok=1', status_code=303)
 
 
@@ -253,8 +270,236 @@ def supprimer(request: Request, vid: int, confirmation: str = Form('')):
     if confirmation != 'SUPPRIMER':
         return RedirectResponse(f'/video/{vid}/modifier?erreur=confirmation', status_code=303)
     with moteur().begin() as cx:
+        cx.execute(publications.delete().where(publications.c.video_id == vid))
         cx.execute(videos.delete().where(videos.c.id == vid))
     return RedirectResponse('/?supprime=1', status_code=303)
+
+
+# ---------- réseaux sociaux ----------
+def _pubs(debut=None, fin=None, reseau=''):
+    q = select(publications).order_by(publications.c.date_publication, publications.c.heure, publications.c.id)
+    if debut:
+        q = q.where(publications.c.date_publication >= debut)
+    if fin:
+        q = q.where(publications.c.date_publication <= fin)
+    if reseau:
+        q = q.where(publications.c.reseau == reseau)
+    with moteur().connect() as cx:
+        return [dict(r._mapping) for r in cx.execute(q)]
+
+
+def _pub(pid):
+    with moteur().connect() as cx:
+        r = cx.execute(select(publications).where(publications.c.id == pid)).first()
+    if not r:
+        raise HTTPException(404, 'Publication introuvable')
+    return dict(r._mapping)
+
+
+def _comptes():
+    with moteur().connect() as cx:
+        return {r.reseau: dict(r._mapping) for r in cx.execute(select(comptes))}
+
+
+def en_retard(p, aujourdhui=None):
+    aujourdhui = aujourdhui or dt.date.today()
+    return p['date_publication'] < aujourdhui and p['statut'] not in ('publiee', 'annulee')
+
+
+tpl.env.globals['en_retard'] = en_retard
+
+
+@app.get('/reseaux', response_class=HTMLResponse)
+def reseaux(request: Request, semaine: str = '', reseau: str = ''):
+    aujourdhui = dt.date.today()
+    try:
+        d = dt.date.fromisoformat(semaine) if semaine else aujourdhui
+    except ValueError:
+        d = aujourdhui
+    lundi = d - dt.timedelta(days=d.weekday())
+    jours = [lundi + dt.timedelta(days=i) for i in range(7)]
+    liste = _pubs(lundi, jours[-1])
+    grille = {r: {j: [] for j in jours} for r, _ in RESEAUX}
+    for p in liste:
+        if p['reseau'] in grille:
+            grille[p['reseau']][p['date_publication']].append(p)
+    tout = _pubs()
+    retard = [p for p in tout if en_retard(p, aujourdhui)]
+    compte = {s: sum(1 for p in liste if p['statut'] == s) for s, _ in STATUTS_PUB}
+    lignes = [r for r in RESEAUX if not reseau or r[0] == reseau]
+    return rendu(request, 'reseaux.html', jours=jours, grille=grille, lignes=lignes, liste=liste, compte=compte,
+                 retard=retard, lundi=lundi, prec=lundi - dt.timedelta(days=7), suiv=lundi + dt.timedelta(days=7),
+                 aujourdhui=aujourdhui, reseau=reseau, comptes=_comptes())
+
+
+@app.get('/reseaux/suivi', response_class=HTMLResponse)
+def suivi(request: Request, periode: str = '30'):
+    aujourdhui = dt.date.today()
+    jours = {'7': 7, '30': 30, '90': 90}.get(periode)
+    debut = aujourdhui - dt.timedelta(days=jours) if jours else None
+    pubs = [p for p in _pubs(debut, aujourdhui) if p['statut'] == 'publiee']
+    cpt = _comptes()
+    with moteur().connect() as cx:
+        rel = [dict(r._mapping) for r in cx.execute(select(releves).order_by(releves.c.date))]
+    stats = []
+    for r, lib in RESEAUX:
+        ps = [p for p in pubs if p['reseau'] == r]
+        vues = sum(p['vues'] or 0 for p in ps)
+        inter = sum((p['likes'] or 0) + (p['commentaires'] or 0) + (p['partages'] or 0) for p in ps)
+        hist = [x for x in rel if x['reseau'] == r]
+        depart = next((x['abonnes'] for x in hist if not debut or x['date'] >= debut), None)
+        actuel = (cpt.get(r) or {}).get('abonnes')
+        stats.append({'reseau': r, 'lib': lib, 'nb': len(ps), 'vues': vues,
+                      'vues_moy': round(vues / len(ps)) if ps else None,
+                      'engagement': round(100 * inter / vues, 1) if vues else None,
+                      'abonnes': actuel, 'gain': (actuel - depart) if actuel is not None and depart is not None else None,
+                      'compte': cpt.get(r) or {}, 'a_saisir': sum(1 for p in ps if p['vues'] is None)})
+    top = sorted([p for p in pubs if p['vues']], key=lambda p: p['vues'], reverse=True)[:5]
+    tot = {'nb': sum(s['nb'] for s in stats), 'vues': sum(s['vues'] for s in stats),
+           'abonnes': sum(s['abonnes'] or 0 for s in stats), 'a_saisir': sum(s['a_saisir'] for s in stats)}
+    return rendu(request, 'suivi.html', stats=stats, top=top, tot=tot, periode=periode, aujourdhui=aujourdhui)
+
+
+@app.post('/reseaux/compte/{reseau}')
+def maj_compte(request: Request, reseau: str, abonnes: str = Form(''), identifiant: str = Form(''),
+               url: str = Form(''), nom_compte: str = Form('')):
+    nom = exiger_editeur(request)
+    if reseau not in dict(RESEAUX):
+        raise HTTPException(404)
+    val = {'identifiant': identifiant.strip()[:120], 'url': url.strip()[:300], 'nom': nom_compte.strip()[:120],
+           'maj_par': nom}
+    n = _entier(abonnes)
+    with moteur().begin() as cx:
+        if n is not None:
+            val.update(abonnes=n, abonnes_le=dt.date.today())
+            cx.execute(releves.insert().values(reseau=reseau, date=dt.date.today(), abonnes=n, maj_par=nom))
+        cx.execute(comptes.update().where(comptes.c.reseau == reseau).values(**val))
+    return RedirectResponse('/reseaux/suivi?ok=1', status_code=303)
+
+
+@app.get('/publication/{pid}', response_class=HTMLResponse)
+def fiche_pub(request: Request, pid: int):
+    p = _pub(pid)
+    v = None
+    soeurs = []
+    if p['video_id']:
+        with moteur().connect() as cx:
+            r = cx.execute(select(videos).where(videos.c.id == p['video_id'])).first()
+            v = dict(r._mapping) if r else None
+            soeurs = [dict(x._mapping) for x in cx.execute(
+                select(publications).where(publications.c.video_id == p['video_id']).order_by(publications.c.id))]
+    return rendu(request, 'publication.html', p=p, v=v, soeurs=soeurs, compte=_comptes().get(p['reseau']) or {})
+
+
+def _entier(s):
+    s = (s or '').replace(' ', '').replace('\u202f', '').replace('.', '').strip()
+    try:
+        return max(0, int(s)) if s else None
+    except ValueError:
+        return None
+
+
+def _valeurs_pub(form):
+    s = (form.get('date_publication') or '').strip()
+    if not s:
+        raise HTTPException(400, 'Date de publication obligatoire')
+    heure = (form.get('heure') or '').strip()[:5]
+    vid = _entier(form.get('video_id'))
+    return {'reseau': form.get('reseau') if form.get('reseau') in dict(RESEAUX) else 'tiktok',
+            'format': form.get('format') if form.get('format') in dict(FORMATS) else 'short',
+            'date_publication': dt.date.fromisoformat(s), 'heure': heure, 'video_id': vid or None,
+            'titre': (form.get('titre') or '').strip()[:200] or 'Sans titre',
+            'legende': (form.get('legende') or '').replace('\r\n', '\n').strip(),
+            'hashtags': (form.get('hashtags') or '').strip(),
+            'statut': form.get('statut') if form.get('statut') in dict(STATUTS_PUB) else 'a_preparer',
+            'lien': (form.get('lien') or '').strip()[:300], 'notes': (form.get('notes') or '').strip(),
+            **{k: _entier(form.get(k)) for k in ('vues', 'likes', 'commentaires', 'partages', 'abonnes_gagnes')}}
+
+
+@app.get('/publication/{pid}/modifier', response_class=HTMLResponse)
+def modifier_pub_form(request: Request, pid: int):
+    exiger_editeur(request)
+    return rendu(request, 'publication_form.html', p=_pub(pid), nouveau=False, videos_=_toutes())
+
+
+@app.post('/publication/{pid}/modifier')
+async def modifier_pub(request: Request, pid: int):
+    nom = exiger_editeur(request)
+    _pub(pid)
+    val = _valeurs_pub(await request.form())
+    with moteur().begin() as cx:
+        cx.execute(publications.update().where(publications.c.id == pid).values(**val, maj_par=nom, maj_le=func.now()))
+    return RedirectResponse(f'/publication/{pid}?ok=1', status_code=303)
+
+
+@app.post('/publication/{pid}/statut')
+def statut_pub(request: Request, pid: int, statut: str = Form(...), retour: str = Form('')):
+    nom = exiger_editeur(request)
+    if statut not in dict(STATUTS_PUB):
+        raise HTTPException(400)
+    with moteur().begin() as cx:
+        cx.execute(publications.update().where(publications.c.id == pid)
+                   .values(statut=statut, maj_par=nom, maj_le=func.now()))
+    return RedirectResponse(retour if retour.startswith('/') else f'/publication/{pid}', status_code=303)
+
+
+@app.post('/publication/{pid}/stats')
+async def stats_pub(request: Request, pid: int):
+    nom = exiger_editeur(request)
+    _pub(pid)
+    form = await request.form()
+    val = {k: _entier(form.get(k)) for k in ('vues', 'likes', 'commentaires', 'partages', 'abonnes_gagnes')}
+    lien = (form.get('lien') or '').strip()[:300]
+    with moteur().begin() as cx:
+        cx.execute(publications.update().where(publications.c.id == pid)
+                   .values(**val, lien=lien, maj_par=nom, maj_le=func.now()))
+    return RedirectResponse(f'/publication/{pid}?ok=1', status_code=303)
+
+
+@app.get('/reseaux/ajouter', response_class=HTMLResponse)
+def ajouter_pub_form(request: Request, reseau: str = 'linkedin', date: str = ''):
+    exiger_editeur(request)
+    r = reseau if reseau in dict(RESEAUX) else 'linkedin'
+    try:
+        d = dt.date.fromisoformat(date) if date else dt.date.today()
+    except ValueError:
+        d = dt.date.today()
+    p = {'reseau': r, 'format': 'texte' if r == 'linkedin' else 'short', 'date_publication': d, 'heure': HEURES[r],
+         'video_id': None, 'titre': '', 'legende': '', 'hashtags': HASHTAGS[r], 'statut': 'a_preparer', 'lien': '',
+         'notes': '', 'vues': None, 'likes': None, 'commentaires': None, 'partages': None, 'abonnes_gagnes': None}
+    return rendu(request, 'publication_form.html', p=p, nouveau=True, videos_=_toutes())
+
+
+@app.post('/reseaux/ajouter')
+async def ajouter_pub(request: Request):
+    nom = exiger_editeur(request)
+    val = _valeurs_pub(await request.form())
+    with moteur().begin() as cx:
+        pid = cx.execute(publications.insert().values(**val, maj_par=nom).returning(publications.c.id)).scalar()
+    return RedirectResponse(f'/publication/{pid}?ok=1', status_code=303)
+
+
+@app.post('/publication/{pid}/supprimer')
+def supprimer_pub(request: Request, pid: int, confirmation: str = Form('')):
+    exiger_editeur(request)
+    if confirmation != 'SUPPRIMER':
+        return RedirectResponse(f'/publication/{pid}/modifier?erreur=confirmation', status_code=303)
+    with moteur().begin() as cx:
+        cx.execute(publications.delete().where(publications.c.id == pid))
+    return RedirectResponse('/reseaux?supprime=1', status_code=303)
+
+
+@app.get('/reseaux/export.csv')
+def export_pubs():
+    buf = io.StringIO()
+    w = csv.writer(buf, delimiter=';')
+    entetes = ['date_publication', 'heure', 'reseau', 'format', 'titre', 'statut', 'legende', 'hashtags', 'lien', 'vues',
+               'likes', 'commentaires', 'partages', 'abonnes_gagnes', 'notes']
+    w.writerow(entetes)
+    for p in _pubs():
+        w.writerow([p[k] if p[k] is not None else '' for k in entetes])
+    return Response('\ufeff' + buf.getvalue(), media_type='text/csv; charset=utf-8',
+                    headers={'Content-Disposition': 'attachment; filename="publications_reseaux.csv"'})
 
 
 # ---------- connexion ----------

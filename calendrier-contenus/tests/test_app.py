@@ -77,3 +77,33 @@ def test_code_lecture(client, monkeypatch):
     assert client.get('/', follow_redirects=False).status_code == 303
     client.post('/acces', data={'code': 'acc2027'})
     assert client.get('/').status_code == 200
+
+
+def test_reseaux(client):
+    r = client.get('/reseaux?semaine=2026-12-14')
+    assert r.status_code == 200 and 'Programmation des publications' in r.text
+    assert r.text.count('class="pub ') >= 20  # 5 vidéos x 4 réseaux (+ LinkedIn pour Formation)
+    assert client.get('/reseaux?semaine=2026-12-14&reseau=linkedin').status_code == 200
+    assert client.get('/reseaux/suivi').status_code == 200
+    assert 'linkedin' in client.get('/reseaux/export.csv').text
+    assert 'Diffusion sur les réseaux' in client.get('/video/1').text
+    assert client.post('/publication/1/statut', data={'statut': 'publiee'}, follow_redirects=False).status_code == 303
+    connecter(client)
+    client.post('/publication/1/statut', data={'statut': 'publiee'})
+    client.post('/publication/1/stats', data={'vues': '1 250', 'likes': '80', 'commentaires': '12', 'partages': '5',
+                                              'abonnes_gagnes': '9', 'lien': 'https://tiktok.com/x'})
+    p = client.get('/publication/1').text
+    assert 'Publiée' in p and 'tiktok.com/x' in p
+    r = client.get('/reseaux/suivi?periode=tout')
+    assert '1\u202f250' in r.text
+    client.post('/reseaux/compte/linkedin', data={'abonnes': '320', 'identifiant': 'accounts-consulting',
+                                                  'url': 'https://linkedin.com/company/x', 'nom_compte': 'ACC'})
+    assert 'accounts-consulting' in client.get('/reseaux/suivi').text
+    r = client.post('/reseaux/ajouter', data={'reseau': 'linkedin', 'format': 'texte', 'date_publication': '2026-12-22',
+                                              'heure': '08:30', 'video_id': '', 'titre': 'Post LinkedIn', 'legende': 'Bonjour',
+                                              'hashtags': '#PME', 'statut': 'prete', 'lien': '', 'notes': ''},
+                    follow_redirects=False)
+    pid = int(r.headers['location'].split('/')[2].split('?')[0])
+    assert 'Post LinkedIn' in client.get('/reseaux?semaine=2026-12-21').text
+    client.post(f'/publication/{pid}/supprimer', data={'confirmation': 'SUPPRIMER'})
+    assert client.get(f'/publication/{pid}').status_code == 404

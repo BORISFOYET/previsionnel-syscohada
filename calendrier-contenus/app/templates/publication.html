@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block titre %}{{ p.titre }}{% endblock %}
+{% block corps %}
+{% if request.query_params.get('ok') %}<div class="note ok">Modifications enregistrées.</div>{% endif %}
+<div class="fil"><a href="/reseaux?semaine={{ p.date_publication }}">Réseaux sociaux</a> › {{ RESEAUX[p.reseau] }} › {{ p.date_publication|date_fr(True) }}</div>
+<div class="titre-page">
+  <div><h1>{% set r = p.reseau %}{% include '_reseau.html' %} {{ p.titre }}</h1>
+  <p class="sous">{{ RESEAUX[p.reseau] }} · {{ FORMATS[p.format] }} · {{ p.date_publication|date_fr(True) }}{% if p.heure %} à {{ p.heure }} (Douala){% endif %}{% if compte.identifiant %} · compte {{ compte.identifiant }}{% endif %}</p>
+  <div class="etiquettes" style="justify-content:flex-start;margin-top:10px"><span class="statut statutp-{{ p.statut }} {{ 'retard' if en_retard(p) }}">{{ 'En retard' if en_retard(p) else STATUTS_PUB[p.statut] }}</span></div></div>
+  <div class="actions">
+    {% if v %}<a class="btn btn-sec" href="/video/{{ v.id }}">Voir le script</a>{% endif %}
+    <a class="btn" href="{{ '/publication/' ~ p.id ~ '/modifier' if editeur else '/connexion?suite=/publication/' ~ p.id ~ '/modifier' }}">Modifier</a>
+  </div>
+</div>
+<div class="grille">
+  <div>
+    <article class="carte">
+      <div class="entete-jour"><h3 style="margin:0">Texte de la publication</h3><button class="btn btn-sec btn-s" type="button" id="copier">Copier le texte</button></div>
+      <div class="legende" id="texte">{% for l in p.legende.split('\n') %}<p>{{ l or '\u00a0' }}</p>{% endfor %}{% if p.hashtags %}<p class="hashtags">{{ p.hashtags }}</p>{% endif %}</div>
+    </article>
+    {% if soeurs|length > 1 %}
+    <article class="carte">
+      <h3>Même vidéo sur les autres réseaux</h3>
+      <div class="liste nue">
+      {% for s in soeurs %}
+        <a class="ligne {{ 'courant' if s.id == p.id }}" href="/publication/{{ s.id }}">
+          <div class="quand">{% set r = s.reseau %}{% include '_reseau.html' %}<strong>{{ RESEAUX[s.reseau] }}</strong></div>
+          <div class="quoi"><small>{{ s.date_publication|date_fr }} · {{ s.heure }}{% if s.vues is not none %} · {{ s.vues|nombre }} vues{% endif %}</small></div>
+          <div class="etiquettes"><span class="statut statutp-{{ s.statut }}">{{ STATUTS_PUB[s.statut] }}</span></div>
+        </a>
+      {% endfor %}
+      </div>
+    </article>
+    {% endif %}
+  </div>
+  <aside>
+    <div class="carte">
+      <h3>Avancement</h3>
+      {% if editeur %}
+      <form method="post" action="/publication/{{ p.id }}/statut" class="statuts">
+        {% for s, lib in LISTE_STATUTS_PUB %}<button name="statut" value="{{ s }}" class="choix {{ 'actif' if p.statut == s }}">{{ lib }}</button>{% endfor %}
+      </form>
+      {% else %}<p class="aide">Connectez-vous (bouton Modifier) pour changer le statut.</p>{% endif %}
+      {% if p.lien %}<p><a href="{{ p.lien }}" target="_blank" rel="noopener">Voir la publication en ligne</a></p>{% endif %}
+    </div>
+    <div class="carte">
+      <h3>Résultats</h3>
+      {% if editeur %}
+      <form method="post" action="/publication/{{ p.id }}/stats" class="formulaire stats-form">
+        <div class="champs-2">
+          <label>Vues<input name="vues" inputmode="numeric" value="{{ p.vues if p.vues is not none else '' }}"></label>
+          <label>J'aime<input name="likes" inputmode="numeric" value="{{ p.likes if p.likes is not none else '' }}"></label>
+          <label>Commentaires<input name="commentaires" inputmode="numeric" value="{{ p.commentaires if p.commentaires is not none else '' }}"></label>
+          <label>Partages<input name="partages" inputmode="numeric" value="{{ p.partages if p.partages is not none else '' }}"></label>
+          <label>Abonnés gagnés<input name="abonnes_gagnes" inputmode="numeric" value="{{ p.abonnes_gagnes if p.abonnes_gagnes is not none else '' }}"></label>
+        </div>
+        <label>Lien de la publication<input name="lien" type="url" value="{{ p.lien }}" placeholder="https://"></label>
+        <button class="btn btn-s">Enregistrer les résultats</button>
+      </form>
+      {% else %}
+      <dl class="kv">
+        <dt>Vues</dt><dd>{{ p.vues|nombre }}</dd><dt>J'aime</dt><dd>{{ p.likes|nombre }}</dd>
+        <dt>Commentaires</dt><dd>{{ p.commentaires|nombre }}</dd><dt>Partages</dt><dd>{{ p.partages|nombre }}</dd>
+        <dt>Abonnés gagnés</dt><dd>{{ p.abonnes_gagnes|nombre }}</dd>
+      </dl>
+      {% endif %}
+      <p class="aide">À relever 48 h puis 7 jours après la publication, dans les statistiques du réseau.</p>
+    </div>
+    {% if p.notes %}<div class="carte"><h3>Notes</h3>{% for l in p.notes.split('\n') %}<p>{{ l }}</p>{% endfor %}</div>{% endif %}
+    <p class="aide">Dernière modification : {{ p.maj_par or '—' }}{% if p.maj_le %}, le {{ p.maj_le.strftime('%d/%m/%Y à %H:%M') }} (UTC){% endif %}</p>
+  </aside>
+</div>
+<script>
+document.getElementById('copier').addEventListener('click', function () {
+  var t = Array.from(document.querySelectorAll('#texte p')).map(function (p) { return p.textContent.replace(/\u00a0/g, ''); }).join('\n');
+  navigator.clipboard.writeText(t).then(() => { this.textContent = 'Texte copié'; });
+});
+</script>
+{% endblock %}

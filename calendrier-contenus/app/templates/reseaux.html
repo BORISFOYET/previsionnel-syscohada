@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block titre %}Réseaux sociaux{% endblock %}
+{% block corps %}
+<div class="titre-page">
+  <div><h1>Programmation des publications</h1>
+  <p class="sous">TikTok, Instagram, Facebook, YouTube et LinkedIn · heures de Douala · chaque short du calendrier part sur les 4 réseaux vidéo, les vidéos Formation aussi sur LinkedIn</p></div>
+  <div class="actions">
+    <a class="btn btn-sec" href="/reseaux/export.csv">Exporter (Excel)</a>
+    {% if editeur %}<a class="btn" href="/reseaux/ajouter">Nouvelle publication</a>{% endif %}
+  </div>
+</div>
+{% if request.query_params.get('supprime') %}<div class="note ok">La publication a été supprimée.</div>{% endif %}
+<section class="chiffres c5">
+  <div class="chiffre"><span>Publications cette semaine</span><strong>{{ liste|length }}</strong></div>
+  <div class="chiffre"><span>À préparer</span><strong>{{ compte['a_preparer'] }}</strong></div>
+  <div class="chiffre"><span>Prêtes ou programmées</span><strong>{{ compte['prete'] + compte['programmee'] }}</strong></div>
+  <div class="chiffre"><span>Publiées</span><strong>{{ compte['publiee'] }}</strong></div>
+  <div class="chiffre {{ 'alerte' if retard }}"><span>En retard (toutes semaines)</span><strong>{{ retard|length }}</strong></div>
+</section>
+<div class="barre-semaine">
+  <div class="nav-semaine">
+    <a class="btn btn-sec btn-s" href="?semaine={{ prec }}&reseau={{ reseau }}">←</a>
+    <h2>Semaine du {{ lundi|date_fr }} au {{ jours[-1]|date_fr }}</h2>
+    <a class="btn btn-sec btn-s" href="?semaine={{ suiv }}&reseau={{ reseau }}">→</a>
+    {% if not (lundi <= aujourdhui <= jours[-1]) %}<a href="?reseau={{ reseau }}">Revenir à cette semaine</a>{% endif %}
+  </div>
+  <div class="puces">
+    <a href="?semaine={{ lundi }}" class="puce {{ 'actif' if not reseau }}">Tous</a>
+    {% for r, lib in LISTE_RESEAUX %}<a href="?semaine={{ lundi }}&reseau={{ r }}" class="puce {{ 'actif' if reseau == r }}">{{ lib }}</a>{% endfor %}
+  </div>
+</div>
+<div class="planning">
+  <div class="pl-tete"></div>
+  {% for j in jours %}<div class="pl-tete {{ 'auj' if j == aujourdhui }}"><span>{{ JOURS[j.weekday()][:3] }}</span><strong>{{ j.day }}</strong></div>{% endfor %}
+  {% for r, lib in lignes %}
+  <div class="pl-res">{% include '_reseau.html' %}<div><strong>{{ lib }}</strong><small>{{ comptes[r].identifiant if comptes.get(r) else '' }}</small></div></div>
+  {% for j in jours %}
+  <div class="pl-case {{ 'auj' if j == aujourdhui }}">
+    {% for p in grille[r][j] %}
+    <a class="pub statutp-{{ p.statut }} {{ 'retard' if en_retard(p, aujourdhui) }}" href="/publication/{{ p.id }}" title="{{ p.titre }}">
+      <span class="pub-h">{{ p.heure or '—' }} · {{ FORMATS[p.format].split(' ')[0] }}</span>
+      <span class="pub-t">{{ p.titre }}</span>
+      <span class="pub-s">{{ 'En retard' if en_retard(p, aujourdhui) else STATUTS_PUB[p.statut] }}</span>
+    </a>
+    {% endfor %}
+    {% if editeur %}<a class="ajout" href="/reseaux/ajouter?reseau={{ r }}&date={{ j }}" title="Ajouter">+</a>{% endif %}
+  </div>
+  {% endfor %}
+  {% endfor %}
+</div>
+<div class="planning-mobile">
+  {% for j in jours %}
+  <section class="semaine {{ 'courante' if j == aujourdhui }}">
+    <h2>{{ j|date_fr }}{% if j == aujourdhui %} <span class="pastille">Aujourd'hui</span>{% endif %}</h2>
+    <div class="liste">
+    {% for r, lib in lignes %}{% for p in grille[r][j] %}
+      <a class="ligne ligne-pub" href="/publication/{{ p.id }}">
+        <div class="quand">{% include '_reseau.html' %}<strong>{{ p.heure }}</strong></div>
+        <div class="quoi"><strong>{{ p.titre }}</strong><small>{{ lib }} · {{ FORMATS[p.format] }}</small></div>
+        <div class="etiquettes"><span class="statut statutp-{{ p.statut }} {{ 'retard' if en_retard(p, aujourdhui) }}">{{ 'En retard' if en_retard(p, aujourdhui) else STATUTS_PUB[p.statut] }}</span></div>
+      </a>
+    {% endfor %}{% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</div>
+<p class="aide legende-statuts">Statuts : <span class="statut statutp-a_preparer">À préparer</span> <span class="statut statutp-prete">Prête</span> <span class="statut statutp-programmee">Programmée</span> <span class="statut statutp-publiee">Publiée</span> <span class="statut retard">En retard</span></p>
+{% if retard %}
+<section class="semaine">
+  <h2>Publications en retard</h2>
+  <p class="sous" style="margin:0 0 8px">Date passée et pas encore marquées « Publiée ». Mettez-les à jour pour garder un suivi fiable.</p>
+  <div class="liste">
+  {% for p in retard[:12] %}
+    <a class="ligne" href="/publication/{{ p.id }}">
+      <div class="quand"><strong>{{ p.date_publication|date_fr }}</strong><small>{{ p.heure }}</small></div>
+      <div class="quoi"><strong>{{ p.titre }}</strong><small>{{ RESEAUX[p.reseau] }} · {{ FORMATS[p.format] }}</small></div>
+      <div class="etiquettes"><span class="statut statutp-{{ p.statut }}">{{ STATUTS_PUB[p.statut] }}</span></div>
+    </a>
+  {% endfor %}
+  </div>
+  {% if retard|length > 12 %}<p class="aide">… et {{ retard|length - 12 }} autre(s).</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

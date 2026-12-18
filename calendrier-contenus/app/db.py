@@ -20,6 +20,30 @@ PRODUITS = [('', 'Aucun (appel à l\'action communautaire)'), ('previsionnel', '
             ('kit', 'Kit de gestion TPE'), ('seminaire', 'Séminaire business plan')]
 CHAMPS_SCRIPT = ['hook', 'presentation', 'probleme', 'solution', 'cta', 'ecran']
 
+# ---------- réseaux sociaux ----------
+RESEAUX = [('tiktok', 'TikTok'), ('instagram', 'Instagram'), ('facebook', 'Facebook'), ('youtube', 'YouTube'),
+           ('linkedin', 'LinkedIn')]
+FORMATS = [('short', 'Short / Reel 9:16'), ('video', 'Vidéo longue'), ('carrousel', 'Carrousel'), ('image', 'Image'),
+           ('story', 'Story'), ('texte', 'Post texte / article'), ('live', 'Live')]
+STATUTS_PUB = [('a_preparer', 'À préparer'), ('prete', 'Prête'), ('programmee', 'Programmée'),
+               ('publiee', 'Publiée'), ('annulee', 'Annulée')]
+# Heures de publication proposées (heure de Douala), à ajuster selon les statistiques de chaque compte.
+HEURES = {'tiktok': '19:00', 'instagram': '19:30', 'facebook': '20:00', 'youtube': '18:00', 'linkedin': '08:30'}
+COMPTES_DEFAUT = [
+    ('tiktok', "ACCOUNT'S CONSEIL", '@accounts.conseil', 'https://www.tiktok.com/@accounts.conseil'),
+    ('instagram', "ACCOUNT'S CONSEIL | PME Afrique", '@accounts.conseil', 'https://www.instagram.com/accounts.conseil'),
+    ('facebook', "Account's", 'MyAccountsagency', 'https://www.facebook.com/MyAccountsagency'),
+    ('youtube', "ACCOUNT'S CONSEIL", '@ACCOUNTS.CONSEIL', 'https://www.youtube.com/@ACCOUNTS.CONSEIL'),
+    ('linkedin', "ACCOUNT'S CONSULTING", 'à compléter', ''),
+]
+HASHTAGS = {
+    'tiktok': '#entrepreneur #businessplan #afrique #pme #argent #conseil',
+    'instagram': '#entrepreneuriat #businessplan #afriquefrancophone #pme #gestion #accountsconseil',
+    'facebook': '#entrepreneuriat #businessplan #Afrique #PME',
+    'youtube': '#shorts #entrepreneur #businessplan #afrique',
+    'linkedin': '#PME #Afrique #BusinessPlan #Entrepreneuriat #OHADA',
+}
+
 videos = Table('videos', meta,
                Column('id', Integer, primary_key=True),
                Column('date_publication', Date, nullable=False, index=True),
@@ -40,6 +64,73 @@ videos = Table('videos', meta,
                Column('lien', String(300), default=''),
                Column('maj_par', String(80), default=''),
                Column('maj_le', DateTime, server_default=func.now()))
+
+
+publications = Table('publications', meta,
+                     Column('id', Integer, primary_key=True),
+                     Column('reseau', String(20), nullable=False, index=True),
+                     Column('format', String(20), nullable=False, default='short'),
+                     Column('date_publication', Date, nullable=False, index=True),
+                     Column('heure', String(5), default=''),
+                     Column('video_id', Integer, index=True),
+                     Column('titre', String(200), nullable=False),
+                     Column('legende', Text, default=''),
+                     Column('hashtags', Text, default=''),
+                     Column('statut', String(20), default='a_preparer', nullable=False),
+                     Column('lien', String(300), default=''),
+                     Column('vues', Integer),
+                     Column('likes', Integer),
+                     Column('commentaires', Integer),
+                     Column('partages', Integer),
+                     Column('abonnes_gagnes', Integer),
+                     Column('notes', Text, default=''),
+                     Column('maj_par', String(80), default=''),
+                     Column('maj_le', DateTime, server_default=func.now()))
+
+comptes = Table('comptes', meta,
+                Column('reseau', String(20), primary_key=True),
+                Column('nom', String(120), default=''),
+                Column('identifiant', String(120), default=''),
+                Column('url', String(300), default=''),
+                Column('abonnes', Integer),
+                Column('abonnes_le', Date),
+                Column('maj_par', String(80), default=''))
+
+releves = Table('releves_abonnes', meta,
+                Column('id', Integer, primary_key=True),
+                Column('reseau', String(20), nullable=False, index=True),
+                Column('date', Date, nullable=False),
+                Column('abonnes', Integer, nullable=False),
+                Column('maj_par', String(80), default=''))
+
+
+def publications_pour_video(v):
+    """Le même short part sur TikTok, Instagram, Facebook et YouTube ; les vidéos Formation partent aussi sur LinkedIn."""
+    hook = (v.get('hook') or '').split('\n')[0].strip()
+    cta = (v.get('cta') or '').split('\n')[0].strip()
+    reseaux = ['tiktok', 'instagram', 'facebook', 'youtube'] + (['linkedin'] if v.get('categorie') == 'formation' else [])
+    statut = 'publiee' if v.get('statut') == 'publie' else 'a_preparer'
+    lignes = []
+    for r in reseaux:
+        legende = hook if r != 'linkedin' else f"{v.get('titre', '')}\n\n{hook}"
+        if cta:
+            legende += '\n\n' + cta
+        lignes.append({'reseau': r, 'format': 'short', 'date_publication': v['date_publication'], 'heure': HEURES[r],
+                       'video_id': v['id'], 'titre': v.get('titre') or 'Sans titre', 'legende': legende,
+                       'hashtags': HASHTAGS[r], 'statut': statut, 'lien': '', 'notes': '', 'maj_par': 'Claude'})
+    return lignes
+
+
+def _seed_reseaux(cx):
+    if cx.execute(select(func.count()).select_from(comptes)).scalar() == 0:
+        cx.execute(comptes.insert(), [{'reseau': r, 'nom': n, 'identifiant': i, 'url': u, 'maj_par': 'Claude'}
+                                      for r, n, i, u in COMPTES_DEFAUT])
+    if cx.execute(select(func.count()).select_from(publications)).scalar() == 0:
+        lignes = []
+        for v in cx.execute(select(videos).order_by(videos.c.date_publication, videos.c.id)):
+            lignes += publications_pour_video(dict(v._mapping))
+        if lignes:
+            cx.execute(publications.insert(), lignes)
 
 
 def _url():
@@ -91,9 +182,11 @@ def moteur():
                 cx.execute(text('select pg_advisory_xact_lock(7240512)'))  # un seul remplissage initial
             if cx.execute(select(func.count()).select_from(videos)).scalar() == 0:
                 _seed(cx)
+            _seed_reseaux(cx)
             if _moteur.dialect.name == 'postgresql':
                 from sqlalchemy import text
-                cx.execute(text(f'alter table {videos.fullname} enable row level security'))
+                for t in (videos, publications, comptes, releves):
+                    cx.execute(text(f'alter table {t.fullname} enable row level security'))
     return _moteur
 
 
