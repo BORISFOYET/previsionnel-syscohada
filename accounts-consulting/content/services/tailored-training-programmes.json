@@ -1,0 +1,48 @@
+{
+  "order": 41,
+  "category": "training",
+  "icon": "cap",
+  "en": {
+    "title": "Tailored Training Programmes",
+    "short": "Tailored training programmes",
+    "summary": "Training paths designed around your goals, combining several modules over weeks or months.",
+    "intro": "Some needs cannot be covered in a single session. We start by assessing the skills of your team or your members, then design a step-by-step programme that combines seminars, workshops, coaching and tool training, with clear goals at each stage.",
+    "what": [
+      "Initial assessment of needs and current skill levels",
+      "Programme built module by module around your goals",
+      "Mix of formats: seminars, workshops, in-house sessions, coaching and online sessions",
+      "Programmes for incubators, support programmes, banks, NGOs and companies",
+      "Progress assessment at each stage",
+      "Final report on results and next steps"
+    ],
+    "deliverables": [
+      "Needs assessment and training programme",
+      "Materials for each module",
+      "Progress assessments and final report",
+      "Certificates for participants"
+    ],
+    "audience": "Organisations that support entrepreneurs (incubators, accelerators, banks, donors) and companies that want to build their teams' skills over time."
+  },
+  "fr": {
+    "title": "Parcours de formation sur mesure",
+    "short": "Parcours de formation sur mesure",
+    "summary": "Des parcours conçus autour de vos objectifs, qui combinent plusieurs modules sur quelques semaines ou quelques mois.",
+    "intro": "Certains besoins ne se couvrent pas en une seule séance. Nous commençons par évaluer les compétences de votre équipe ou de vos membres, puis nous construisons un parcours progressif qui combine séminaires, ateliers, coaching et prise en main des outils, avec des objectifs clairs à chaque étape.",
+    "what": [
+      "Diagnostic initial des besoins et du niveau actuel",
+      "Parcours construit module par module selon vos objectifs",
+      "Formats combinés : séminaires, ateliers, sessions intra-entreprise, coaching et sessions en ligne",
+      "Parcours pour les incubateurs, programmes d'accompagnement, banques, ONG et entreprises",
+      "Évaluation des acquis à chaque étape",
+      "Bilan final des résultats et des prochaines étapes"
+    ],
+    "deliverables": [
+      "Diagnostic des besoins et programme de formation",
+      "Supports pour chaque module",
+      "Évaluations intermédiaires et bilan final",
+      "Attestations pour les participants"
+    ],
+    "audience": "Les structures qui accompagnent les entrepreneurs (incubateurs, accélérateurs, banques, bailleurs) et les entreprises qui veulent faire monter leurs équipes en compétence dans la durée."
+  },
+  "image": "/assets/img/site/service-business-plan-financial-forecast.jpg"
+}

@@ -1,0 +1,46 @@
+{
+  "order": 42,
+  "category": "training",
+  "icon": "cap",
+  "en": {
+    "title": "Coaching & On-the-Job Support",
+    "short": "Coaching & on-the-job support",
+    "summary": "One-to-one coaching and support while you work, so new methods become daily habits.",
+    "intro": "Knowledge only becomes a skill when it is used. After a training or a mission, we stay by your side: we work with you or your staff on real tasks, answer questions as they come up and correct practices until they are mastered.",
+    "what": [
+      "Individual coaching for business owners and managers",
+      "Support for finance and administrative staff on their real tasks (closing the month, budget, reporting, cash forecasts)",
+      "Sessions at your premises or remotely, at a pace that suits you",
+      "Review of documents and figures produced by your team",
+      "Answers to questions between sessions",
+      "Progress review with you at the end of the period"
+    ],
+    "deliverables": [
+      "Coaching plan with clear objectives",
+      "Session notes and recommendations",
+      "Final progress review"
+    ],
+    "audience": "Business owners, managers and staff who want personal support to apply new methods in their day-to-day work."
+  },
+  "fr": {
+    "title": "Coaching et accompagnement opérationnel",
+    "short": "Coaching et accompagnement",
+    "summary": "Un coaching individuel et un accompagnement pendant le travail, pour que les nouvelles méthodes deviennent des habitudes.",
+    "intro": "Une connaissance ne devient une compétence que lorsqu'on la pratique. Après une formation ou une mission, nous restons à vos côtés : nous travaillons avec vous ou vos collaborateurs sur des tâches réelles, nous répondons aux questions au fil de l'eau et corrigeons les pratiques jusqu'à ce qu'elles soient maîtrisées.",
+    "what": [
+      "Coaching individuel des dirigeants et des managers",
+      "Accompagnement des équipes financières et administratives sur leurs tâches réelles (clôture du mois, budget, reporting, prévisions de trésorerie)",
+      "Séances dans vos locaux ou à distance, au rythme qui vous convient",
+      "Revue des documents et des chiffres produits par votre équipe",
+      "Réponses aux questions entre les séances",
+      "Bilan des progrès avec vous en fin de période"
+    ],
+    "deliverables": [
+      "Plan de coaching avec des objectifs clairs",
+      "Comptes rendus de séance et recommandations",
+      "Bilan final des progrès"
+    ],
+    "audience": "Les dirigeants, managers et collaborateurs qui veulent un accompagnement personnel pour appliquer de nouvelles méthodes au quotidien."
+  },
+  "image": "/assets/img/site/service-financial-advisory.jpg"
+}

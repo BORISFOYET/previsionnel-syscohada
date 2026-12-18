@@ -1,0 +1,46 @@
+{
+  "order": 43,
+  "category": "training",
+  "icon": "cap",
+  "en": {
+    "title": "Digital Tools Training",
+    "short": "Digital tools training",
+    "summary": "Hands-on training on the digital tools we deliver: dashboards, financial models, forecasting and reporting tools.",
+    "intro": "A tool is only useful if your team knows how to use it. When we deliver a dashboard, a financial model or an automated report, we train the people who will use it, so that they can update it, read it and make decisions with it on their own.",
+    "what": [
+      "Hands-on training on the tools delivered to you: dashboards, financial models, budget and cash forecasting tools, automated reports",
+      "Step-by-step sessions on how to update data and read the results",
+      "Training for managers who read the tools and for staff who update them",
+      "Short user guides written for your team",
+      "Follow-up session after a few weeks of use",
+      "Training on the ACCOUNT'S digital products (financial forecast tool, SME management kit)"
+    ],
+    "deliverables": [
+      "User guide for each tool",
+      "Recorded or written training materials",
+      "Follow-up session and answers to questions"
+    ],
+    "audience": "Companies that have received a digital tool from us, or that use our digital products, and want their teams to use it independently."
+  },
+  "fr": {
+    "title": "Formation aux outils digitaux",
+    "short": "Formation aux outils digitaux",
+    "summary": "Une prise en main pratique des outils digitaux que nous livrons : tableaux de bord, modèles financiers, outils de prévision et de reporting.",
+    "intro": "Un outil n'est utile que si votre équipe sait s'en servir. Quand nous livrons un tableau de bord, un modèle financier ou un reporting automatisé, nous formons les personnes qui vont l'utiliser, pour qu'elles sachent le mettre à jour, le lire et décider avec, en toute autonomie.",
+    "what": [
+      "Prise en main des outils livrés : tableaux de bord, modèles financiers, outils de budget et de prévision de trésorerie, reportings automatisés",
+      "Séances pas à pas sur la mise à jour des données et la lecture des résultats",
+      "Formation des dirigeants qui lisent les outils et des collaborateurs qui les alimentent",
+      "Guides d'utilisation courts rédigés pour votre équipe",
+      "Séance de suivi après quelques semaines d'utilisation",
+      "Formation aux produits digitaux ACCOUNT'S (outil de prévisionnel, kit de gestion TPE)"
+    ],
+    "deliverables": [
+      "Guide d'utilisation de chaque outil",
+      "Supports de formation écrits ou enregistrés",
+      "Séance de suivi et réponses aux questions"
+    ],
+    "audience": "Les entreprises qui ont reçu un outil digital de notre part, ou qui utilisent nos produits digitaux, et veulent que leurs équipes l'utilisent en autonomie."
+  },
+  "image": "/assets/img/site/service-dashboards-business-intelligence.jpg"
+}

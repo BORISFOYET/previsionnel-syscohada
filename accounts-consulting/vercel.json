@@ -110,6 +110,16 @@
       "source": "/fr/services/tax-audit-support/",
       "destination": "/fr/services/tax-compliance-tax-audit/",
       "permanent": true
+    },
+    {
+      "source": "/services/training/",
+      "destination": "/services/seminars/",
+      "permanent": true
+    },
+    {
+      "source": "/fr/services/training/",
+      "destination": "/fr/services/seminars/",
+      "permanent": true
     }
   ]
 }
