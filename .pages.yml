@@ -1078,7 +1078,11 @@ content:
     - name: form_email
       label: E-mail qui reçoit le formulaire
       type: string
-      description: Après un changement, refaire l'activation FormSubmit.
+      description: Utilisé seulement si la clé Web3Forms est vide (ancien système FormSubmit).
+    - name: web3forms_key
+      label: Clé Web3Forms du formulaire
+      type: string
+      description: Clé publique créée sur web3forms.com. L'adresse qui reçoit les messages se règle sur web3forms.com.
     - name: phones
       label: Téléphones
       type: object
