@@ -665,6 +665,20 @@ content:
       label: Entreprises accompagnées
       type: string
       list: true
+      description: Noms affichés seulement s'il n'y a aucun logo ci-dessous.
+    - name: logos
+      label: Logos des clients (bande « They trusted us »)
+      type: object
+      list: true
+      fields:
+      - name: name
+        label: Nom de l'entreprise
+        type: string
+      - name: logo
+        label: Logo
+        type: image
+        options:
+          media: site
   - name: ac_products
     label: Produits digitaux
     type: file

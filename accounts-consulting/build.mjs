@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync, rmSync, cpSync, readFileSync, existsSync } fr
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { config, clients, products, team, t, services, categories, industries, insights, homeImages } from './content/load.mjs';
+import { config, clients, clientLogos, products, team, t, services, categories, industries, insights, homeImages } from './content/load.mjs';
 import { legalPages, LEGAL_UPDATED } from './content/legal.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -293,6 +293,15 @@ const pageVisual = (src, alt = '', focus = '') => `
 <div class="page-visual"><div class="pv-img${focus ? ' pv-still' : ''}"${focus ? '' : ' data-parallax="0.12"'}><img src="${src}" alt="${esc(alt)}"${focus ? ` style="object-position:${esc(focus)}"` : ''}></div></div>`;
 
 const clientsMarquee = (lang) => {
+  if (clientLogos.length) {
+    const logos = clientLogos.map((c) => `<li class="logo"><img src="${ver(c.logo)}" alt="${esc(c.name)}" loading="lazy"></li>`).join('');
+    const set = logos.repeat(Math.max(1, Math.ceil(10 / clientLogos.length)));
+    return `
+<section class="section clients"><div class="wrap">
+  <div class="sec-head"><h2>${t[lang].clientsTitle}</h2><p>${t[lang].clientsText}</p></div></div>
+  <div class="marquee logos" aria-label="${esc(t[lang].clientsTitle)}"><div class="mq-track"><ul>${set}</ul><ul aria-hidden="true">${set}</ul></div></div>
+</section>`;
+  }
   const row = clients.map((c) => `<li>${esc(c)}</li>`).join('<li class="dot" aria-hidden="true"></li>');
   return `
 <section class="section clients"><div class="wrap">
@@ -353,7 +362,7 @@ const methodBlock = (lang) => {
 const clientsBlock = (lang) => `
 <section class="section clients"><div class="wrap">
   <div class="sec-head"><h2>${t[lang].clientsTitle}</h2><p>${t[lang].clientsText}</p></div>
-  <ul class="client-grid">${clients.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
+  <ul class="client-grid">${clientLogos.length ? clientLogos.map((c) => `<li class="logo"><img src="${ver(c.logo)}" alt="${esc(c.name)}" loading="lazy"></li>`).join('') : clients.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
 </div></section>`;
 
 const productCard = (lang, p) => `

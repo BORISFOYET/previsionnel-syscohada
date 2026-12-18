@@ -15,5 +15,27 @@
     "ANIEL & TATIANA ACADEMY SAS",
     "DAM WSERVICES SAS",
     "MASSORA CONSULTING"
+  ],
+  "logos": [
+    {
+      "name": "Africa Food Industries",
+      "logo": "/assets/img/clients/africa-food-industries.png"
+    },
+    {
+      "name": "Global Express Services",
+      "logo": "/assets/img/clients/global-express-services.png"
+    },
+    {
+      "name": "SAM Enterprises",
+      "logo": "/assets/img/clients/sam-enterprises.png"
+    },
+    {
+      "name": "Ingeenov",
+      "logo": "/assets/img/clients/ingeenov.png"
+    },
+    {
+      "name": "Electro-Tech",
+      "logo": "/assets/img/clients/electro-tech.png"
+    }
   ]
 }
