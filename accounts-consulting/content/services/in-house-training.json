@@ -1,0 +1,46 @@
+{
+  "order": 40,
+  "category": "training",
+  "icon": "cap",
+  "en": {
+    "title": "In-House Training",
+    "short": "In-house training",
+    "summary": "Training sessions organised at your premises, for your own teams, based on your company's documents and processes.",
+    "intro": "Training your team where it works makes learning more concrete. We come to your premises and adapt the content to your sector, your tools and your procedures, so that what your staff learn applies directly to their daily work.",
+    "what": [
+      "Sessions at your premises, on dates that suit your activity",
+      "Content adapted to your sector, your documents and your procedures",
+      "Topics such as finance for non-financial managers, budgeting, cash management, internal control, reporting or SYSCOHADA basics",
+      "Exercises based on your own data, kept confidential",
+      "Training for managers, finance teams, sales teams or field staff",
+      "Attendance sheet and certificate for each participant"
+    ],
+    "deliverables": [
+      "Training plan agreed with you before the session",
+      "Training materials adapted to your company",
+      "Attendance sheet, certificates and end-of-training assessment"
+    ],
+    "audience": "Companies and organisations that want to train several employees at once, on their own premises and with their own examples."
+  },
+  "fr": {
+    "title": "Formations intra-entreprise",
+    "short": "Formations intra-entreprise",
+    "summary": "Des formations organisées dans vos locaux, pour vos équipes, à partir des documents et des processus de votre entreprise.",
+    "intro": "Former votre équipe là où elle travaille rend l'apprentissage plus concret. Nous venons dans vos locaux et adaptons le contenu à votre secteur, à vos outils et à vos procédures, pour que vos collaborateurs appliquent directement ce qu'ils apprennent.",
+    "what": [
+      "Séances dans vos locaux, à des dates adaptées à votre activité",
+      "Contenu adapté à votre secteur, à vos documents et à vos procédures",
+      "Thèmes comme la finance pour non-financiers, le budget, la gestion de trésorerie, le contrôle interne, le reporting ou les bases du SYSCOHADA",
+      "Exercices sur vos propres données, en toute confidentialité",
+      "Formations pour les managers, les équipes financières, les équipes commerciales ou le personnel de terrain",
+      "Feuille de présence et attestation pour chaque participant"
+    ],
+    "deliverables": [
+      "Plan de formation validé avec vous avant la séance",
+      "Supports de formation adaptés à votre entreprise",
+      "Feuille de présence, attestations et évaluation de fin de formation"
+    ],
+    "audience": "Les entreprises et organisations qui veulent former plusieurs collaborateurs à la fois, dans leurs locaux et avec leurs propres exemples."
+  },
+  "image": "/assets/img/site/category-finance-performance.jpg"
+}

@@ -1,0 +1,46 @@
+{
+  "order": 39,
+  "category": "training",
+  "icon": "cap",
+  "en": {
+    "title": "Small-Group Workshops (5 to 10 participants)",
+    "short": "Small-group workshops",
+    "summary": "Hands-on workshops with 5 to 10 participants, where everyone works on real cases with the trainer's close support.",
+    "intro": "In a small group, every participant gets attention. Our workshops alternate short explanations and practical exercises: participants build their own figures, documents or tools during the session, and the group learns from each other's questions.",
+    "what": [
+      "Groups limited to 5 to 10 participants for real interaction",
+      "Practical exercises on a real project or on each participant's own business",
+      "Workshops on the business plan and forecast, budgeting, cash flow, pricing, dashboards or internal procedures",
+      "Individual feedback from the trainer during the session",
+      "One session or a series of sessions over several weeks",
+      "Certificate of attendance"
+    ],
+    "deliverables": [
+      "Work completed during the workshop (forecast, budget, dashboard…)",
+      "Templates and practical sheets",
+      "Certificate of attendance"
+    ],
+    "audience": "Entrepreneurs, managers and small teams who want to learn by doing, with close support from the trainer."
+  },
+  "fr": {
+    "title": "Ateliers en petits groupes (5 à 10 participants)",
+    "short": "Ateliers en petits groupes",
+    "summary": "Des ateliers pratiques de 5 à 10 participants, où chacun travaille sur des cas réels avec un accompagnement rapproché du formateur.",
+    "intro": "En petit groupe, chaque participant est suivi. Nos ateliers alternent courtes explications et exercices pratiques : les participants construisent leurs propres chiffres, documents ou outils pendant la séance, et le groupe apprend des questions de chacun.",
+    "what": [
+      "Groupes limités à 5 à 10 participants pour de vrais échanges",
+      "Exercices pratiques sur un projet réel ou sur l'entreprise de chaque participant",
+      "Ateliers sur le business plan et le prévisionnel, le budget, la trésorerie, la fixation des prix, les tableaux de bord ou les procédures internes",
+      "Retours individuels du formateur pendant la séance",
+      "Une séance ou un cycle de plusieurs séances sur quelques semaines",
+      "Attestation de participation"
+    ],
+    "deliverables": [
+      "Travaux réalisés pendant l'atelier (prévisionnel, budget, tableau de bord…)",
+      "Modèles et fiches pratiques",
+      "Attestation de participation"
+    ],
+    "audience": "Les entrepreneurs, managers et petites équipes qui veulent apprendre en pratiquant, avec un accompagnement rapproché du formateur."
+  },
+  "image": "/assets/img/site/service-training.jpg"
+}

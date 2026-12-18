@@ -1,0 +1,47 @@
+{
+  "order": 38,
+  "category": "training",
+  "icon": "cap",
+  "en": {
+    "title": "Seminars",
+    "short": "Seminars",
+    "summary": "Half-day or one-day seminars to introduce a key business or finance topic to a wider audience.",
+    "intro": "A seminar is the best way to give a large group the essentials of a topic in a short time. We explain the key ideas with simple language and real examples from African SMEs, and participants leave with practical tools they can use the next day.",
+    "what": [
+      "Half-day or full-day formats, in person or online",
+      "Topics such as the business plan and financial forecast, financing your project, reading your financial statements, cash management, pricing and SYSCOHADA basics",
+      "Real case studies from African SMEs, with figures in local currency",
+      "Questions and answers with the trainer",
+      "Seminars for incubators, associations, chambers of commerce, banks and companies that want to train their members or clients",
+      "Certificate of attendance for each participant"
+    ],
+    "deliverables": [
+      "Seminar slides and practical templates",
+      "Summary sheet of key points",
+      "Certificate of attendance"
+    ],
+    "audience": "Entrepreneurs, project owners, business owners and organisations (incubators, associations, banks, companies) that want to train a large group."
+  },
+  "fr": {
+    "title": "Séminaires",
+    "short": "Séminaires",
+    "summary": "Des séminaires d'une demi-journée ou d'une journée pour présenter un sujet clé de gestion ou de finance à un large public.",
+    "intro": "Le séminaire est le meilleur moyen de transmettre l'essentiel d'un sujet à un grand groupe en peu de temps. Nous expliquons les notions clés avec des mots simples et des exemples réels de PME africaines, et chaque participant repart avec des outils utilisables dès le lendemain.",
+    "what": [
+      "Formats d'une demi-journée ou d'une journée, en présentiel ou en ligne",
+      "Thèmes comme le business plan et le prévisionnel, le financement de son projet, la lecture des états financiers, la gestion de trésorerie, la fixation des prix et les bases du SYSCOHADA",
+      "Études de cas réels de PME africaines, avec des chiffres en monnaie locale",
+      "Questions-réponses avec le formateur",
+      "Séminaires pour les incubateurs, associations, chambres de commerce, banques et entreprises qui veulent former leurs membres ou leurs clients",
+      "Attestation de participation pour chaque participant"
+    ],
+    "deliverables": [
+      "Supports du séminaire et modèles pratiques",
+      "Fiche de synthèse des points clés",
+      "Attestation de participation"
+    ],
+    "audience": "Les entrepreneurs, porteurs de projet, dirigeants et structures (incubateurs, associations, banques, entreprises) qui veulent former un grand groupe."
+  },
+  "image": "/assets/img/team/rodney-formation.jpg",
+  "featured": true
+}
