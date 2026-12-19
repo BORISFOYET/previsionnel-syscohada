@@ -40,6 +40,18 @@
     {
       "name": "Electro-Tech",
       "logo": "/assets/img/clients/electro-tech.png"
+    },
+    {
+      "name": "Centrale des Achats & Prestations",
+      "logo": "/assets/img/clients/centrale-achats-prestations.png"
+    },
+    {
+      "name": "Terre Agrico",
+      "logo": "/assets/img/clients/terre-agrico.png"
+    },
+    {
+      "name": "DND Woodtech",
+      "logo": "/assets/img/clients/dnd-woodtech.png"
     }
   ]
 }
