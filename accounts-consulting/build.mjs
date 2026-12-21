@@ -391,7 +391,7 @@ for (const lang of LANGS) {
     lang, path: '/', title: '',
     jsonld: { '@context': 'https://schema.org', '@type': 'ProfessionalService', name: "ACCOUNT'S CONSULTING", url: config.url, email: config.email, telephone: config.phones.map((p) => p.display), slogan: L.tagline, description: L.description, image: `${config.url}/assets/img/og.jpg`, areaServed: ['Africa', 'Europe'], knowsAbout: categories.map((c) => c[lang].title), founder: { '@type': 'Person', name: 'Rodney Fotsing' }, address: { '@type': 'PostalAddress', streetAddress: 'Rue Drouot, Akwa', addressLocality: 'Douala', addressCountry: 'CM' }, sameAs: config.socials.map((s) => s.url), logo: `${config.url}/assets/img/symbol.png` },
     body: `
-<section class="hero"><div class="hero-bg" data-parallax="0.25"><img src="${pic(homeImages.hero, 'hero', PROVISIONAL.hero)}" alt="" fetchpriority="high"></div><div class="wrap hero-in">
+<section class="hero"><div class="hero-bg" data-parallax="0.25"><img src="${pic(homeImages.hero, 'hero', PROVISIONAL.hero)}" alt="" fetchpriority="high"><video class="hero-video" autoplay muted loop playsinline preload="auto" aria-hidden="true" poster="${pic(homeImages.hero, 'hero', PROVISIONAL.hero)}"><source src="/assets/video/hero.mp4" type="video/mp4"></video></div><div class="wrap hero-in">
   <div class="hero-text">
     <p class="eyebrow light">${L.hero.eyebrow}</p>
     <h1>${L.hero.title}</h1>
