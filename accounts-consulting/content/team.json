@@ -41,6 +41,42 @@
           "Modélisation financière"
         ]
       }
+    },
+    {
+      "name": "Boris Foyet",
+      "photo": "/assets/img/team/boris-foyet.jpg",
+      "en": {
+        "role": "Experienced Consultant",
+        "bio": ""
+      },
+      "fr": {
+        "role": "Consultant confirmé",
+        "bio": ""
+      }
+    },
+    {
+      "name": "Millere Ndame",
+      "photo": "/assets/img/team/millere-ndame.jpg",
+      "en": {
+        "role": "Senior Consultant",
+        "bio": ""
+      },
+      "fr": {
+        "role": "Consultant senior",
+        "bio": ""
+      }
+    },
+    {
+      "name": "Delorence Achetkuegnigni",
+      "photo": "/assets/img/team/delorence-achetkuegnigni.jpg",
+      "en": {
+        "role": "Associate",
+        "bio": ""
+      },
+      "fr": {
+        "role": "Collaboratrice",
+        "bio": ""
+      }
     }
   ]
 }

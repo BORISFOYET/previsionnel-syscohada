@@ -571,7 +571,7 @@ ${ctaBand(lang)}`,
   <div class="team-grid">${team.map((m) => `
   <article class="member">
     <div class="photo">${m.photo ? `<img src="${ver(m.photo)}" alt="${esc(m.name)}" loading="lazy">` : `<div class="ph"><span>${m.name.split(' ').map((w) => w[0]).join('')}</span><small>${L.photoSoon}</small></div>`}</div>
-    <div><h3>${esc(m.name)}</h3><p class="role">${esc(m[lang].role)}</p><p>${esc(m[lang].bio)}</p></div>
+    <div><h3>${esc(m.name)}</h3><p class="role">${esc(m[lang].role)}</p>${m[lang].bio ? `<p>${esc(m[lang].bio)}</p>` : ""}</div>
   </article>`).join('')}</div>
 </div></section>
 ${clientsBlock(lang)}
