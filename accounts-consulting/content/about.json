@@ -4,27 +4,42 @@
     "story_title": "Our story",
     "story": [
       "ACCOUNT'S was founded in Douala, Cameroon, with a simple conviction: entrepreneurs deserve the same quality of advice as large corporations, adapted to their size and their realities.",
-      "Working between Africa and Europe, we support local entrepreneurs, growing SMEs and members of the diaspora who invest at home. We combine consulting, hands-on training and digital tools built from our own practice."
+      "Working between Africa and Europe, we support African entrepreneurs, growing SMEs and established companies, as well as members of the diaspora who invest at home. We combine consulting, hands-on training and digital tools built from our own practice."
     ],
     "mission_title": "Our mission",
     "mission": "Help every client structure their company, secure financing and grow with confidence.",
+    "missions_title": "Our missions",
+    "missions": [
+      {
+        "title": "Restore confidence",
+        "text": "Give African entrepreneurs, local companies and diaspora investors the confidence and assurance they need to invest and grow their business in Africa."
+      },
+      {
+        "title": "Guarantee traceability",
+        "text": "Give owners and investors, whether on site or abroad, clear and reliable visibility over their business, their figures and the use of their funds."
+      },
+      {
+        "title": "Boost growth",
+        "text": "Accelerate the development of African companies and entrepreneurs while lightening their administrative and financial workload."
+      }
+    ],
     "values_title": "Our values",
     "values": [
       {
-        "title": "Rigour",
-        "text": "Reliable numbers and honest advice, even when the answer is not the one expected."
+        "title": "Trust",
+        "text": "We build relationships of trust with our clients and within our teams, through transparency and a collaborative approach."
       },
       {
-        "title": "Proximity",
-        "text": "We listen, we explain, and we stay available."
+        "title": "Accuracy",
+        "text": "Meticulous precision and rigorous compliance with standards, for reliable results our clients can act on."
       },
       {
-        "title": "Impact",
-        "text": "We measure our work by our clients' results."
+        "title": "Collaboration",
+        "text": "A diverse team that combines its skills and communicates openly, internally and with every client."
       },
       {
-        "title": "Integrity",
-        "text": "Confidentiality and transparency in every engagement."
+        "title": "Real impact",
+        "text": "Concrete solutions to our clients' real needs, turning their ambitions into actions that create lasting value."
       }
     ],
     "team_title": "Our team",
@@ -35,27 +50,42 @@
     "story_title": "Notre histoire",
     "story": [
       "ACCOUNT'S est né à Douala, au Cameroun, d'une conviction simple : les entrepreneurs méritent la même qualité de conseil que les grands groupes, adaptée à leur taille et à leurs réalités.",
-      "Entre l'Afrique et l'Europe, nous accompagnons des entrepreneurs locaux, des PME en croissance et des membres de la diaspora qui investissent au pays. Nous associons conseil, formation pratique et outils numériques issus de notre propre pratique."
+      "Entre l'Afrique et l'Europe, nous accompagnons les entrepreneurs africains, les PME en croissance et les entreprises établies, ainsi que les membres de la diaspora qui investissent au pays. Nous associons conseil, formation pratique et outils numériques issus de notre propre pratique."
     ],
     "mission_title": "Notre mission",
     "mission": "Aider chaque client à structurer son entreprise, obtenir ses financements et grandir en confiance.",
+    "missions_title": "Nos missions",
+    "missions": [
+      {
+        "title": "Redonner confiance",
+        "text": "Redonner confiance et assurance aux entrepreneurs africains, aux entreprises locales et aux investisseurs de la diaspora qui veulent investir et développer leur activité en Afrique."
+      },
+      {
+        "title": "Garantir la traçabilité",
+        "text": "Offrir aux dirigeants et aux investisseurs, sur place ou à l'étranger, une vision claire et fiable de leur activité, de leurs chiffres et de l'usage de leurs fonds."
+      },
+      {
+        "title": "Booster la croissance",
+        "text": "Accélérer le développement des entreprises et des entrepreneurs africains tout en allégeant leur charge de travail administrative et financière."
+      }
+    ],
     "values_title": "Nos valeurs",
     "values": [
       {
-        "title": "Rigueur",
-        "text": "Des chiffres fiables et des conseils honnêtes, même quand la réponse n'est pas celle attendue."
+        "title": "Confiance",
+        "text": "Nous bâtissons des relations de confiance avec nos clients et au sein de nos équipes, par la transparence et une approche collaborative."
       },
       {
-        "title": "Proximité",
-        "text": "Nous écoutons, nous expliquons et nous restons disponibles."
+        "title": "Exactitude",
+        "text": "Une précision méticuleuse et une conformité rigoureuse aux normes, pour des résultats fiables sur lesquels nos clients peuvent agir."
       },
       {
-        "title": "Impact",
-        "text": "Nous mesurons notre travail aux résultats de nos clients."
+        "title": "Collaboration",
+        "text": "Une équipe diversifiée qui conjugue ses compétences et communique en toute transparence, en interne comme avec chaque client."
       },
       {
-        "title": "Intégrité",
-        "text": "Confidentialité et transparence dans chaque mission."
+        "title": "Réalité",
+        "text": "Des solutions concrètes aux besoins réels de nos clients, pour transformer leurs ambitions en actions qui créent une vraie valeur."
       }
     ],
     "team_title": "Notre équipe",

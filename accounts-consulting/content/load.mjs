@@ -53,6 +53,7 @@ for (const lang of ['en', 'fr']) {
     steps: (H.steps || []).map((x) => [x.title, x.text]),
     methodTitle: H.method_title, methodText: H.method_text, band1: H.band1_text, band2: H.band2_text,
     about: { title: ui[lang].about.title, lead: A.lead, storyTitle: A.story_title, story: A.story || [], missionTitle: A.mission_title, mission: A.mission,
+      missionsTitle: A.missions_title, missions: (A.missions || []).map((x) => [x.title, x.text]),
       valuesTitle: A.values_title, values: (A.values || []).map((x) => [x.title, x.text]), teamTitle: A.team_title, teamText: A.team_text },
   };
 }

@@ -527,6 +527,20 @@ content:
       - name: mission
         label: Mission
         type: text
+      - name: missions_title
+        label: 'Titre : missions'
+        type: string
+      - name: missions
+        label: Missions
+        type: object
+        fields:
+        - name: title
+          label: Mission
+          type: string
+        - name: text
+          label: Texte
+          type: text
+        list: true
       - name: values_title
         label: 'Titre : valeurs'
         type: string
@@ -567,6 +581,20 @@ content:
       - name: mission
         label: Mission
         type: text
+      - name: missions_title
+        label: 'Titre : missions'
+        type: string
+      - name: missions
+        label: Missions
+        type: object
+        fields:
+        - name: title
+          label: Mission
+          type: string
+        - name: text
+          label: Texte
+          type: text
+        list: true
       - name: values_title
         label: 'Titre : valeurs'
         type: string

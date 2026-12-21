@@ -221,6 +221,7 @@ a.card:hover h3 { color: var(--violet); }
 /* About */
 .value { border-top: 2px solid var(--violet); padding-top: 20px; }
 .value p { color: var(--muted); }
+.value .num { font: 700 .9rem var(--ui); color: var(--violet); display: block; margin-bottom: 10px; }
 .team-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 32px; }
 .member { display: grid; grid-template-columns: 200px 1fr; gap: 28px; align-items: start; }
 .member .photo { aspect-ratio: 4/5; border-radius: var(--radius); overflow: hidden; background: var(--violet-50); }
