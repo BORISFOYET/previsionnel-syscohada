@@ -73,15 +73,18 @@
         for (let k = 0; k < SLICES; k++) {
           const s = document.createElement('div');
           s.className = 'tg-slice' + (k === 0 ? ' first' : '') + (k === SLICES - 1 ? ' last' : '');
+          // Neighbouring strips overlap by 2px on each inner side so that the antialiased
+          // edges of the 3D facets never let the page show through as a thin white line.
+          const padL = k === 0 ? 0 : 2, padR = k === SLICES - 1 ? 0 : 2;
           Object.assign(s.style, {
-            left: u((aspect - share) / 2),
-            width: k === SLICES - 1 ? u(share) : `calc(${u(share)} + 1px)`,
+            left: `calc(${u((aspect - share) / 2)} - ${padL}px)`,
+            width: `calc(${u(share)} + ${padL + padR}px)`,
             height: u(1),
             transform: turn((aspect / 2 - (k + 0.5) * share) * unit),
           });
           const face = document.createElement('div');
           face.className = 'tg-face';
-          Object.assign(face.style, { left: u(-k * share), width: u(aspect), height: u(1), fontSize: u(0.068) });
+          Object.assign(face.style, { left: `calc(${u(-k * share)} + ${padL}px)`, width: u(aspect), height: u(1), fontSize: u(0.068) });
           face.innerHTML = '<img alt="" draggable="false"><span class="tg-label"></span>';
           s.appendChild(face);
           tile.appendChild(s);
