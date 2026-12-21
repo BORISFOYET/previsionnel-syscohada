@@ -47,11 +47,11 @@
       "photo": "/assets/img/team/boris-foyet.jpg",
       "en": {
         "role": "Experienced Consultant",
-        "bio": ""
+        "bio": "Boris supports entrepreneurs and SMEs with their start-up and growth projects: business plans, financial forecasts and funding applications. He turns each client's ambitions into clear figures and concrete action plans."
       },
       "fr": {
         "role": "Consultant confirmé",
-        "bio": ""
+        "bio": "Boris accompagne les entrepreneurs et les PME dans leurs projets de création et de développement : business plans, prévisionnels financiers et dossiers de financement. Il traduit les ambitions de chaque client en chiffres clairs et en plans d'action concrets."
       }
     },
     {
@@ -59,11 +59,11 @@
       "photo": "/assets/img/team/millere-ndame.jpg",
       "en": {
         "role": "Senior Consultant",
-        "bio": ""
+        "bio": "Millere leads consulting engagements with SMEs, from diagnosis to follow-up. He works on financial structuring, management control and organisation, helping business owners make decisions on solid ground."
       },
       "fr": {
         "role": "Consultant senior",
-        "bio": ""
+        "bio": "Millere pilote les missions de conseil auprès des PME, du diagnostic jusqu'au suivi. Il intervient en structuration financière, contrôle de gestion et organisation, pour aider les dirigeants à décider sur des bases solides."
       }
     },
     {
@@ -71,11 +71,11 @@
       "photo": "/assets/img/team/delorence-achetkuegnigni.jpg",
       "en": {
         "role": "Associate",
-        "bio": ""
+        "bio": "Delorence contributes to client engagements and case follow-up: gathering and analysing information, preparing documents and coordinating with the team. She makes sure every client is followed up with rigour and responsiveness."
       },
       "fr": {
         "role": "Collaboratrice",
-        "bio": ""
+        "bio": "Delorence participe à la réalisation des missions et au suivi des dossiers clients : collecte et analyse des informations, préparation des documents et coordination avec l'équipe. Elle veille à ce que chaque client soit suivi avec rigueur et réactivité."
       }
     }
   ]
