@@ -28,7 +28,7 @@ const PROVISIONAL = {
 };
 const featuredServices = services.filter((s) => s.featured);
 const svcImg = (s) => pic(s.image, `service-${s.slug}`, PROVISIONAL[s.slug] || 'professional-services');
-const CAT_FALLBACK = { 'strategy-growth': ['service-business-plan-financial-forecast', 'financial-services'], 'finance-performance': ['category-finance-performance', 'financial-services'], 'governance-risk-compliance': ['category-governance-risk-compliance', 'manufacturing-industry'], 'digital-finance': ['category-digital-finance', 'technology-digital'], training: ['service-training', 'education-training'] };
+const CAT_FALLBACK = { 'strategy-growth': ['category-strategy-growth', 'financial-services'], 'finance-performance': ['category-finance-performance', 'financial-services'], 'governance-risk-compliance': ['category-governance-risk-compliance', 'manufacturing-industry'], 'digital-finance': ['category-digital-finance', 'technology-digital'], training: ['category-training', 'education-training'] };
 const catImg = (c) => pic(c.image, ...(CAT_FALLBACK[c.slug] || [`category-${c.slug}`, 'professional-services']));
 const catOf = (s) => categories.find((c) => c.slug === s.category);
 const insImg = (a) => pic(a.image, `insight-${a.slug}`, PROVISIONAL[a.slug] || 'professional-services');
