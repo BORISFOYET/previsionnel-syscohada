@@ -564,10 +564,13 @@ ${ctaBand(lang)}`,
   <div class="prose"><h2>${A.storyTitle}</h2>${A.story.map((p) => `<p>${p}</p>`).join('')}</div>
   <aside class="side-box mission"><img class="mission-img" src="${ver('/assets/img/team/equipe-accounts.jpg')}" alt="ACCOUNT'S team" loading="lazy"><p class="eyebrow">${A.missionTitle}</p><p class="quote">${A.mission}</p></aside>
 </div></section>
-<section class="section alt"><div class="wrap"><div class="sec-head"><h2>${A.valuesTitle}</h2></div>
-  <div class="grid g4">${A.values.map(([h, p]) => `<div class="value"><h3>${h}</h3><p>${p}</p></div>`).join('')}</div>
+${A.missions && A.missions.length ? `<section class="section alt"><div class="wrap"><div class="sec-head"><h2>${A.missionsTitle}</h2></div>
+  <div class="grid g3">${A.missions.map(([h, p], i) => `<div class="value mission-item"><span class="num">${String(i + 1).padStart(2, '0')}</span><h3>${h}</h3><p>${p}</p></div>`).join('')}</div>
+</div></section>` : ''}
+<section class="section"><div class="wrap"><div class="sec-head"><h2>${A.valuesTitle}</h2></div>
+  <div class="grid g4">${A.values.map(([h, p], i) => `<div class="value"><span class="num">${String(i + 1).padStart(2, '0')}</span><h3>${h}</h3><p>${p}</p></div>`).join('')}</div>
 </div></section>
-<section class="section"><div class="wrap"><div class="sec-head"><h2>${A.teamTitle}</h2><p>${A.teamText}</p></div>
+<section class="section alt"><div class="wrap"><div class="sec-head"><h2>${A.teamTitle}</h2><p>${A.teamText}</p></div>
   <div class="team-grid">${team.map((m) => `
   <article class="member">
     <div class="photo">${m.photo ? `<img src="${ver(m.photo)}" alt="${esc(m.name)}" loading="lazy">` : `<div class="ph"><span>${m.name.split(' ').map((w) => w[0]).join('')}</span><small>${L.photoSoon}</small></div>`}</div>
