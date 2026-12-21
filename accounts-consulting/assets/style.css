@@ -429,7 +429,7 @@ a.card:hover .card-img img { transform: scale(1.05); }
 .founder-text .role { color: var(--violet); font-weight: 600; margin-top: -.4em; }
 .founder-text p { color: var(--muted); }
 .founder-text .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-.mission-img { width: 100%; aspect-ratio: 4/3; object-fit: cover; object-position: 30% 30%; border-radius: var(--radius); margin-bottom: 24px; display: block; }
+.mission-img { width: 100%; aspect-ratio: 3/2; object-fit: cover; object-position: 50% 40%; border-radius: var(--radius); margin-bottom: 24px; display: block; }
 .book-who { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .book-who img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; }
 .book-who strong { display: block; font-size: .95rem; }

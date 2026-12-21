@@ -562,7 +562,7 @@ ${ctaBand(lang)}`,
     body: `${pageHead('', A.title, A.lead, crumbs(lang, [['ACCOUNT\'S', '/'], [A.title]]))}
 <section class="section"><div class="wrap two-col">
   <div class="prose"><h2>${A.storyTitle}</h2>${A.story.map((p) => `<p>${p}</p>`).join('')}</div>
-  <aside class="side-box mission"><img class="mission-img" src="${ver('/assets/img/team/rodney-bureau.jpg')}" alt="Rodney Fotsing" loading="lazy"><p class="eyebrow">${A.missionTitle}</p><p class="quote">${A.mission}</p></aside>
+  <aside class="side-box mission"><img class="mission-img" src="${ver('/assets/img/team/equipe-accounts.jpg')}" alt="ACCOUNT'S team" loading="lazy"><p class="eyebrow">${A.missionTitle}</p><p class="quote">${A.mission}</p></aside>
 </div></section>
 <section class="section alt"><div class="wrap"><div class="sec-head"><h2>${A.valuesTitle}</h2></div>
   <div class="grid g4">${A.values.map(([h, p]) => `<div class="value"><h3>${h}</h3><p>${p}</p></div>`).join('')}</div>
