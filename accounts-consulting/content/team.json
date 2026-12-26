@@ -4,7 +4,7 @@
       "name": "Rodney Fotsing",
       "photo": "/assets/img/team/rodney-equipe.jpg",
       "en": {
-        "role": "Consultant, founder",
+        "role": "Managing Partner, Founder",
         "bio": "A graduate of leading French business schools and a chartered accountant in the final stage of qualification, Rodney has launched two companies in Cameroon from France. This experience shapes how ACCOUNT'S CONSULTING supports entrepreneurs: practical, rigorous and focused on results.",
         "background": "His career spans financial audit at KPMG France, internal audit at Crédit Agricole de Champagne-Bourgogne and accounting work at RYDGE Conseil and AUDIFEC Conseil in Paris, after several years with an audit firm in Cameroon (FIDEXCA Consulting). He has worked for SMEs, property groups and subsidiaries of American groups, and now puts this experience at the service of entrepreneurs in Africa and in the diaspora.",
         "quote": "I see myself as a fertiliser for entrepreneurship.",
@@ -23,7 +23,7 @@
         ]
       },
       "fr": {
-        "role": "Consultant, fondateur",
+        "role": "Managing Partner, fondateur",
         "bio": "Diplômé de grandes écoles de commerce françaises et expert-comptable mémorialiste, Rodney a lancé deux entreprises au Cameroun depuis la France. Cette expérience inspire la façon dont ACCOUNT'S CONSULTING accompagne les entrepreneurs : concrète, rigoureuse et orientée résultats.",
         "background": "Son parcours couvre l'audit financier chez KPMG France, l'audit interne au Crédit Agricole de Champagne-Bourgogne et l'expertise comptable chez RYDGE Conseil et AUDIFEC Conseil à Paris, après plusieurs années en cabinet d'audit au Cameroun (FIDEXCA Consulting). Il a travaillé pour des PME, des groupes immobiliers et des filiales de groupes américains, et met aujourd'hui cette expérience au service des entrepreneurs d'Afrique et de la diaspora.",
         "quote": "Je me considère comme un engrais pour l'entrepreneuriat.",
@@ -46,11 +46,11 @@
       "name": "Boris Foyet",
       "photo": "/assets/img/team/boris-foyet.jpg",
       "en": {
-        "role": "Experienced Consultant",
+        "role": "Consultant",
         "bio": "Boris supports entrepreneurs and SMEs with their start-up and growth projects: business plans, financial forecasts and funding applications. He turns each client's ambitions into clear figures and concrete action plans."
       },
       "fr": {
-        "role": "Consultant confirmé",
+        "role": "Consultant",
         "bio": "Boris accompagne les entrepreneurs et les PME dans leurs projets de création et de développement : business plans, prévisionnels financiers et dossiers de financement. Il traduit les ambitions de chaque client en chiffres clairs et en plans d'action concrets."
       }
     },
