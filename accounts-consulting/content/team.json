@@ -67,6 +67,18 @@
       }
     },
     {
+      "name": "Silvain Ngimut",
+      "photo": "",
+      "en": {
+        "role": "Senior Consultant",
+        "bio": "Silvain leads engagements with SMEs and growing companies, from initial diagnosis to implementation. Areas of focus include financial analysis, internal organisation and performance management, giving business owners reliable foundations for their decisions."
+      },
+      "fr": {
+        "role": "Consultant senior",
+        "bio": "Silvain conduit les missions auprès des PME et des entreprises en croissance, du diagnostic initial à la mise en œuvre. Domaines d'intervention : analyse financière, organisation interne et pilotage de la performance, pour donner aux dirigeants des bases fiables pour décider."
+      }
+    },
+    {
       "name": "Delorence Achetkuegnigni",
       "photo": "/assets/img/team/delorence-achetkuegnigni.jpg",
       "en": {
@@ -76,6 +88,18 @@
       "fr": {
         "role": "Collaboratrice",
         "bio": "Delorence participe à la réalisation des missions et au suivi des dossiers clients : collecte et analyse des informations, préparation des documents et coordination avec l'équipe. Elle veille à ce que chaque client soit suivi avec rigueur et réactivité."
+      }
+    },
+    {
+      "name": "Leona Kamdem",
+      "photo": "",
+      "en": {
+        "role": "Associate",
+        "bio": "Leona supports the team on client engagements: preparing files, financial and administrative analysis, and day-to-day client follow-up, so that every request gets a clear and timely answer."
+      },
+      "fr": {
+        "role": "Associate",
+        "bio": "Leona appuie l'équipe dans la conduite des missions : préparation des dossiers, analyses financières et administratives, suivi quotidien des clients, pour que chaque demande reçoive une réponse claire et rapide."
       }
     }
   ]
