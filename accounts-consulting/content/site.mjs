@@ -44,7 +44,7 @@ export const ui = {
     notFound: { title: 'Page not found', text: 'The page you are looking for does not exist or has moved.', back: 'Back to home' },
     published: 'Published', photoSoon: 'Photo coming soon',
     taxiTitle: ['From first call', 'to <em>take-off.</em>'],
-    founder: { eyebrow: 'Your consultant', title: 'Meet Rodney Fotsing', cta: 'About us', role: 'Consultant, founder', expertise: 'Areas of expertise' },
+    founder: { eyebrow: 'Your consultant', title: 'Meet Rodney Fotsing', cta: 'About us', role: 'Managing Partner, Founder', expertise: 'Areas of expertise' },
   },
   fr: {
     lang: 'fr', locale: 'fr_FR', otherLang: 'English',
@@ -90,6 +90,6 @@ export const ui = {
     notFound: { title: 'Page introuvable', text: 'La page que vous cherchez n\'existe pas ou a été déplacée.', back: 'Retour à l\'accueil' },
     published: 'Publié le', photoSoon: 'Photo à venir',
     taxiTitle: ['Du premier échange', 'au <em>décollage.</em>'],
-    founder: { eyebrow: 'Votre consultant', title: 'Rencontrez Rodney Fotsing', cta: 'À propos', role: 'Consultant, fondateur', expertise: "Domaines d'expertise" },
+    founder: { eyebrow: 'Votre consultant', title: 'Rencontrez Rodney Fotsing', cta: 'À propos', role: 'Managing Partner, fondateur', expertise: "Domaines d'expertise" },
   },
 };
