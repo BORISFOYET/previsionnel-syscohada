@@ -44,8 +44,8 @@ def rendu(videos, titre, sous_titre):
         corps += f"""<div class='video'><div class='meta'>Vidéo {i} · publication le {date_fr(v['date'])} · {html.escape(v['lieu'])} · environ {v['duree_s']//60} min {v['duree_s']%60:02d}</div>
         <h2>{html.escape(v['titre'])}</h2>{tags}
         <h3>1. Hook</h3><div class='hook'>{para(v['hook'])}</div>
-        <h3>2. Présentation</h3>{para(v['presentation'])}
-        <h3>3. Problème</h3>{para(v['probleme'])}
+        <h3>2. Problème</h3>{para(v['probleme'])}
+        <h3>3. Présentation</h3>{para(v['presentation'])}
         <h3>4. Solution</h3>{para(v['solution'])}
         <h3>5. Appel à l'action</h3>{para(v['cta'])}
         <h3>Textes à l'écran (montage)</h3><div class='ecran'>{para(v['ecran'])}</div></div>"""

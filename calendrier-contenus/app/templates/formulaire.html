@@ -2,7 +2,7 @@
 {% block titre %}{{ 'Nouvelle vidéo' if nouveau else 'Modifier' }}{% endblock %}
 {% block corps %}
 <div class="titre-page"><div><h1>{{ 'Nouvelle vidéo' if nouveau else 'Modifier la vidéo' }}</h1>
-<p class="sous">Structure : hook, présentation, problème, solution, appel à l'action. Une idée par ligne.</p></div></div>
+<p class="sous">Structure : hook, problème, présentation, solution, appel à l'action. Une idée par ligne.</p></div></div>
 {% if request.query_params.get('erreur') %}<div class="note erreur">Pour supprimer, tapez SUPPRIMER en majuscules.</div>{% endif %}
 <form method="post" class="carte formulaire">
   <div class="champs-3">
@@ -18,8 +18,8 @@
   </div>
   <label>Produit mentionné<select name="produit">{% for p, lib in LISTE_PRODUITS %}<option value="{{ p }}" {{ 'selected' if v.produit == p }}>{{ lib }}</option>{% endfor %}</select></label>
   <label>1. Hook<textarea name="hook" rows="3">{{ v.hook }}</textarea></label>
-  <label>2. Présentation<textarea name="presentation" rows="3">{{ v.presentation }}</textarea></label>
-  <label>3. Problème<textarea name="probleme" rows="8">{{ v.probleme }}</textarea></label>
+  <label>2. Problème<textarea name="probleme" rows="8">{{ v.probleme }}</textarea></label>
+  <label>3. Présentation<textarea name="presentation" rows="3">{{ v.presentation }}</textarea></label>
   <label>4. Solution<textarea name="solution" rows="12">{{ v.solution }}</textarea></label>
   <label>5. Appel à l'action<textarea name="cta" rows="3">{{ v.cta }}</textarea></label>
   <label>Textes à l'écran (un par ligne)<textarea name="ecran" rows="6">{{ v.ecran }}</textarea></label>
