@@ -51,6 +51,10 @@ societes = Table('societes', meta, _id(),
                  Column('remise_max_employe', Float, default=0),       # % ; au-delà, validation du gérant
                  Column('seuil_justificatif', Integer, default=0),     # photo du reçu exigée à partir de ce montant
                  Column('seuil_validation', Integer, default=0),       # dépense d'un employé validée par le gérant à partir de ce montant
+                 # option « Atelier » : achats, fabrication, lieux de stock, dépôt-vente
+                 Column('atelier', Boolean, default=False),
+                 Column('reception_separee', Boolean, default=True),   # l'acheteur ne réceptionne pas sa propre commande
+                 Column('cout_horaire', Integer, default=0),           # main-d'œuvre, quand un modèle n'a pas de prix à la pièce
                  Column('cree_le', DateTime, server_default=func.now()),
                  Column('expire_le', Date, nullable=False))
 
@@ -82,6 +86,17 @@ articles = Table('articles', meta, _id(), _soc(),
                  Column('stock', Float, nullable=False, default=0),
                  Column('cump', Float, nullable=False, default=0),             # coût unitaire moyen pondéré
                  Column('seuil_alerte', Float, nullable=False, default=0),
+                 Column('seuil_max', Float, default=0),                        # stock visé lors d'un réapprovisionnement
+                 Column('nature', String(12), default='marchandise'),          # voir metier.NATURES
+                 Column('unite_achat', String(30), default=''),                # rouleau, carton… vide = unité de stock
+                 Column('coef_achat', Float, default=1),                       # unités de stock dans une unité d'achat
+                 Column('code', String(40), default=''),                       # code-barres ou QR ; vide = code du kit
+                 Column('modele_id', Integer),                                 # variante : article « modèle » d'origine
+                 Column('est_modele', Boolean, default=False),                 # a des variantes : ne se vend pas lui-même
+                 Column('taille', String(30), default=''),
+                 Column('couleur', String(40), default=''),
+                 Column('prix_solde', Integer, default=0),                     # HT ; 0 = pas de solde
+                 Column('solde_fin', Date),
                  Column('actif', Boolean, default=True))
 
 documents = Table('documents', meta, _id(), _soc(),
@@ -102,6 +117,8 @@ documents = Table('documents', meta, _id(), _soc(),
                   Column('comptoir', Boolean, default=False),
                   Column('canal', String(20), default='boutique'),
                   Column('livreur', String(120), default=''),
+                  Column('lieu_id', Integer),                     # lieu d'où sort le stock ; vide = lieu principal
+                  Column('commission', Integer, default=0),       # dépôt-vente : part TTC gardée par le partenaire
                   Column('cree_par', Integer),
                   Column('cree_le', DateTime, server_default=func.now()),
                   UniqueConstraint('societe_id', 'type', 'numero', name='uq_numero'))
@@ -135,6 +152,7 @@ tresorerie = Table('tresorerie', meta, _id(), _soc(),
                    Column('annule', Boolean, default=False),
                    Column('recu', String(20)),                    # n° de reçu client (R-2026-0001)
                    Column('justificatif', Text),                  # photo du reçu (data URI JPEG/PNG)
+                   Column('achat_id', Integer),                   # commande fournisseur réglée
                    Column('cree_le', DateTime, server_default=func.now()),
                    UniqueConstraint('societe_id', 'numero', name='uq_piece'))
 
@@ -150,11 +168,12 @@ clotures = Table('clotures', meta, _id(), _soc(),
 stock_mvts = Table('stock_mvts', meta, _id(), _soc(),
                    Column('article_id', Integer, ForeignKey('articles.id'), nullable=False, index=True),
                    Column('date', Date, nullable=False),
-                   Column('type', String(12), nullable=False),    # entree | sortie | inventaire | retour | offert
+                   Column('type', String(12), nullable=False),    # voir metier.TYPES_MVT
                    Column('quantite', Float, nullable=False),     # signée : + entrée, - sortie
                    Column('cout_unitaire', Float, default=0),
                    Column('libelle', String(300), default=''),
                    Column('document_id', Integer),
+                   Column('lieu_id', Integer),                    # vide = lieu principal
                    Column('utilisateur_id', Integer),
                    Column('cree_le', DateTime, server_default=func.now()))
 
@@ -210,6 +229,133 @@ notif_reglages = Table('notif_reglages', meta,
                        Column('depenses', Boolean, default=True),
                        Column('ecarts', Boolean, default=True),
                        Column('miennes', Boolean, default=False))
+
+
+# ---------------------------------------------------------------- option « Atelier »
+def _article(nom='article_id'):
+    return Column(nom, Integer, ForeignKey('articles.id'), nullable=False, index=True)
+
+
+def _cree():
+    return Column('cree_le', DateTime, server_default=func.now())
+
+
+# articles.stock reste le total. stock_lieux ne tient que les lieux secondaires : le lieu principal a le reste,
+# si bien qu'une société sans l'option n'a rien à y inscrire.
+lieux = Table('lieux', meta, _id(), _soc(),
+              Column('nom', String(120), nullable=False),
+              Column('type', String(12), nullable=False),        # magasin | atelier | showroom | depot (partenaire) | defectueux
+              Column('principal', Boolean, default=False),
+              Column('responsable', String(120), default=''),
+              Column('telephone', String(60), default=''),
+              Column('commission', Float, default=0),            # % gardé par le partenaire (dépôt-vente)
+              Column('client_id', Integer),                      # client facturé pour les ventes du dépôt
+              Column('actif', Boolean, default=True))
+
+stock_lieux = Table('stock_lieux', meta, _id(), _soc(), _article(),
+                    Column('lieu_id', Integer, ForeignKey('lieux.id'), nullable=False),
+                    Column('quantite', Float, nullable=False, default=0),
+                    UniqueConstraint('article_id', 'lieu_id', name='uq_stock_lieu'))
+
+transferts = Table('transferts', meta, _id(), _soc(),
+                   Column('numero', String(40)), Column('date', Date, nullable=False),
+                   Column('de_id', Integer, ForeignKey('lieux.id'), nullable=False),
+                   Column('vers_id', Integer, ForeignKey('lieux.id'), nullable=False),
+                   Column('note', String(500), default=''),
+                   Column('utilisateur_id', Integer), _cree(),
+                   UniqueConstraint('societe_id', 'numero', name='uq_transfert'))
+transfert_lignes = Table('transfert_lignes', meta, _id(), _soc(),
+                         Column('transfert_id', Integer, ForeignKey('transferts.id', ondelete='CASCADE'), nullable=False, index=True),
+                         _article(), Column('quantite', Float, nullable=False))
+
+fournisseurs = Table('fournisseurs', meta, _id(), _soc(),
+                     Column('nom', String(200), nullable=False),
+                     Column('telephone', String(60), default=''),
+                     Column('email', String(160), default=''),
+                     Column('adresse', String(300), default=''),
+                     Column('niu', String(80), default=''),
+                     Column('note', String(500), default=''),
+                     Column('actif', Boolean, default=True))
+
+# chaque prix proposé ou commandé reste : c'est l'historique qui permet de comparer
+prix_fournisseurs = Table('prix_fournisseurs', meta, _id(), _soc(),
+                          Column('fournisseur_id', Integer, ForeignKey('fournisseurs.id'), nullable=False, index=True),
+                          _article(), Column('date', Date, nullable=False),
+                          Column('prix', Integer, nullable=False),              # HT, par unité d'achat
+                          Column('source', String(40), default=''), _cree())
+
+achats = Table('achats', meta, _id(), _soc(),
+               Column('numero', String(40)), Column('date', Date, nullable=False), Column('date_prevue', Date),
+               Column('fournisseur_id', Integer, ForeignKey('fournisseurs.id'), nullable=False),
+               Column('statut', String(12), nullable=False),     # a_valider | commande | partielle | recue | close | annulee
+               Column('lieu_id', Integer),                       # lieu de réception ; vide = principal
+               Column('tva', Float, default=0),                  # taux facturé par le fournisseur
+               Column('total_ttc', Integer, default=0),          # commandé
+               Column('recu_ttc', Integer, default=0),           # accepté à la réception : c'est ce qui est dû
+               Column('recu_tva', Integer, default=0),
+               Column('paye', Integer, default=0),
+               Column('nb_receptions', Integer, default=0),
+               Column('note', String(1000), default=''),
+               Column('cree_par', Integer), _cree(),
+               UniqueConstraint('societe_id', 'numero', name='uq_achat'))
+achat_lignes = Table('achat_lignes', meta, _id(), _soc(),
+                     Column('achat_id', Integer, ForeignKey('achats.id', ondelete='CASCADE'), nullable=False, index=True),
+                     _article(), Column('quantite', Float, nullable=False),     # en unités d'achat
+                     Column('unite', String(30), default=''), Column('coef', Float, default=1),
+                     Column('prix', Integer, nullable=False),                  # HT par unité d'achat
+                     Column('recu', Float, default=0), Column('refuse', Float, default=0))
+receptions = Table('receptions', meta, _id(), _soc(),
+                   Column('numero', String(40)), Column('date', Date, nullable=False),
+                   Column('achat_id', Integer, ForeignKey('achats.id', ondelete='CASCADE'), nullable=False, index=True),
+                   Column('note', String(500), default=''),
+                   Column('utilisateur_id', Integer), _cree(),
+                   UniqueConstraint('societe_id', 'numero', name='uq_reception'))
+reception_lignes = Table('reception_lignes', meta, _id(), _soc(),
+                         Column('reception_id', Integer, ForeignKey('receptions.id', ondelete='CASCADE'), nullable=False, index=True),
+                         Column('achat_ligne_id', Integer, ForeignKey('achat_lignes.id', ondelete='CASCADE'), nullable=False),
+                         Column('attendu', Float, nullable=False),
+                         Column('recu', Float, nullable=False), Column('refuse', Float, default=0))
+
+# fiche technique : ce qu'il faut pour fabriquer une pièce
+fiches = Table('fiches', meta, _id(), _soc(), _article(),
+               Column('minutes', Integer, default=0),
+               Column('main_oeuvre', Integer, default=0),        # prix à la pièce ; 0 = minutes x coût horaire
+               Column('autres', Integer, default=0),             # broderie, livraison, sous-traitance…
+               Column('note', String(1000), default=''),
+               UniqueConstraint('article_id', name='uq_fiche'))
+fiche_lignes = Table('fiche_lignes', meta, _id(), _soc(),
+                     Column('fiche_id', Integer, ForeignKey('fiches.id', ondelete='CASCADE'), nullable=False, index=True),
+                     _article(), Column('quantite', Float, nullable=False))
+
+artisans = Table('artisans', meta, _id(), _soc(),
+                 Column('nom', String(120), nullable=False),
+                 Column('telephone', String(60), default=''),
+                 Column('metier', String(80), default=''),
+                 Column('actif', Boolean, default=True))
+
+ordres = Table('ordres', meta, _id(), _soc(),
+               Column('numero', String(40)), Column('date', Date, nullable=False), Column('date_limite', Date),
+               _article(), Column('quantite', Float, nullable=False),
+               Column('document_id', Integer),                   # commande client d'origine
+               Column('artisan_id', Integer, ForeignKey('artisans.id')),
+               Column('statut', String(12), nullable=False),     # prevu | en_cours | termine | annule
+               Column('lieu_id', Integer),                       # d'où sortent les matières ; vide = principal
+               Column('lieu_entree_id', Integer),                # où entrent les pièces finies ; vide = principal
+               Column('produit', Float, default=0), Column('rebuts', Float, default=0),
+               Column('minutes', Integer, default=0),            # temps prévu pour tout l'ordre
+               Column('main_oeuvre', Integer, default=0),        # par pièce
+               Column('autres', Integer, default=0),             # par pièce
+               Column('cout_total', Integer, default=0),
+               Column('termine_le', Date),
+               Column('note', String(1000), default=''),
+               Column('cree_par', Integer), _cree(),
+               UniqueConstraint('societe_id', 'numero', name='uq_ordre'))
+ordre_lignes = Table('ordre_lignes', meta, _id(), _soc(),
+                     Column('ordre_id', Integer, ForeignKey('ordres.id', ondelete='CASCADE'), nullable=False, index=True),
+                     _article(), Column('prevu', Float, nullable=False),
+                     Column('utilise', Float, default=0),
+                     Column('chutes', Float, default=0),         # part perdue de la quantité utilisée
+                     Column('cout_unitaire', Float, default=0))
 
 Index('ix_doc_soc_type', documents.c.societe_id, documents.c.type, documents.c.date)
 Index('ix_treso_soc_date', tresorerie.c.societe_id, tresorerie.c.date)

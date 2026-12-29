@@ -12,6 +12,7 @@
     <div><label for="date">Date</label><input id="date" name="date" type="date" value="{{ doc.date }}" required></div>
     <div><label for="echeance">{{ {'devis': 'Valable jusqu’au', 'commande': 'Date promise au client'}.get(doc.type, 'Échéance de paiement') }}</label><input id="echeance" name="echeance" type="date" value="{{ doc.echeance or '' }}" {{ 'required' if doc.type == 'commande' }}></div>
     {% if doc.type != 'devis' %}<div><label for="canal">Vendu via</label><select id="canal" name="canal">{% for k, v in CANAUX.items() %}<option value="{{ k }}" {{ 'selected' if doc.canal == k }}>{{ v }}</option>{% endfor %}</select></div>{% endif %}
+    {% if lieux|length > 1 and doc.type != 'devis' %}<div><label for="lieu_id">Sort du stock de</label><select id="lieu_id" name="lieu_id">{% for l in lieux %}<option value="{{ l.id }}" {{ 'selected' if doc.lieu_id == l.id }}>{{ l.nom }}</option>{% endfor %}</select></div>{% endif %}
   </div>
   <h3>Lignes</h3>
   <div id="lignes" class="lignes"></div>

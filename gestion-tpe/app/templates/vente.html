@@ -1,13 +1,16 @@
 {% extends 'base.html' %}
+{% from '_icones.html' import ic %}
 {% block titre %}Vente{% endblock %}
 {% block contenu %}
 <h1>Vente au comptoir</h1>
 <p class="sous">Touchez un article pour l'ajouter. La vente crée la facture, sort le stock et entre l'argent en caisse.</p>
 <div class="vente">
   <div class="carte">
-    <input id="recherche" placeholder="Rechercher un article…" aria-label="Rechercher un article">
+    <div class="cherche-scan"><input id="recherche" placeholder="Rechercher un article…" aria-label="Rechercher un article">{% if soc.atelier %}<button type="button" class="ajout" id="scanner">{{ ic('scan', 18) }}Scanner</button>{% endif %}</div>
+    {% if soc.atelier %}<div id="camera" hidden><video playsinline muted></video><p class="aide" id="camera-msg" role="status">Visez l'étiquette.</p><button type="button" class="ajout" id="camera-stop">Fermer</button></div>{% endif %}
     <div id="catalogue" class="tuiles">
-      {% for a in catalogue %}<button type="button" class="tuile" data-id="{{ a.id }}"><strong>{{ a.nom }}</strong><span>{{ (a.prix_vente + arrondi(a.prix_vente * a.tva))|m }} TTC</span>{% if a.type == 'produit' %}<small class="{{ 'bas' if a.stock <= a.seuil_alerte }}">Stock : {{ a.stock|q }}</small>{% endif %}</button>
+      {% for mid, nom in modeles.items() %}<button type="button" class="tuile" data-choix="{{ mid }}"><strong>{{ nom }}</strong><small>{{ catalogue|selectattr('modele_id', 'equalto', mid)|list|length }} tailles ou couleurs</small></button>{% endfor %}
+      {% for a in catalogue %}<button type="button" class="tuile" data-id="{{ a.id }}" {% if a.modele_id and a.modele_id in modeles %}data-modele="{{ a.modele_id }}" hidden{% endif %}><strong>{{ a.nom }}</strong><span>{{ (a.prix_vente + arrondi(a.prix_vente * a.tva))|m }} TTC{% if a.prix_vente != a.prix_normal %} <em class="solde">solde</em>{% endif %}</span>{% if a.type == 'produit' %}<small class="{{ 'bas' if a.stock <= a.seuil_alerte }}">Stock : {{ a.stock|q }}</small>{% endif %}</button>
       {% else %}<p class="vide">Aucun article. {% if u.role == 'gerant' %}<a href="/articles">Créer le catalogue</a>{% else %}Demandez au gérant de créer le catalogue.{% endif %}</p>{% endfor %}
     </div>
   </div>
@@ -18,6 +21,7 @@
     <label for="mode">Paiement</label>
     <div class="modes">{% for k, v in MODES.items() %}<label class="choix"><input type="radio" name="mode" value="{{ k }}" {{ 'checked' if loop.first }}> {{ v }}</label>{% endfor %}<label class="choix"><input type="radio" name="mode" value="{{ PERSO }}"> Numéro perso du gérant</label></div>
     <div><label for="canal">Vendu via</label><select id="canal" name="canal">{% for k, v in CANAUX.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+    {% if lieux|length > 1 %}<div><label for="lieu_id">Vendu depuis</label><select id="lieu_id" name="lieu_id">{% for l in lieux %}<option value="{{ l.id }}">{{ l.nom }}</option>{% endfor %}</select></div>{% endif %}
     <details id="plus"><summary class="lien">Remise ou livraison</summary>
       <div class="grille serree">
         <div><label for="remise">Remise %</label><input id="remise" name="remise" inputmode="decimal" placeholder="0"></div>
@@ -53,7 +57,7 @@ function rendre(){
     const ht = Math.round(a.prix * q * (1 - remise / 100)), ttc = ht + Math.round(ht * a.tva);
     total += ttc;
     const d = document.createElement('div'); d.className = 'ligne-panier';
-    d.innerHTML = `<input type="hidden" name="art" value="${id}"><span>${a.nom}</span>
+    d.innerHTML = `<input type="hidden" name="art" value="${id}"><span>${a.nom.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>
       <button type="button" class="pm" data-d="-1" aria-label="Moins">−</button>
       <input name="q" value="${q}" inputmode="decimal" aria-label="Quantité">
       <button type="button" class="pm" data-d="1" aria-label="Plus">+</button><strong>${fmt(ttc)}</strong>`;
@@ -68,9 +72,54 @@ function rendre(){
   document.getElementById('total').textContent = fmt(total);
   document.getElementById('valider').disabled = !panier.size;
 }
-document.querySelectorAll('.tuile').forEach(t => t.onclick = () => { const id = +t.dataset.id; panier.set(id, (panier.get(id) || 0) + 1); rendre(); });
+const ajouter = id => { panier.set(id, (panier.get(id) || 0) + 1); rendre(); };
+document.querySelectorAll('.tuile[data-id]').forEach(t => t.onclick = () => ajouter(+t.dataset.id));
 for (const id of ['remise', 'livraison']) document.getElementById(id).oninput = rendre;
-document.getElementById('recherche').oninput = e => { const s = e.target.value.toLowerCase(); document.querySelectorAll('.tuile').forEach(t => t.hidden = !t.textContent.toLowerCase().includes(s)); };
+// un modèle à variantes tient en une tuile ; la toucher montre ses tailles et couleurs
+const champ = document.getElementById('recherche');
+let modele = 0;
+function filtrer(){
+  const s = champ.value.trim().toLowerCase();
+  document.querySelectorAll('.tuile').forEach(t => { const v = t.dataset.modele;
+    t.hidden = modele ? v != modele && t.dataset.choix != modele : s ? !t.dataset.id || !t.textContent.toLowerCase().includes(s) : !!v; });
+}
+champ.oninput = () => { modele = 0; filtrer(); };
+document.querySelectorAll('.tuile[data-choix]').forEach(t => t.onclick = () => { modele = modele == t.dataset.choix ? 0 : t.dataset.choix; champ.value = ''; filtrer(); });
+// étiquette QR, code-barres ou douchette (qui tape le code puis Entrée)
+function parCode(c){ c = String(c).trim().toLowerCase(); return c && CAT.find(a => a.code.toLowerCase() === c); }
+champ.onkeydown = e => { if (e.key !== 'Enter') return; e.preventDefault(); const a = parCode(champ.value); if (a){ ajouter(a.id); champ.value = ''; filtrer(); } };
+const lieu = document.getElementById('lieu_id');
+if (lieu) lieu.onchange = () => CAT.forEach(a => { const p = document.querySelector(`.tuile[data-id="${a.id}"] small`), q = a.stocks[lieu.value] || 0;
+  if (p && a.type === 'produit'){ p.textContent = 'Stock : ' + String(q).replace('.', ','); p.className = q <= a.seuil ? 'bas' : ''; } });
+const scan = document.getElementById('scanner');
+if (scan){
+  const cam = document.getElementById('camera'), video = cam.querySelector('video'), msg = document.getElementById('camera-msg');
+  let flux = null, dernier = '', quand = 0;
+  const stop = () => { if (flux) flux.getTracks().forEach(t => t.stop()); flux = null; cam.hidden = true; };
+  const charger = () => window.jsQR ? Promise.resolve() : new Promise((ok, non) => { const s = document.createElement('script'); s.src = '/static/jsqr.js'; s.onload = ok; s.onerror = non; document.head.appendChild(s); });
+  function lu(code){
+    const encore = code === dernier && Date.now() - quand < 1500;
+    dernier = code; quand = Date.now();
+    if (encore) return;   // la même étiquette est restée devant la caméra : une seule pièce
+    const a = parCode(code);
+    if (a){ ajouter(a.id); msg.textContent = `Ajouté : ${a.nom}`; if (navigator.vibrate) navigator.vibrate(60); } else msg.textContent = `Code inconnu : ${code}`;
+  }
+  scan.onclick = async () => {
+    if (flux) return stop();
+    cam.hidden = false; msg.textContent = 'Ouverture de la caméra…';
+    try {
+      let lire = null;
+      if ('BarcodeDetector' in window){ try { const f = await BarcodeDetector.getSupportedFormats(); if (f.includes('qr_code')){ const d = new BarcodeDetector({formats: f}); lire = async () => (await d.detect(video)).map(x => x.rawValue)[0]; } } catch (e) {} }
+      if (!lire){ await charger(); const c = document.createElement('canvas'), x = c.getContext('2d', {willReadFrequently: true});
+        lire = async () => { const r = Math.min(1, 640 / video.videoWidth); c.width = video.videoWidth * r; c.height = video.videoHeight * r; x.drawImage(video, 0, 0, c.width, c.height); const q = jsQR(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height); return q && q.data; }; }
+      flux = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment'}});
+      video.srcObject = flux; await video.play(); msg.textContent = 'Visez l’étiquette. Pour une deuxième pièce, éloignez puis revenez.'; dernier = '';
+      const boucle = async () => { if (!flux) return; try { if (video.videoWidth){ const c = await lire(); if (c) lu(c); } } catch (e) {} setTimeout(boucle, 180); };
+      boucle();
+    } catch (e) { stop(); cam.hidden = false; msg.textContent = 'Caméra indisponible : autorisez-la dans les réglages du navigateur, ou tapez le code dans la recherche puis Entrée.'; }
+  };
+  document.getElementById('camera-stop').onclick = stop;
+}
 document.getElementById('panier').onsubmit = () => { document.getElementById('valider').disabled = true; };
 </script>
 {% endblock %}

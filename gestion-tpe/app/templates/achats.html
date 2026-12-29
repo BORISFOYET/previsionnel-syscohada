@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% from '_onglets.html' import onglets_achats %}
+{% block titre %}Achats{% endblock %}
+{% block contenu %}
+<div class="titre-actions"><h1>Achats</h1><a class="bouton" href="/achats/nouveau">Nouvelle commande</a></div>
+{{ onglets_achats(chemin, u.role == 'gerant') }}
+<div class="filtres">{% for k, v in [('', 'Toutes'), ('a_valider', 'À valider'), ('attendus', 'Livraison attendue'), ('a_payer', 'À payer')] %}<a href="/achats?statut={{ k }}" class="{{ 'actif' if statut == k }}">{{ v }}</a>{% endfor %}</div>
+<div class="carte defile"><table class="tableau">
+  <tr><th>N°</th><th>Fournisseur</th><th>Prévue le</th><th class="n">Commandé TTC</th>{% if u.role == 'gerant' %}<th class="n">Reste à payer</th>{% endif %}<th>État</th></tr>
+  {% for a in achats %}<tr><td><a href="/achats/{{ a.id }}">{{ a.numero }}</a><small>{{ a.date|d }}</small></td><td>{{ a.fournisseur }}</td>
+    <td>{{ a.date_prevue|d }}{% if a.date_prevue and a.date_prevue < aujourdhui and a.statut in ('commande', 'partielle') %}<small class="neg">en retard</small>{% endif %}</td>
+    <td class="n">{{ a.total_ttc|m }}</td>{% if u.role == 'gerant' %}<td class="n">{{ (a.recu_ttc - a.paye)|m if a.recu_ttc > a.paye else '' }}</td>{% endif %}<td><span class="pastille {{ 'ok' if a.statut == 'recue' else a.statut }}">{{ STATUTS[a.statut] }}</span></td></tr>
+  {% else %}<tr><td colspan="6" class="vide">{{ 'Rien à afficher.' if statut else 'Aucune commande. Commandez à un fournisseur, contrôlez la livraison, puis payez ce qui est vraiment arrivé.' }}</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

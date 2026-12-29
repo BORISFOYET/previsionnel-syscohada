@@ -42,4 +42,12 @@
   {% for m in c.sans_justificatif %}<tr><td>{{ m.date|d }}</td><td>{{ m.libelle }}<small>{{ m.par }}</small></td><td class="n">{{ m.montant|m }}</td></tr>
   {% else %}<tr><td colspan="3" class="vide">Rien à signaler.</td></tr>{% endfor %}</table>{% endif %}</div>
 </div>
+{% if ca %}<div class="deux">
+  <div class="carte defile"><h2>Livraisons des fournisseurs à revoir</h2><table class="tableau"><tr><th>Bon</th><th>Constat</th></tr>
+  {% for r in ca.receptions %}<tr><td><a href="/achats/{{ r.id }}">{{ r.numero }}</a><small>{{ r.date|d }}</small></td><td>{{ r.nom }} : {{ r.recu|q }} sur {{ r.attendu|q }}{% if r.refuse %}, {{ r.refuse|q }} refusé{% endif %}<small class="{{ 'neg' if r.meme }}">{{ 'Commandé et contrôlé par la même personne : ' if r.meme }}{{ r.par }}</small></td></tr>
+  {% else %}<tr><td colspan="2" class="vide">Rien à signaler.</td></tr>{% endfor %}</table></div>
+  <div class="carte defile"><h2>Pertes, rebuts et chutes : {{ ca.total_pertes|m }}</h2><table class="tableau"><tr><th>Date</th><th>Perte</th><th class="n">Coût</th></tr>
+  {% for p in ca.pertes %}<tr><td>{{ p.date|d }}</td><td>{{ p.libelle }}<small>{{ p.detail }}</small></td><td class="n">{{ p.valeur|m }}</td></tr>
+  {% else %}<tr><td colspan="3" class="vide">Aucune perte ce mois-ci.</td></tr>{% endfor %}</table></div>
+</div>{% endif %}
 {% endblock %}

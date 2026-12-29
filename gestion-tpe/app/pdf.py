@@ -19,6 +19,14 @@ TITRES = {'devis': 'DEVIS', 'commande': 'BON DE COMMANDE', 'facture': 'FACTURE',
 MARQUE = "Réalisé avec Account's"
 
 
+def unites(q, unite):
+    """« 3 rouleaux », « 2 pièces », « 5 kg » : accorde les unités écrites en toutes lettres."""
+    u = unite or ''
+    if abs(q or 0) >= 2 and u.isalpha() and len(u) > 3 and u[-1] not in 'sxz':
+        u += 'x' if u.endswith(('eau', 'au')) else 's'
+    return f'{q or 0:.10g} {u}'.strip().replace('.', ',')
+
+
 def montant(v, devise=''):
     s = f'{int(round(v)):,}'.replace(',', ' ')
     return f'{s} {devise}'.strip()
@@ -362,5 +370,185 @@ def recu_pdf(soc, m, doc, verse, mode, par):
         pdf.setFont('Carlito-Bold', 70)
         pdf.drawCentredString(0, -20, 'ANNULÉ')
         pdf.restoreState()
+    pdf.save()
+    return buf.getvalue()
+
+
+def bon_pdf(soc, titre, numero, d, tiers, colonnes, lignes, infos=(), totaux=(), note='', signatures=(), filigrane=''):
+    """Bon à signer (commande fournisseur, réception, transfert, fabrication).
+    tiers : (étiquette, nom, [détails]). colonnes : [(titre, x depuis la marge, 'g' ou 'd')]."""
+    c1, c2 = _couleur(soc['couleur1'], '#331C77'), _couleur(soc['couleur2'], '#FF2FED')
+    texte, gris = HexColor('#1F1640'), HexColor('#6B6585')
+    buf = io.BytesIO()
+    pdf = canvas.Canvas(buf, pagesize=A4)
+    W, H = A4
+    m = 40
+    pdf.setTitle(f'{titre} {numero} - {soc["raison_sociale"]}')
+
+    def pied():
+        pdf.setFillColor(c2)
+        pdf.rect(0, 0, W, 4, stroke=0, fill=1)
+        pdf.setFillColor(gris)
+        pdf.setFont('Carlito', 6.5)
+        pdf.drawRightString(W - m, 10, MARQUE)
+        if filigrane:
+            pdf.saveState()
+            pdf.translate(W / 2, H / 2)
+            pdf.rotate(35)
+            pdf.setFillColor(HexColor('#C0392B'), alpha=0.25)
+            pdf.setFont('Carlito-Bold', 80)
+            pdf.drawCentredString(0, -20, filigrane)
+            pdf.restoreState()
+
+    pdf.setFillColor(c1)
+    pdf.rect(0, H - 6, W, 6, stroke=0, fill=1)
+    y = H - 44
+    if soc['logo']:
+        try:
+            img = ImageReader(io.BytesIO(base64.b64decode(soc['logo'].split(',', 1)[1])))
+            iw, ih = img.getSize()
+            w = min(130, iw * 45 / ih)
+            pdf.drawImage(img, m, y - 34, width=w, height=w * ih / iw, mask='auto')
+        except Exception:
+            pass
+    pdf.setFillColor(c1)
+    pdf.setFont('Carlito-Bold', 19)
+    pdf.drawRightString(W - m, y - 6, titre)
+    pdf.setFillColor(texte)
+    pdf.setFont('Carlito', 10)
+    yy = y - 22
+    for t in [f'N° {numero}', f'Date : {d:%d/%m/%Y}', *infos]:
+        if t:
+            pdf.drawRightString(W - m, yy, t[:70])
+            yy -= 13
+    y = min(yy, H - 100) - 14
+    pdf.setFillColor(c1)
+    pdf.setFont('Carlito-Bold', 11)
+    pdf.drawString(m, y, soc['raison_sociale'] + (f' {soc["forme"]}' if soc['forme'] else ''))
+    pdf.setFillColor(texte)
+    pdf.setFont('Carlito', 9)
+    ye = y - 13
+    for t in [soc['adresse'], soc['telephone'], soc['email']]:
+        if t:
+            pdf.drawString(m, ye, t[:55])
+            ye -= 12
+    nom = _wrap(tiers[1], 'Carlito-Bold', 11, W / 2 - m - 34)[:3]
+    details = [l for t in tiers[2] if t for l in _wrap(t, 'Carlito', 9, W / 2 - m - 34)[:2]]
+    haut = 24 + 13 * len(nom) + 12 * len(details)
+    pdf.setFillColor(HexColor('#F3F0FA'))
+    pdf.roundRect(W / 2 + 10, y + 15 - haut, W / 2 - m - 10, haut, 6, stroke=0, fill=1)
+    pdf.setFillColor(gris)
+    pdf.setFont('Carlito', 8)
+    pdf.drawString(W / 2 + 22, y, tiers[0])
+    pdf.setFillColor(texte)
+    pdf.setFont('Carlito-Bold', 11)
+    yc = y - 14
+    for t in nom:
+        pdf.drawString(W / 2 + 22, yc, t)
+        yc -= 13
+    pdf.setFont('Carlito', 9)
+    for t in details:
+        pdf.drawString(W / 2 + 22, yc, t)
+        yc -= 12
+    y = min(ye, y + 15 - haut) - 24
+
+    def entete(y):
+        pdf.setFillColor(c1)
+        pdf.rect(m - 4, y - 6, W - 2 * m + 8, 20, stroke=0, fill=1)
+        pdf.setFillColor(white)
+        pdf.setFont('Carlito-Bold', 9)
+        for lib, x, sens in colonnes:
+            pdf.drawString(m + x + 2, y, lib) if sens == 'g' else pdf.drawRightString(m + x, y, lib)
+        return y - 22
+
+    y, largeur = entete(y), (colonnes[1][1] - 90 if len(colonnes) > 1 else 400)
+    for i, l in enumerate(lignes):
+        des = _wrap(l[0], 'Carlito', 9.5, largeur)
+        haut = 12 * len(des) + 6
+        if y - haut < 60:
+            pied()
+            pdf.showPage()
+            y = entete(H - 50)
+        if i % 2:
+            pdf.setFillColor(HexColor('#FAF9FD'))
+            pdf.rect(m - 4, y - haut + 11, W - 2 * m + 8, haut, stroke=0, fill=1)
+        pdf.setFillColor(texte)
+        pdf.setFont('Carlito', 9.5)
+        for k, t in enumerate(des):
+            pdf.drawString(m + 2, y - 12 * k, t)
+        for (_, x, _s), t in zip(colonnes[1:], l[1:]):
+            pdf.drawRightString(m + x, y, str(t))
+        y -= haut
+    para = [x for p in (note or '').splitlines() for x in _wrap(p, 'Carlito', 9, W - 2 * m)][:25]
+    if y - 16 * len(totaux) - 12 * len(para) - 110 < 30:
+        pied()
+        pdf.showPage()
+        y = H - 60
+    y -= 6
+    for i, (lib, v) in enumerate(totaux):
+        dernier = i == len(totaux) - 1
+        pdf.setFillColor(c1 if dernier else texte)
+        pdf.setFont('Carlito-Bold' if dernier else 'Carlito', 12 if dernier else 10)
+        pdf.drawString(330, y, lib)
+        pdf.drawRightString(W - m, y, v)
+        y -= 16
+    pdf.setFillColor(texte)
+    pdf.setFont('Carlito', 9)
+    y -= 8
+    for t in para:
+        pdf.drawString(m, y, t)
+        y -= 12
+    if signatures:
+        y -= 14
+        l = (W - 2 * m - 20 * (len(signatures) - 1)) / len(signatures)
+        pdf.setStrokeColor(HexColor('#D9D4EA'))
+        for i, s in enumerate(signatures):
+            x = m + i * (l + 20)
+            pdf.roundRect(x, y - 62, l, 70, 6, stroke=1, fill=0)
+            pdf.setFillColor(gris)
+            pdf.setFont('Carlito', 8.5)
+            pdf.drawString(x + 10, y - 6, s[:60])
+            pdf.drawString(x + 10, y - 18, 'Nom, date et signature')
+    pied()
+    pdf.save()
+    return buf.getvalue()
+
+
+def etiquettes_pdf(soc, lot):
+    """Planches A4 de 24 étiquettes (3 x 8, 70 x 37 mm) avec un QR code à scanner à la vente."""
+    from reportlab.graphics import renderPDF
+    from reportlab.graphics.barcode.qr import QrCodeWidget
+    from reportlab.graphics.shapes import Drawing
+    buf = io.BytesIO()
+    pdf = canvas.Canvas(buf, pagesize=A4)
+    W, H = A4
+    l, h, cote = W / 3, H / 8, 66
+    pdf.setTitle(f'Étiquettes - {soc["raison_sociale"]}')
+    dessins = {}
+    for i, e in enumerate(lot):
+        if i and i % 24 == 0:
+            pdf.showPage()
+        x, y = (i % 3) * l, H - (i % 24 // 3 + 1) * h
+        if e['code'] not in dessins:
+            w = QrCodeWidget(e['code'], barLevel='M', barBorder=1)
+            b = w.getBounds()
+            dessins[e['code']] = Drawing(cote, cote, transform=[cote / (b[2] - b[0]), 0, 0, cote / (b[3] - b[1]), 0, 0])
+            dessins[e['code']].add(w)
+        renderPDF.draw(dessins[e['code']], pdf, x + 12, y + (h - cote) / 2)
+        tx, large = x + 12 + cote + 6, l - cote - 32
+        nom = _wrap(e['nom'], 'Carlito-Bold', 9.5, large)[:3]
+        ty = y + h - 28
+        pdf.setFillColor(HexColor('#16141F'))
+        pdf.setFont('Carlito-Bold', 9.5)
+        for t in nom:
+            pdf.drawString(tx, ty, t)
+            ty -= 11
+        if e['prix']:
+            pdf.setFont('Carlito-Bold', 12)
+            pdf.drawString(tx, ty - 5, e['prix'])
+            ty -= 17
+        pdf.setFillColor(HexColor('#6B6585'))
+        pdf.setFont('Carlito', 7.5)
+        pdf.drawString(tx, y + 16, e['code'][:22])
     pdf.save()
     return buf.getvalue()

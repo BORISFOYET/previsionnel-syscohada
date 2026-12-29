@@ -19,6 +19,23 @@ Produit indépendant du prévisionnel (même dépôt pour l'instant, dossier `ge
 | Contrôle | Historique non modifiable de toutes les actions, export complet des données en Excel |
 | Abonnement | Échéance reprise de Chariow (ou 1 an), rappel 30 jours avant, lecture seule après expiration (consultation et export restent possibles), renouvellement par nouvelle clé |
 
+## Option « Atelier » (à activer dans Ma société)
+
+Pour les ateliers, revendeurs multi-lieux et créateurs. Désactivée, elle n'apparaît nulle part.
+
+| Module | Contenu |
+|---|---|
+| Achats | Fournisseurs, prix comparés et historique, commande BCF (validée par le gérant si elle vient d'un employé), réception BR par une autre personne que l'acheteur, écarts et refus signalés, paiement plafonné à ce qui a été accepté |
+| Réapprovisionnement | Stock mini et maxi, commande groupée par fournisseur, unité d'achat convertie (1 rouleau = 50 mètres) |
+| Fabrication | Fiche technique et coût de revient par modèle, ordre OF lié à une commande ou au stock, couturier, délai, matières sorties, rebuts et chutes, charge par personne |
+| Lieux | Atelier, boutiques, dépôts : stock et responsable par lieu, transferts T numérotés, inventaire par lieu |
+| Dépôt-vente | Liste de colisage, ventes déclarées facturées au partenaire au prix de vente moins sa commission, reversements, retour des invendus |
+| Articles | Nature du stock, tailles et couleurs, étiquettes QR (24 par A4), vente au scan |
+| Stock ancien | Invendus de 6 et 12 mois, défectueux à part, soldes et pertes décidées par le gérant |
+
+`articles.stock` est le stock total ; `stock_lieux` ne contient que les lieux secondaires (lieu principal = total moins les autres).
+`app/static/jsqr.js` : jsQR 1.4.0 (licence Apache 2.0), chargé seulement si le navigateur ne lit pas les QR lui-même.
+
 ## Licence Chariow
 
 Créer un produit **Licence** : activation requise, 1 activation maximum, validité 12 mois. Créer un second produit

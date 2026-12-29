@@ -109,6 +109,12 @@ def toutes_donnees(cx, soc):
     tables = [('Clients', db.clients), ('Articles', db.articles), ('Documents', db.documents),
               ('Lignes', db.lignes), ('Recettes et dépenses', db.tresorerie), ('Clôtures de caisse', db.clotures),
               ('Mouvements de stock', db.stock_mvts), ('Rapprochements', db.rapprochements), ('Demandes', db.demandes), ('Historique', db.journal)]
+    if soc['atelier']:
+        tables += [('Lieux', db.lieux), ('Stock par lieu', db.stock_lieux), ('Transferts', db.transferts), ('Lignes de transfert', db.transfert_lignes),
+                   ('Fournisseurs', db.fournisseurs), ('Prix fournisseurs', db.prix_fournisseurs), ('Achats', db.achats),
+                   ("Lignes d'achat", db.achat_lignes), ('Réceptions', db.receptions), ('Lignes de réception', db.reception_lignes),
+                   ('Fiches techniques', db.fiches), ('Lignes de fiche', db.fiche_lignes), ('Couturiers', db.artisans),
+                   ('Fabrications', db.ordres), ('Matières utilisées', db.ordre_lignes)]
     for nom, t in tables:
         ws = wb.create_sheet(nom)
         cols = [c.name for c in t.columns if c.name not in ('societe_id', 'justificatif', 'contenu')]

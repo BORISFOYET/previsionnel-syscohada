@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% from '_onglets.html' import onglets_fab %}
+{% block titre %}Fabrication{% endblock %}
+{% block contenu %}
+<div class="titre-actions"><h1>Fabrication</h1>{% if u.role == 'gerant' %}<a class="bouton" href="/fabrication/nouveau">Nouvel ordre</a>{% endif %}</div>
+{{ onglets_fab(chemin, u.role == 'gerant') }}
+<div class="filtres">{% for k, v in [('ouverts', 'En cours'), ('termine', 'Terminés'), ('annule', 'Annulés')] %}<a href="/fabrication?statut={{ k }}" class="{{ 'actif' if statut == k }}">{{ v }}</a>{% endfor %}</div>
+<div class="carte defile"><table class="tableau"><tr><th>N°</th><th>À fabriquer</th><th>Confié à</th><th>Pour le</th>{% if statut == 'termine' and u.role == 'gerant' %}<th class="n">Coût par pièce</th>{% endif %}<th>État</th></tr>
+{% for o in ordres %}<tr class="{{ 'bas' if o.retard }}"><td><a href="/fabrication/{{ o.id }}">{{ o.numero }}</a></td><td>{{ (o.produit if o.statut == 'termine' else o.quantite)|q }} × {{ o.article }}<small>{{ o.client_nom or 'Pour le stock' }}{% if o.rebuts %} · {{ o.rebuts|q }} rebut{{ 's' if o.rebuts > 1 }}{% endif %}</small></td><td>{{ o.artisan or '—' }}</td><td>{{ o.date_limite|d }}{% if o.retard %}<small class="neg">en retard</small>{% endif %}</td>{% if statut == 'termine' and u.role == 'gerant' %}<td class="n">{{ (o.cout_total / o.produit)|m if o.produit else '—' }}</td>{% endif %}<td><span class="pastille {{ {'termine': 'ok', 'annule': 'annule', 'en_cours': 'en_cours'}.get(o.statut, '') }}">{{ STATUTS[o.statut] }}</span></td></tr>
+{% else %}<tr><td colspan="6" class="vide">{% if statut == 'ouverts' %}Aucune fabrication en cours. Un ordre dit qui fait quoi, pour quand, et avec quelles matières.{% else %}Rien à afficher.{% endif %}</td></tr>{% endfor %}</table></div>
+{% endblock %}

@@ -10,7 +10,8 @@
   </div>
 </div>
 <div class="carte">
-  <p><strong>{{ doc.client_nom or 'Sans client' }}</strong> · {{ doc.date|d }}{% if doc.echeance %} · {{ {'devis': 'valable jusqu’au', 'commande': 'promise pour le'}.get(doc.type, 'échéance') }} {{ doc.echeance|d }}{% endif %}{% if doc.type != 'devis' %} · {{ CANAUX.get(doc.canal, 'Boutique') }}{% endif %}{% if doc.livreur %} · livreur : {{ doc.livreur }}{% endif %}</p>
+  <p><strong>{{ doc.client_nom or 'Sans client' }}</strong> · {{ doc.date|d }}{% if doc.echeance %} · {{ {'devis': 'valable jusqu’au', 'commande': 'promise pour le'}.get(doc.type, 'échéance') }} {{ doc.echeance|d }}{% endif %}{% if doc.type != 'devis' %} · {{ CANAUX.get(doc.canal, 'Boutique') }}{% endif %}{% if doc.livreur %} · livreur : {{ doc.livreur }}{% endif %}{% if lieu %} · {{ lieu }}{% endif %}</p>
+  {% if doc.commission %}<p class="aide">Commission gardée par le partenaire : {{ doc.commission|m }} {{ soc.devise_lib }} TTC.</p>{% endif %}
   {% if doc.type in ('facture', 'commande') %}<p class="resume"><span>Total <strong>{{ doc.total_ttc|m }}</strong></span><span>Payé <strong>{{ doc.paye|m }}</strong></span>{% if doc.statut not in ('annule', 'annulee', 'livree', 'brouillon') %}<span>Reste <strong class="{{ 'neg' if doc|reste > 0 }}">{{ [doc|reste, 0]|max|m }} {{ soc.devise_lib }}</strong></span>{% endif %}</p>{% endif %}
   {% for l in lies %}<p class="aide">{{ noms[l.type] }} : <a href="/documents/{{ l.id }}">{{ l.numero or 'brouillon' }}</a></p>{% endfor %}
   <div class="defile"><table class="tableau">
@@ -33,6 +34,10 @@
     {% for k in ('recue', 'en_cours', 'prete') %}<form method="post" action="/documents/{{ doc.id }}/avancer"><input type="hidden" name="statut" value="{{ k }}"><button class="ajout {{ 'choisi' if doc.statut == k }}" {{ 'disabled' if doc.statut == k }}>{{ STATUTS_COMMANDE[k] }}</button></form>{% endfor %}
   </div>
 </div>
+{% if soc.atelier %}<div class="carte defile"><h2>Fabrication</h2>
+  {% if ordres %}<table class="tableau">{% for o in ordres %}<tr class="{{ 'bas' if o.retard }}"><td><a href="/fabrication/{{ o.id }}">{{ o.numero }}</a></td><td>{{ o.quantite|q }} × {{ o.article }}<small>{{ o.artisan or 'Pas encore confié' }}{% if o.date_limite %} · pour le {{ o.date_limite|d }}{% endif %}</small></td><td>{{ {'prevu': 'Prévu', 'en_cours': 'En fabrication', 'termine': 'Terminé', 'annule': 'Annulé'}[o.statut] }}</td></tr>{% endfor %}</table>{% endif %}
+  {% if u.role == 'gerant' %}<div class="actions" style="margin-top:12px">{% for l in lignes if l.article_id and l.nature != 'livraison' %}<a class="ajout" href="/fabrication/nouveau?commande={{ doc.id }}&article={{ l.article_id }}&q={{ l.quantite }}">Fabriquer : {{ l.quantite|q }} × {{ l.designation }}</a>{% else %}<p class="aide">Pour lancer une fabrication, choisissez sur la commande un article du catalogue.</p>{% endfor %}</div>{% elif not ordres %}<p class="aide">Aucune fabrication lancée.</p>{% endif %}
+</div>{% endif %}
 <div class="deux">
   {% if doc|reste > 0 %}<form method="post" action="/documents/{{ doc.id }}/acompte" class="carte pile">
     <h2>Encaisser un acompte</h2>

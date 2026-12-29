@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block titre %}Transfert{% endblock %}
+{% block contenu %}
+<h1>Nouveau transfert</h1>
+<form method="post" action="/transferts" class="carte pile">
+  <div class="grille"><div><label for="de_id">De</label><select id="de_id" name="de_id">{% for l in lieux %}<option value="{{ l.id }}" {{ 'selected' if x.de_id == l.id }}>{{ l.nom }}</option>{% endfor %}</select></div>
+  <div><label for="vers_id">Vers</label><select id="vers_id" name="vers_id" required><option value="">Choisir…</option>{% for l in lieux %}<option value="{{ l.id }}" {{ 'selected' if x.vers_id == l.id }}>{{ l.nom }}</option>{% endfor %}</select></div>
+  <div><label for="note">Remarque</label><input id="note" name="note" value="{{ x.note or '' }}"></div></div>
+  <div id="bon" class="lignes"></div><button type="button" class="ajout" id="bon-plus">+ Ajouter un article</button>
+  <div class="actions"><button class="bouton">Enregistrer le transfert</button></div>
+</form>
+{% endblock %}
+{% block scripts %}{% set opt = {} %}{% include '_bon.html' %}
+<script>const ST = {{ stocks_json|safe }}, de = document.getElementById('de_id');
+infoDe = a => 'Sur place : ' + fr((ST[de.value] || {})[a.id] || 0); de.onchange = majBon; remplirBon(BON_INIT);</script>{% endblock %}

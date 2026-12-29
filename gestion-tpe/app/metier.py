@@ -12,8 +12,8 @@ from pathlib import Path
 from sqlalchemy import and_, func, insert, select, update
 from sqlalchemy.exc import IntegrityError
 
-from .db import (articles, clients, clotures, demandes, documents, journal, lignes, rapprochements, stock_mvts, tresorerie,
-                 utilisateurs)
+from .db import (achats, articles, clients, clotures, demandes, documents, journal, lieux, lignes, rapprochements, stock_lieux,
+                 stock_mvts, tresorerie, utilisateurs)
 
 PAYS = json.loads((Path(__file__).resolve().parent / 'data' / 'pays.json').read_text(encoding='utf-8'))['pays']
 
@@ -63,6 +63,12 @@ CATEGORIES_DEPENSES = {
 RUBRIQUES_INTERNES = ('ecart_caisse', 'virement_interne', 'acompte')   # posées par le kit, jamais saisies à la main
 HORS_ACTIVITE = ('ecart_caisse', 'virement_interne')                  # exclues des totaux de recettes et de dépenses
 SANS_JUSTIFICATIF = ('prelevement', 'remboursement_client', 'virement_interne', 'ecart_caisse')
+# nature des articles suivis en stock ; seuls NATURES_VENTE apparaissent à la vente
+NATURES = {'marchandise': 'Marchandise (revente)', 'fini': 'Produit fini (fabriqué)', 'matiere': 'Matière ou fourniture',
+           'emballage': 'Emballage'}
+NATURES_VENTE = ('marchandise', 'fini')
+TYPES_MVT = {'entree': 'Entrée', 'sortie': 'Vente', 'inventaire': 'Inventaire', 'retour': 'Retour client', 'offert': 'Offert',
+             'transfert': 'Transfert', 'production': 'Utilisé en fabrication', 'fabrication': 'Fabriqué', 'perte': 'Perte'}
 PREFIXES = {'devis': 'D', 'commande': 'BC', 'facture': 'F', 'avoir': 'AV'}
 # tout sauf la photo du justificatif, trop lourde pour les listes
 COLS_TRESO = [c for c in tresorerie.c if c.name != 'justificatif'] + [
@@ -73,6 +79,9 @@ def reste_du(d):
     return d['total_ttc'] - (d['avoir_ttc'] or 0) - d['paye']
 
 
+# un article « modèle » n'a pas de stock à lui : ce sont ses variantes qui alertent
+EN_ALERTE = and_(articles.c.actif.is_(True), articles.c.type == 'produit', articles.c.est_modele.is_not(True),
+                 articles.c.stock <= articles.c.seuil_alerte)
 RESTE = documents.c.total_ttc - func.coalesce(documents.c.avoir_ttc, 0) - documents.c.paye
 
 
@@ -176,6 +185,13 @@ def article(cx, sid, art_id):
     return dict(a)
 
 
+def prix_courant(a):
+    """Prix de vente HT du jour : le prix soldé tant que la solde décidée par le gérant court."""
+    if a.get('prix_solde') and (not a.get('solde_fin') or a['solde_fin'] >= date.today()):
+        return a['prix_solde']
+    return a['prix_vente']
+
+
 def _client_nom(cx, sid, client_id):
     if not client_id:
         return None, ''
@@ -219,11 +235,11 @@ def preparer_lignes(cx, sid, brutes, prix_libre=True, remise_max=0):
         if prix_libre or not art:
             if not prix_libre and not art:
                 raise ErreurMetier('Choisissez les articles dans le catalogue.')
-            prix = entier(b.get('prix'), art['prix_vente'] if art else 0)
+            prix = entier(b.get('prix'), prix_courant(art) if art else 0)
             remise = min(max(_nombre(b.get('remise')), 0), 100)
             tva = _nombre(b.get('tva'), art['tva'] if art else 0)
         else:
-            prix, tva, des = art['prix_vente'], art['tva'], art['nom']
+            prix, tva, des = prix_courant(art), art['tva'], art['nom']
             remise = min(max(_nombre(b.get('remise')), 0), 100)
             if remise > (remise_max or 0) + 1e-9:
                 raise ErreurMetier(f'Remise de {remise:g} % au-dessus de votre plafond ({remise_max or 0:g} %) : '
@@ -244,7 +260,7 @@ def _ecrire_lignes(cx, doc_id, lgs):
 
 # ---------------------------------------------------------------- devis et factures
 def enregistrer_document(cx, sid, uid, type_, client_id, d, lgs, note='', echeance=None, doc_id=None, canal='boutique',
-                         livreur=''):
+                         livreur='', lieu_id=None):
     """Crée ou modifie un devis ou une commande (numérotés dès leur création), ou une facture brouillon (numérotée à la
     validation)."""
     if type_ not in ('devis', 'commande', 'facture'):
@@ -257,7 +273,8 @@ def enregistrer_document(cx, sid, uid, type_, client_id, d, lgs, note='', echean
     t = totaux(lgs)
     vals = dict(client_id=cid, client_nom=cnom, date=d, echeance=echeance, note=note or '',
                 total_ht=t['ht'], total_tva=t['tva'], total_ttc=t['ttc'],
-                canal=canal if canal in CANAUX else 'boutique', livreur=(livreur or '').strip()[:120])
+                canal=canal if canal in CANAUX else 'boutique', livreur=(livreur or '').strip()[:120],
+                lieu_id=lieu_secondaire(cx, sid, lieu_id))
     initial = 'recue' if type_ == 'commande' else 'brouillon'
     if doc_id:
         doc, _ = document(cx, sid, doc_id)
@@ -294,14 +311,60 @@ def convertir_devis(cx, sid, uid, doc_id, vers='facture'):
         raise ErreurMetier('Ajoutez un client au devis avant de le transformer.')
     lgs = [{k: l[k] for k in CHAMPS_LIGNE} for l in lgs]
     fid = enregistrer_document(cx, sid, uid, vers, doc['client_id'], date.today(), lgs, canal=doc['canal'],
-                               livreur=doc['livreur'], note=f'Selon devis {doc["numero"]}')
+                               livreur=doc['livreur'], lieu_id=doc['lieu_id'], note=f'Selon devis {doc["numero"]}')
     cx.execute(update(documents).where(documents.c.id == fid).values(origine_id=doc_id))
     cx.execute(update(documents).where(documents.c.id == doc_id).values(statut='converti'))
     tracer(cx, sid, uid, 'devis_converti', f'{doc["numero"]} -> {vers} #{fid}')
     return fid
 
 
-def _sortie_stock(cx, sid, uid, lgs, d, doc_id, libelle, signe=-1, type_='sortie'):
+# ---------------------------------------------------------------- stock par lieu
+def lieu_secondaire(cx, sid, lieu_id):
+    """Identifiant à enregistrer pour un lieu : None pour le lieu principal, dont le stock est « le total moins les autres »."""
+    if not lieu_id:
+        return None
+    l = cx.execute(select(lieux.c.id, lieux.c.principal).where(lieux.c.id == int(lieu_id), lieux.c.societe_id == sid)).first()
+    if not l:
+        raise ErreurMetier('Lieu introuvable.')
+    return None if l.principal else l.id
+
+
+def quantite_lieu(cx, a, lieu_id=None):
+    """Stock de l'article dans un lieu (None = principal)."""
+    q = select(func.coalesce(func.sum(stock_lieux.c.quantite), 0)).where(stock_lieux.c.article_id == a['id'])
+    if lieu_id:
+        return float(cx.execute(q.where(stock_lieux.c.lieu_id == lieu_id)).scalar())
+    return round(a['stock'] - float(cx.execute(q).scalar()), 6)
+
+
+def _bouger_lieu(cx, sid, art_id, lieu_id, q):
+    if not lieu_id:
+        return
+    ou = (stock_lieux.c.article_id == art_id) & (stock_lieux.c.lieu_id == lieu_id)
+    if not cx.execute(update(stock_lieux).where(ou).values(quantite=stock_lieux.c.quantite + q)).rowcount:
+        cx.execute(insert(stock_lieux).values(societe_id=sid, article_id=art_id, lieu_id=lieu_id, quantite=q))
+
+
+def bouger(cx, sid, uid, a, q, type_, libelle, d=None, lieu_id=None, cout=None, document_id=None):
+    """Mouvement de stock signé, dans un lieu. Refuse de sortir plus que ce que le lieu contient."""
+    if q < 0:
+        dispo = quantite_lieu(cx, a, lieu_id)
+        if dispo + q < -1e-6:
+            ou = ''
+            if lieu_id or abs(dispo - a['stock']) > 1e-6:
+                nom = cx.execute(select(lieux.c.nom).where(
+                    lieux.c.id == lieu_id if lieu_id else (lieux.c.societe_id == sid) & lieux.c.principal.is_(True))).scalar()
+                ou = f' à « {nom} »'
+            raise ErreurMetier(f'Stock insuffisant pour « {a["nom"]} » : il en reste {max(dispo, 0):g}{ou}. '
+                               'Enregistrez d’abord l’entrée en stock.')
+    cx.execute(insert(stock_mvts).values(societe_id=sid, article_id=a['id'], date=d or date.today(), type=type_, quantite=q,
+                                         cout_unitaire=a['cump'] if cout is None else cout, libelle=libelle[:300],
+                                         document_id=document_id, lieu_id=lieu_id, utilisateur_id=uid))
+    cx.execute(update(articles).where(articles.c.id == a['id']).values(stock=articles.c.stock + q))
+    _bouger_lieu(cx, sid, a['id'], lieu_id, q)
+
+
+def _sortie_stock(cx, sid, uid, lgs, d, doc_id, libelle, signe=-1, type_='sortie', lieu_id=None):
     """Mouvements de stock des lignes d'articles suivis en stock. Retourne le coût total (CUMP)."""
     cout = 0.0
     for l in lgs:
@@ -311,13 +374,7 @@ def _sortie_stock(cx, sid, uid, lgs, d, doc_id, libelle, signe=-1, type_='sortie
         if a['type'] != 'produit':
             continue
         q = signe * float(l['quantite'])
-        if q < 0 and a['stock'] + q < -1e-9:
-            raise ErreurMetier(f'Stock insuffisant pour « {a["nom"]} » : il en reste {a["stock"]:g}. '
-                               'Enregistrez d’abord l’entrée en stock.')
-        cx.execute(insert(stock_mvts).values(societe_id=sid, article_id=a['id'], date=d, type=type_, quantite=q,
-                                             cout_unitaire=a['cump'], libelle=libelle, document_id=doc_id,
-                                             utilisateur_id=uid))
-        cx.execute(update(articles).where(articles.c.id == a['id']).values(stock=articles.c.stock + q))
+        bouger(cx, sid, uid, a, q, type_, libelle, d, lieu_id, document_id=doc_id)
         cout += abs(q) * a['cump']
     return round(cout)
 
@@ -328,7 +385,7 @@ def valider_facture(cx, sid, uid, doc_id):
         raise ErreurMetier('Seule une facture en brouillon peut être validée.')
     num = _attribuer_numero(cx, sid, doc_id, 'facture', doc['date'])
     cx.execute(update(documents).where(documents.c.id == doc_id).values(statut='valide'))
-    _sortie_stock(cx, sid, uid, lgs, doc['date'], doc_id, f'Facture {num}')
+    _sortie_stock(cx, sid, uid, lgs, doc['date'], doc_id, f'Facture {num}', lieu_id=doc['lieu_id'])
     tracer(cx, sid, uid, 'facture_validee', f'{num} {doc["total_ttc"]}')
     return num
 
@@ -351,12 +408,12 @@ def annuler_par_avoir(cx, sid, uid, doc_id, motif=''):
     aid = cx.execute(insert(documents).values(
         societe_id=sid, type='avoir', statut='valide', date=date.today(), client_id=doc['client_id'],
         client_nom=doc['client_nom'], total_ht=doc['total_ht'], total_tva=doc['total_tva'],
-        total_ttc=doc['total_ttc'], origine_id=doc_id, cree_par=uid, canal=doc['canal'],
+        total_ttc=doc['total_ttc'], origine_id=doc_id, cree_par=uid, canal=doc['canal'], lieu_id=doc['lieu_id'],
         note=f'Avoir sur facture {doc["numero"]}' + (f' : {motif}' if motif else ''))).inserted_primary_key[0]
     _ecrire_lignes(cx, aid, [{**{k: l[k] for k in CHAMPS_LIGNE}, 'ligne_origine_id': l['id']} for l in lgs])
     num = _attribuer_numero(cx, sid, aid, 'avoir', date.today())
     cx.execute(update(documents).where(documents.c.id == doc_id).values(statut='annule'))
-    _sortie_stock(cx, sid, uid, lgs, date.today(), aid, f'Avoir {num}', signe=1, type_='retour')
+    _sortie_stock(cx, sid, uid, lgs, date.today(), aid, f'Avoir {num}', signe=1, type_='retour', lieu_id=doc['lieu_id'])
     tracer(cx, sid, uid, 'avoir', f'{num} sur {doc["numero"]}')
     return aid
 
@@ -381,7 +438,7 @@ def controler_photo(photo):
 
 
 def mouvement(cx, sid, uid, sens, mode, categorie, libelle, montant, d=None, tva=0, document_id=None, tiers='',
-              justificatif=None):
+              justificatif=None, achat_id=None):
     if sens not in ('recette', 'depense') or mode not in MODES_ENC:
         raise ErreurMetier('Mouvement invalide.')
     cats = CATEGORIES_RECETTES if sens == 'recette' else CATEGORIES_DEPENSES
@@ -403,7 +460,7 @@ def mouvement(cx, sid, uid, sens, mode, categorie, libelle, montant, d=None, tva
                     societe_id=sid, numero=_prochaine_piece(cx, sid), date=d, sens=sens, mode=mode, categorie=categorie,
                     libelle=(libelle or cats[categorie])[:300], montant=montant, tva=tva, document_id=document_id,
                     tiers=(tiers or '')[:200], utilisateur_id=uid,
-                    justificatif=justificatif or None)).inserted_primary_key[0]
+                    justificatif=justificatif or None, achat_id=achat_id)).inserted_primary_key[0]
             break
         except IntegrityError:
             continue
@@ -426,6 +483,8 @@ def annuler_mouvement(cx, sid, uid, mid):
         signe = -1 if m['sens'] == 'recette' else 1
         cx.execute(update(documents).where(documents.c.id == m['document_id'])
                    .values(paye=documents.c.paye + signe * m['montant']))
+    if m['achat_id']:
+        cx.execute(update(achats).where(achats.c.id == m['achat_id']).values(paye=achats.c.paye - m['montant']))
     cx.execute(update(tresorerie).where(tresorerie.c.id == mid).values(annule=True))
     tracer(cx, sid, uid, 'mouvement_annule', f'pièce {m["numero"]} {m["montant"]}')
 
@@ -488,7 +547,7 @@ def livrer_commande(cx, sid, uid, doc_id, solde=0, mode='especes'):
     doc, lgs = _commande(cx, sid, doc_id)
     fid = enregistrer_document(cx, sid, uid, 'facture', doc['client_id'], date.today(),
                                [{k: l[k] for k in CHAMPS_LIGNE} for l in lgs], canal=doc['canal'], livreur=doc['livreur'],
-                               note=f'Commande {doc["numero"]}')
+                               lieu_id=doc['lieu_id'], note=f'Commande {doc["numero"]}')
     # la facture revient au vendeur qui a pris la commande
     cx.execute(update(documents).where(documents.c.id == fid).values(origine_id=doc_id, paye=doc['paye'],
                                                                     cree_par=doc['cree_par']))
@@ -552,14 +611,15 @@ def retour_partiel(cx, sid, uid, doc_id, quantites, remettre_stock=True, motif='
     aid = cx.execute(insert(documents).values(
         societe_id=sid, type='avoir', statut='valide', date=date.today(), client_id=doc['client_id'],
         client_nom=doc['client_nom'], total_ht=ttc - t['tva'], total_tva=t['tva'], total_ttc=ttc, origine_id=doc_id,
-        cree_par=uid, canal=doc['canal'],
+        cree_par=uid, canal=doc['canal'], lieu_id=doc['lieu_id'],
         note=f'Retour sur facture {doc["numero"]}' + (f' : {motif}' if motif else ''))).inserted_primary_key[0]
     _ecrire_lignes(cx, aid, rendues)
     num = _attribuer_numero(cx, sid, aid, 'avoir', date.today())
     cx.execute(update(documents).where(documents.c.id == doc_id).values(
         avoir_ttc=func.coalesce(documents.c.avoir_ttc, 0) + ttc))
     if remettre_stock:
-        _sortie_stock(cx, sid, uid, rendues, date.today(), aid, f'Retour {num}', signe=1, type_='retour')
+        _sortie_stock(cx, sid, uid, rendues, date.today(), aid, f'Retour {num}', signe=1, type_='retour',
+                      lieu_id=doc['lieu_id'])
     a_rendre = max(0, -(reste_du(doc) - ttc))
     if a_rendre:
         rembourser(cx, sid, uid, doc, a_rendre, mode, f'Remboursement {num} sur {doc["numero"]}')
@@ -572,10 +632,12 @@ def client_comptoir(cx, sid):
     return c or cx.execute(insert(clients).values(societe_id=sid, nom='Client comptoir')).inserted_primary_key[0]
 
 
-def vente_comptoir(cx, sid, uid, lgs, mode, client_id=None, canal='boutique', livreur='', note=''):
+def vente_comptoir(cx, sid, uid, lgs, mode, client_id=None, canal='boutique', livreur='', note='',
+                   lieu_id=None):
     """Vente immédiate : facture validée + encaissement total + sortie de stock, en une seule action."""
     cid = client_id or client_comptoir(cx, sid)
-    fid = enregistrer_document(cx, sid, uid, 'facture', cid, date.today(), lgs, canal=canal, livreur=livreur, note=note)
+    fid = enregistrer_document(cx, sid, uid, 'facture', cid, date.today(), lgs, canal=canal, livreur=livreur, note=note,
+                               lieu_id=lieu_id)
     cx.execute(update(documents).where(documents.c.id == fid).values(comptoir=True))
     valider_facture(cx, sid, uid, fid)
     doc, _ = document(cx, sid, fid)
@@ -691,7 +753,7 @@ def decider_demande(cx, sid, uid, did, accepter):
         x = json.loads(dem['contenu'])
         if dem['type'] == 'remise':
             fid = vente_comptoir(cx, sid, dem['utilisateur_id'], x['lignes'], x['mode'], canal=x['canal'], livreur=x['livreur'],
-                                 note=x['note'])
+                                 note=x['note'], lieu_id=x.get('lieu_id'))
             cx.execute(update(demandes).where(demandes.c.id == did).values(document_id=fid))
         else:
             mouvement(cx, sid, dem['utilisateur_id'], 'depense', x['mode'], x['categorie'], x['libelle'], x['montant'],
@@ -723,6 +785,14 @@ def offrir(cx, sid, uid, art_id, quantite, beneficiaire, motif=''):
     tracer(cx, sid, uid, 'article_offert', f'{a["nom"]} x {q:g} à {beneficiaire}')
 
 
+def _entrer(cx, sid, uid, a, q, cout, libelle, d=None, lieu_id=None, type_='entree'):
+    """Entrée en stock à un coût donné : recalcule le coût moyen pondéré."""
+    ancien = max(a['stock'], 0)
+    bouger(cx, sid, uid, a, q, type_, libelle, d, lieu_id, cout=cout)
+    cx.execute(update(articles).where(articles.c.id == a['id']).values(
+        cump=(ancien * a['cump'] + q * cout) / (ancien + q), prix_achat=round(cout)))
+
+
 def entree_stock(cx, sid, uid, art_id, quantite, cout, libelle='', paiement=None, d=None):
     """Entrée (achat) : met à jour le coût moyen pondéré ; enregistre la dépense si payée maintenant."""
     a = article(cx, sid, art_id)
@@ -732,35 +802,34 @@ def entree_stock(cx, sid, uid, art_id, quantite, cout, libelle='', paiement=None
     if q <= 0 or cout < 0:
         raise ErreurMetier('Quantité positive et coût unitaire requis.')
     d = d or date.today()
-    ancien = max(a['stock'], 0)
-    cump = (ancien * a['cump'] + q * cout) / (ancien + q) if ancien + q else cout
-    cx.execute(insert(stock_mvts).values(societe_id=sid, article_id=art_id, date=d, type='entree', quantite=q,
-                                         cout_unitaire=cout, libelle=libelle or 'Achat', utilisateur_id=uid))
-    cx.execute(update(articles).where(articles.c.id == art_id).values(stock=articles.c.stock + q, cump=cump,
-                                                                       prix_achat=round(cout)))
+    _entrer(cx, sid, uid, a, q, cout, libelle or 'Achat', d)
     if paiement in MODES:
         ht = round(q * cout)
-        mouvement(cx, sid, uid, 'depense', paiement, 'achats_marchandises', f'Achat {a["nom"]} x {q:g}',
+        mouvement(cx, sid, uid, 'depense', paiement, rubrique_achat(a), f'Achat {a["nom"]} x {q:g}',
                   ht + round(ht * a['tva']), d, tva=round(ht * a['tva']), tiers=libelle)
     tracer(cx, sid, uid, 'entree_stock', f'{a["nom"]} +{q:g} à {cout:g}')
 
 
-def inventaire(cx, sid, uid, comptes):
-    """comptes : {article_id: quantité comptée}. Enregistre les écarts et les retourne."""
-    ecarts = []
+def rubrique_achat(a):
+    return 'achats_matieres' if a.get('nature') in ('matiere', 'emballage') else 'achats_marchandises'
+
+
+def inventaire(cx, sid, uid, comptes, lieu_id=None):
+    """comptes : {article_id: quantité comptée dans le lieu}. Enregistre les écarts et les retourne."""
+    ecarts, lieu_id = [], lieu_secondaire(cx, sid, lieu_id)
     for art_id, qc in comptes.items():
         a = article(cx, sid, int(art_id))
         qc = _nombre(qc, None)
         if qc is None or a['type'] != 'produit':
             continue
-        diff = qc - a['stock']
-        if abs(diff) < 1e-9:
+        if qc < 0:
+            raise ErreurMetier(f'« {a["nom"]} » : une quantité comptée ne peut pas être négative.')
+        theorique = quantite_lieu(cx, a, lieu_id)
+        diff = round(qc - theorique, 6)
+        if abs(diff) < 1e-6:
             continue
-        cx.execute(insert(stock_mvts).values(societe_id=sid, article_id=a['id'], date=date.today(), type='inventaire',
-                                             quantite=diff, cout_unitaire=a['cump'], libelle='Inventaire',
-                                             utilisateur_id=uid))
-        cx.execute(update(articles).where(articles.c.id == a['id']).values(stock=qc))
-        ecarts.append({'article': a['nom'], 'theorique': a['stock'], 'compte': qc, 'ecart': diff,
+        bouger(cx, sid, uid, a, diff, 'inventaire', 'Inventaire', lieu_id=lieu_id)
+        ecarts.append({'article': a['nom'], 'theorique': theorique, 'compte': qc, 'ecart': diff,
                        'valeur': round(diff * a['cump'])})
     tracer(cx, sid, uid, 'inventaire', f'{len(ecarts)} écart(s)')
     return ecarts
@@ -850,8 +919,7 @@ def tableau_de_bord(cx, sid, mois):
                          .where(documents.c.societe_id == sid, documents.c.type == 'facture', documents.c.statut == 'valide',
                                 RESTE > 0).order_by(documents.c.date)).mappings().all()
     alertes = cx.execute(select(articles.c.id, articles.c.nom, articles.c.stock, articles.c.seuil_alerte, articles.c.unite)
-                         .where(articles.c.societe_id == sid, articles.c.actif.is_(True), articles.c.type == 'produit',
-                                articles.c.stock <= articles.c.seuil_alerte)).mappings().all()
+                         .where(articles.c.societe_id == sid, EN_ALERTE)).mappings().all()
     ecarts = cx.execute(select(clotures.c.date, clotures.c.ecart, utilisateurs.c.nom)
                         .select_from(clotures.outerjoin(utilisateurs, utilisateurs.c.id == clotures.c.utilisateur_id))
                         .where(clotures.c.societe_id == sid, clotures.c.date.between(debut, fin), clotures.c.ecart != 0)

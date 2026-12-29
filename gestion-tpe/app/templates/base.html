@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="/static/icone-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/style.css?v=10">
+<link rel="stylesheet" href="/static/style.css?v=12">
 </head>
 <body class="{{ 'app' if u else 'public' }}">
 {% if u %}
@@ -20,7 +20,7 @@
   {% set gerant = u.role == 'gerant' %}
   {% macro lien(href, icone, lib, badge=0, sous=False) -%}
     {%- set parts = href.split('?') -%}
-    {%- set actif = chemin == parts[0] and (parts|length == 1 or parts[1] == 'type=' ~ request.query_params.get('type', 'facture')) -%}
+    {%- set actif = (chemin == parts[0] or (soc.atelier and chemin in {'/achats': ('/achats/a-commander', '/fournisseurs'), '/fabrication': ('/modeles', '/fabrication/equipe'), '/stocks': ('/stocks/ancien', '/stocks/etiquettes')}.get(href, ()))) and (parts|length == 1 or parts[1] == 'type=' ~ request.query_params.get('type', 'facture')) -%}
     <a href="{{ href }}" class="nav {{ 'actif' if actif }} {{ 'sous' if sous }}">{% if icone %}{{ ic(icone) }}{% endif %}<span>{{ lib }}</span>{% if badge %}<b class="badge">{{ badge }}</b>{% endif %}</a>
   {%- endmacro %}
   <nav>
@@ -37,6 +37,10 @@
     {{ lien('/stocks', 'stocks', 'Stocks', nav_badges.alertes if nav_badges) }}
     {% if gerant %}{{ lien('/articles', 'articles', 'Articles') }}
     {{ lien('/livres', 'livres', 'Livres et TVA') }}{% endif %}
+    {% if soc.atelier %}<p class="groupe">Atelier</p>
+    {{ lien('/achats', 'achats', 'Achats', nav_badges.achats_a_valider + nav_badges.achats_retard if nav_badges) }}
+    {{ lien('/fabrication', 'fabrication', 'Fabrication', nav_badges.ordres_retard if nav_badges) }}
+    {{ lien('/lieux', 'lieux', 'Lieux et dépôts') }}{% endif %}
     <p class="groupe">Contrôle</p>
     {{ lien('/demandes', 'demandes', 'À valider' if gerant else 'Mes demandes', nav_badges.demandes if nav_badges) }}
     {% if gerant %}{{ lien('/controles', 'controles', 'Contrôles du mois') }}

@@ -1,0 +1,40 @@
+{# Lignes d'un bon : article et quantité, avec prix (achats) ou coût (fiche technique). Attend art_json, init_json et opt. #}
+<script>
+const ART = {{ art_json|safe }}, BON_INIT = {{ init_json|safe }}, BON = {{ opt|tojson }};
+const nb = v => parseFloat(String(v).replace(/\s/g, '').replace(',', '.')) || 0;
+const fr = n => (Math.round(n * 100) / 100).toLocaleString('fr-FR', {maximumFractionDigits: 2});
+const zone = document.getElementById('bon'), ech = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const parId = id => ART.find(a => a.id == id);
+let auChangement = () => {};
+function ligneBon(l){
+  l = l || {art: '', q: '', prix: ''};
+  const d = document.createElement('div'); d.className = 'ligne l-bon' + (BON.prix || BON.cout ? ' avec-prix' : '');
+  d.innerHTML = `<button type="button" class="suppr" aria-label="Supprimer la ligne">×</button>
+    <div class="large"><label>${BON.titre || 'Article'}</label><select name="art"><option value="">Choisir…</option>${ART.map(a => `<option value="${a.id}">${ech(a.nom)}</option>`).join('')}</select></div>
+    <div><label>Quantité <span class="u"></span></label><input name="q" inputmode="decimal"></div>
+    ${BON.prix ? '<div><label>Prix HT <span class="up"></span></label><input name="prix" inputmode="numeric"></div>' : ''}
+    <div class="info-l"><output></output></div>`;
+  d.querySelector('[name=art]').value = l.art || ''; d.querySelector('[name=q]').value = String(l.q ?? '').replace('.', ',');
+  if (BON.prix) d.querySelector('[name=prix]').value = l.prix || '';
+  d.querySelector('[name=art]').onchange = e => { if (BON.prix){ const a = parId(e.target.value); if (a) d.querySelector('[name=prix]').value = prixDe(a) || ''; } majBon(); };
+  d.querySelector('.suppr').onclick = () => { d.remove(); majBon(); };
+  d.oninput = majBon; zone.appendChild(d);
+}
+let prixDe = a => Math.round(a.prix * (a.unite_achat ? a.coef : 1));
+let infoDe = () => '';
+function majBon(){
+  let total = 0;
+  zone.querySelectorAll('.l-bon').forEach(d => {
+    const a = parId(d.querySelector('[name=art]').value), q = nb(d.querySelector('[name=q]').value), o = d.querySelector('output');
+    const u = a ? (BON.achat && a.unite_achat || a.unite) : '';
+    d.querySelector('.u').textContent = u ? `(${u})` : '';
+    if (BON.prix){ d.querySelector('.up').textContent = u ? `/ ${u}` : ''; const t = q * nb(d.querySelector('[name=prix]').value); total += t;
+      o.textContent = a ? fr(t) + (a.unite_achat ? ` · ${fr(q * a.coef)} ${a.unite}` : '') : ''; }
+    else if (BON.cout){ const t = a ? q * a.cout : 0; total += t; o.textContent = a ? (a.cout ? fr(t) : 'prix inconnu') : ''; }
+    else o.textContent = a ? infoDe(a, q) : '';
+  });
+  auChangement(total);
+}
+function remplirBon(lignes){ zone.innerHTML = ''; (lignes.length ? lignes : [null]).forEach(ligneBon); majBon(); }
+document.getElementById('bon-plus').onclick = () => { ligneBon(); majBon(); };
+</script>

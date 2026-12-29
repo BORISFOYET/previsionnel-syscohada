@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% from '_onglets.html' import onglets_fab %}
+{% block titre %}Modèles et coûts{% endblock %}
+{% block contenu %}
+<div class="titre-actions"><h1>Modèles et coûts</h1></div>
+{{ onglets_fab(chemin, True) }}
+<p class="sous" style="margin-bottom:16px">Ce que chaque modèle vous coûte vraiment et ce qu'il vous rapporte. Les coûts suivent le prix de vos matières : si le tissu augmente, la marge change ici aussitôt.</p>
+<div class="carte defile"><table class="tableau"><tr><th>Modèle</th><th class="n">Matières</th><th class="n">Main-d'œuvre et frais</th><th class="n">Coût de revient</th><th class="n">Prix HT</th><th class="n">Marge</th></tr>
+{% for a in modeles %}{% set f = a.fiche %}<tr class="{{ 'bas' if f and f.marge < 0 }}"><td><a href="/modeles/{{ a.id }}">{{ a.nom }}</a>{% if f and f.incomplete %}<small class="neg">prix d'une matière inconnu</small>{% endif %}</td>
+{% if f %}<td class="n">{{ f.matieres|m }}</td><td class="n">{{ (f.mo + f.autres)|m }}</td><td class="n"><strong>{{ f.cout|m }}</strong></td><td class="n">{{ prix_courant(a)|m }}</td><td class="n {{ 'neg' if f.marge < 0 }}"><strong>{{ f.marge|m }}</strong>{% if f.taux is not none %}<small>{{ '%.0f'|format(f.taux * 100) }} %</small>{% endif %}</td>{% else %}<td colspan="5"><a href="/modeles/{{ a.id }}">Remplir la fiche technique</a></td>{% endif %}</tr>
+{% else %}<tr><td colspan="6" class="vide">Choisissez un produit ci-dessous pour calculer son coût.</td></tr>{% endfor %}</table></div>
+{% if autres %}<form method="get" action="/modeles/fiche" class="carte pile"><h2>Ajouter une fiche technique</h2><div class="grille"><div><label for="article">Produit que vous fabriquez</label><select id="article" name="article">{% for a in autres %}<option value="{{ a.id }}">{{ a.nom }}</option>{% endfor %}</select></div></div><div class="actions"><button class="bouton">Continuer</button></div></form>{% elif not modeles %}<div class="carte"><a href="/articles?nouveau=1">Créez d'abord le produit dans Articles</a>.</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block titre %}Commande fournisseur{% endblock %}
+{% block contenu %}
+<h1>Nouvelle commande fournisseur</h1>
+{% if not fournisseurs %}<div class="info">{% if u.role == 'gerant' %}Commencez par <a href="/fournisseurs">ajouter un fournisseur</a>.{% else %}Demandez au gérant d'ajouter le fournisseur.{% endif %}</div>{% endif %}
+<form method="post" action="/achats" class="carte pile">
+  <div class="grille">
+    <div><label for="fournisseur_id">Fournisseur</label><select id="fournisseur_id" name="fournisseur_id" required><option value="">Choisir…</option>{% for f in fournisseurs %}<option value="{{ f.id }}" {{ 'selected' if x.fournisseur_id == f.id }}>{{ f.nom }}</option>{% endfor %}</select></div>
+    <div><label for="date_prevue">Livraison souhaitée le</label><input id="date_prevue" name="date_prevue" type="date" value="{{ x.date_prevue or '' }}" min="{{ aujourdhui }}"></div>
+    {% if lieux|length > 1 %}<div><label for="lieu_id">Livrer à</label><select id="lieu_id" name="lieu_id">{% for l in lieux %}<option value="{{ l.id }}" {{ 'selected' if x.lieu_id == l.id }}>{{ l.nom }}</option>{% endfor %}</select></div>{% endif %}
+    <div><label for="tva">TVA facturée (%)</label><input id="tva" name="tva" inputmode="decimal" value="{{ x.tva or 0 }}"><p class="aide">0 si le fournisseur n'en facture pas.</p></div>
+  </div>
+  <div id="bon" class="lignes"></div>
+  <button type="button" class="ajout" id="bon-plus">+ Ajouter un article</button>
+  <div class="totaux"><span>Total HT <strong id="t-ht">0</strong></span><span>Total TTC <strong id="t-ttc">0</strong> {{ soc.devise_lib }}</span></div>
+  <div><label for="note">Note pour le fournisseur</label><input id="note" name="note" value="{{ x.note or '' }}"></div>
+  <div class="actions"><button class="bouton">{{ 'Enregistrer la commande' if u.role == 'gerant' else 'Envoyer au gérant pour accord' }}</button></div>
+  <p class="aide">Rien n'entre en stock et rien n'est à payer avant la réception.</p>
+</form>
+{% endblock %}
+{% block scripts %}
+{% set opt = {'prix': True, 'achat': True} %}{% include '_bon.html' %}
+<script>
+const PRIX = {{ prix_json|safe }}, four = document.getElementById('fournisseur_id'), base = prixDe;
+prixDe = a => (PRIX[four.value] || {})[a.id] || base(a);
+auChangement = t => { document.getElementById('t-ht').textContent = fr(Math.round(t)); document.getElementById('t-ttc').textContent = fr(Math.round(t * (1 + nb(document.getElementById('tva').value) / 100))); };
+four.onchange = () => { zone.querySelectorAll('.l-bon').forEach(d => { const a = parId(d.querySelector('[name=art]').value); if (a) d.querySelector('[name=prix]').value = prixDe(a) || ''; }); majBon(); };
+document.getElementById('tva').oninput = majBon;
+remplirBon(BON_INIT);
+</script>
+{% endblock %}

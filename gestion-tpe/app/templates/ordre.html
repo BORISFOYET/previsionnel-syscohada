@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% set gerant = u.role == 'gerant' %}
+{% block titre %}Fabrication {{ o.numero }}{% endblock %}
+{% block contenu %}
+<div class="titre-actions"><h1>{{ o.numero }} <span class="pastille {{ {'termine': 'ok', 'annule': 'annule', 'en_cours': 'en_cours'}.get(o.statut, '') }}">{{ STATUTS[o.statut] }}</span></h1><a class="bouton secondaire" href="/fabrication/{{ o.id }}/pdf" target="_blank">Imprimer la fiche</a></div>
+<div class="carte">
+  <p><strong>{{ o.quantite|q }} × {{ o.article.nom }}</strong>{% if o.artisan %} · confié à {{ o.artisan }}{% endif %}{% if o.date_limite %} · à finir pour le {{ o.date_limite|d }}{% if o.retard %} <span class="neg">(en retard)</span>{% endif %}{% endif %}</p>
+  {% if o.commande %}<p class="aide">Commande <a href="/documents/{{ o.commande.id }}">{{ o.commande.numero }}</a> de {{ o.commande.client_nom }}</p>{% if o.commande.note %}<p class="aide note">{{ o.commande.note }}</p>{% endif %}{% endif %}
+  {% if o.note %}<p class="aide note">{{ o.note }}</p>{% endif %}
+  {% if o.statut == 'termine' %}<p class="resume"><span>Bonnes pièces <strong>{{ o.produit|q }}</strong></span><span>Rebuts <strong class="{{ 'neg' if o.rebuts }}">{{ o.rebuts|q }}</strong></span>{% if gerant %}<span>Coût total <strong>{{ o.cout_total|m }}</strong></span>{% if o.produit %}<span>Coût par pièce <strong>{{ (o.cout_total / o.produit)|m }} {{ soc.devise_lib }}</strong></span>{% endif %}{% endif %}</p>{% endif %}
+  {% if o.statut != 'en_cours' %}<div class="defile"><table class="tableau"><tr><th>Matière</th><th class="n">Prévu</th>{% if o.statut == 'prevu' %}<th class="n">Disponible</th>{% else %}<th class="n">Utilisé</th><th class="n">dont chutes</th>{% endif %}</tr>
+  {% for l in o.lignes %}<tr class="{{ 'bas' if o.statut == 'prevu' and l.dispo < l.prevu }}"><td>{{ l.nom }}</td><td class="n">{{ l.prevu|un(l.unite) }}</td>{% if o.statut == 'prevu' %}<td class="n">{{ l.dispo|q }}</td>{% else %}<td class="n">{{ l.utilise|q }}</td><td class="n">{{ l.chutes|q if l.chutes }}</td>{% endif %}</tr>{% endfor %}</table></div>{% endif %}
+</div>
+{% if o.statut == 'prevu' %}<form method="post" action="/fabrication/{{ o.id }}/lancer" class="carte demande"><div><h2>Lancer la fabrication</h2><p class="sous">Les matières prévues sortent du stock.</p></div><button class="bouton">Lancer</button></form>{% endif %}
+{% if o.statut == 'en_cours' %}<form method="post" action="/fabrication/{{ o.id }}/terminer" class="carte pile">
+  <div><h2>Terminer</h2><p class="sous">Les bonnes pièces entrent en stock. Corrigez les matières si l'atelier en a utilisé plus ou moins que prévu : le surplus revient en stock.</p></div>
+  <div class="grille"><div><label for="produit">Bonnes pièces</label><input id="produit" name="produit" inputmode="decimal" value="{{ o.quantite|q }}" required></div><div><label for="rebuts">Pièces ratées (rebuts)</label><input id="rebuts" name="rebuts" inputmode="decimal" value="0"></div></div>
+  <div class="defile"><table class="tableau"><tr><th>Matière</th><th class="n">Sorti</th><th class="n">Utilisé</th><th class="n">Chutes</th></tr>{% for l in o.lignes %}<tr><td>{{ l.nom }}<small>{{ l.unite }}</small></td><td class="n">{{ l.utilise|q }}</td><td class="n"><input class="court" name="u_{{ l.ligne_id }}" inputmode="decimal" value="{{ l.utilise|q }}" aria-label="Quantité utilisée : {{ l.nom }}"></td><td class="n"><input class="court" name="c_{{ l.ligne_id }}" inputmode="decimal" placeholder="0" aria-label="Chutes : {{ l.nom }}"></td></tr>{% endfor %}</table></div>
+  <div class="actions"><button class="bouton">Terminer et entrer en stock</button></div></form>{% endif %}
+{% if gerant and o.statut in ('prevu', 'en_cours') %}<details class="carte"><summary class="lien">Confier à quelqu'un d'autre, changer la date ou annuler</summary>
+  <form method="post" action="/fabrication/{{ o.id }}/confier" class="pile"><div class="grille"><div><label for="artisan_id">Confié à</label><select id="artisan_id" name="artisan_id"><option value="">Personne</option>{% for a in artisans %}<option value="{{ a.id }}" {{ 'selected' if o.artisan_id == a.id }}>{{ a.nom }}</option>{% endfor %}</select></div><div><label for="date_limite">À finir pour le</label><input id="date_limite" name="date_limite" type="date" value="{{ o.date_limite or '' }}"></div></div><div class="actions"><button class="bouton secondaire">Enregistrer</button></div></form>
+  <form method="post" action="/fabrication/{{ o.id }}/annuler" onsubmit="return confirm('Annuler cette fabrication ? Les matières sorties reviennent en stock.')"><button class="lien">Annuler la fabrication</button></form></details>{% endif %}
+{% endblock %}

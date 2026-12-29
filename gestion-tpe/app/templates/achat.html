@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block titre %}Commande {{ a.numero }}{% endblock %}
+{% set gerant = u.role == 'gerant' %}
+{% block contenu %}
+<div class="titre-actions"><h1>Commande {{ a.numero }} <span class="pastille {{ 'ok' if a.statut == 'recue' else a.statut }}">{{ STATUTS[a.statut] }}</span></h1>
+  <div class="actions"><a class="bouton secondaire" href="/achats/{{ a.id }}/pdf" target="_blank">PDF</a>
+  {% if a.fournisseur.telephone and a.statut in ('commande', 'partielle') %}<a class="bouton secondaire" target="_blank" href="https://wa.me/?text={{ ('Bonjour, voici notre commande ' ~ a.numero ~ ' : ' ~ (a.lignes|map(attribute='nom')|join(', ')) ~ '. ' ~ soc.raison_sociale)|urlencode }}">WhatsApp</a>{% endif %}</div></div>
+<div class="carte">
+  <p><strong>{% if gerant %}<a href="/fournisseurs/{{ a.fournisseur.id }}">{{ a.fournisseur.nom }}</a>{% else %}{{ a.fournisseur.nom }}{% endif %}</strong> · commandé le {{ a.date|d }} par {{ a.par }}{% if a.date_prevue %} · livraison prévue le {{ a.date_prevue|d }}{% endif %}{% if lieu %} · à livrer : {{ lieu }}{% endif %}</p>
+  {% if gerant %}<p class="resume"><span>Commandé <strong>{{ a.total_ttc|m }}</strong></span><span>Reçu <strong>{{ a.recu_ttc|m }}</strong></span><span>Payé <strong>{{ a.paye|m }}</strong></span><span>Reste à payer <strong class="{{ 'neg' if a.reste > 0 }}">{{ a.reste|m }} {{ soc.devise_lib }}</strong></span></p>{% endif %}
+  <div class="defile"><table class="tableau"><tr><th>Article</th><th class="n">Commandé</th><th class="n">Reçu</th><th class="n">Refusé</th><th class="n">Prix HT</th><th class="n">Total HT</th></tr>
+  {% for l in a.lignes %}<tr class="{{ 'bas' if a.statut in ('recue', 'close') and l.recu != l.quantite }}"><td>{{ l.nom }}{% if l.coef != 1 %}<small>1 {{ l.unite }} = {{ l.coef|un(l.unite_stock) }}</small>{% endif %}</td><td class="n">{{ l.quantite|un(l.unite) }}</td><td class="n">{{ l.recu|q }}</td><td class="n">{{ l.refuse|q if l.refuse }}</td><td class="n">{{ l.prix|m }}</td><td class="n">{{ arr(l.quantite * l.prix)|m }}</td></tr>{% endfor %}
+  </table></div>
+  {% if a.note %}<p class="aide note">{{ a.note }}</p>{% endif %}
+</div>
+{% if a.statut == 'a_valider' %}
+<div class="carte demande"><div><h2>En attente d'accord</h2><p class="sous">{{ 'Vérifiez les quantités et les prix avant que la commande parte.' if gerant else 'Le gérant doit valider cette commande avant qu’elle parte.' }}</p></div>
+{% if gerant %}<div class="actions"><form method="post" action="/achats/{{ a.id }}/valider"><button class="bouton">Valider la commande</button></form><form method="post" action="/achats/{{ a.id }}/arreter"><button class="lien">Refuser</button></form></div>{% endif %}</div>
+{% endif %}
+{% if a.statut in ('commande', 'partielle') %}
+{% if peut %}
+<form method="post" action="/achats/{{ a.id }}/recevoir" class="carte pile" onsubmit="this.querySelector('button').disabled=true">
+  <div><h2>Contrôler la livraison</h2><p class="sous">Comptez vous-même ce qui arrive. Seules les quantités acceptées entrent en stock et seront à payer.</p></div>
+  <input type="hidden" name="version" value="{{ a.nb_receptions }}">
+  <div class="defile"><table class="tableau"><tr><th>Article</th><th class="n">Attendu</th><th class="n">Accepté</th><th class="n">Refusé</th></tr>
+  {% for l in a.lignes %}{% set att = [l.quantite - l.recu, 0]|max %}<tr><td>{{ l.nom }}<small>{{ l.unite }}</small></td><td class="n">{{ att|q }}</td><td class="n"><input class="court" name="ok_{{ l.id }}" inputmode="decimal" placeholder="0" aria-label="Quantité acceptée : {{ l.nom }}"></td><td class="n"><input class="court" name="ko_{{ l.id }}" inputmode="decimal" placeholder="0" aria-label="Quantité refusée : {{ l.nom }}"></td></tr>{% endfor %}</table></div>
+  <div><label for="note">Remarque (défaut, retard…)</label><input id="note" name="note"></div>
+  <div class="actions"><button class="bouton">Enregistrer la réception</button></div>
+</form>
+{% else %}<div class="info">Vous avez passé cette commande : un autre membre de l'équipe doit contrôler la livraison.{% if gerant %} Cette règle se change dans <a href="/societe#atelier">Ma société</a>.{% endif %}</div>{% endif %}
+{% endif %}
+{% if gerant and a.reste > 0 %}
+<form method="post" action="/achats/{{ a.id }}/payer" class="carte pile">
+  <h2>Payer le fournisseur</h2>
+  <div class="grille">
+    <div><label for="montant">Montant payé</label><input id="montant" name="montant" inputmode="numeric" value="{{ a.reste }}" required></div>
+    <div><label for="mode">Depuis</label><select id="mode" name="mode">{% for k, v in MODES_ENC.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+    <div><label for="photo">Photo du reçu{% if soc.seuil_justificatif %} (obligatoire à partir de {{ soc.seuil_justificatif|m }}){% endif %}</label><input id="photo" type="file" accept="image/*"><input type="hidden" name="justificatif" id="justificatif"><div class="apercu" id="apercu-photo" hidden><img alt="Aperçu du reçu" style="max-height:90px;border-radius:8px"></div></div>
+  </div>
+  <div class="actions"><button class="bouton" id="enregistrer">Enregistrer le paiement</button></div>
+</form>
+{% endif %}
+{% if receptions %}<div class="carte defile"><h2>Réceptions</h2><table class="tableau"><tr><th>Bon</th><th>Contrôlé par</th><th>Constat</th></tr>
+{% for r in receptions %}<tr><td><a href="/receptions/{{ r.id }}/pdf" target="_blank">{{ r.numero }}</a><small>{{ r.date|d }}</small></td><td>{{ r.par }}</td><td>{% for l in r.lignes %}{{ l.nom }} : {{ l.recu|q }} sur {{ l.attendu|q }}{% if l.refuse %}, {{ l.refuse|q }} refusé{% endif %}{{ ' ; ' if not loop.last }}{% endfor %}{% if r.note %}<small>{{ r.note }}</small>{% endif %}</td></tr>{% endfor %}</table></div>{% endif %}
+{% if reglements %}<div class="carte defile"><h2>Paiements</h2><table class="tableau">{% for r in reglements %}<tr class="{{ 'barre' if r.annule }}"><td>{{ r.date|d }}</td><td>{{ MODES_ENC[r.mode] }}{% if r.a_justificatif %} · <a href="/tresorerie/{{ r.id }}/justificatif" target="_blank">Reçu</a>{% endif %}</td><td class="n">{{ r.montant|m }}</td></tr>{% endfor %}</table></div>{% endif %}
+{% if gerant and a.statut in ('commande', 'partielle') %}<form method="post" action="/achats/{{ a.id }}/arreter" onsubmit="return confirm('Confirmer ?')"><button class="lien">{{ 'Clore : le reste ne sera pas livré' if a.statut == 'partielle' else 'Annuler la commande' }}</button></form>{% endif %}
+{% endblock %}
+{% block scripts %}{% if gerant and a.reste > 0 %}{% include '_photo.html' %}{% endif %}{% endblock %}

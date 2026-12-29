@@ -12,11 +12,13 @@
       <div><label for="type">Type</label><select id="type" name="type"><option value="produit">Produit (suivi en stock)</option><option value="service">Service</option></select></div>
       <div><label for="reference">Référence</label><input id="reference" name="reference"></div>
       <div><label for="unite">Unité</label><input id="unite" name="unite" value="unité"></div>
-      <div><label for="prix_vente">Prix de vente HT ({{ soc.devise_lib }})</label><input id="prix_vente" name="prix_vente" inputmode="numeric" required></div>
+      <div><label for="prix_vente">Prix de vente HT ({{ soc.devise_lib }})</label><input id="prix_vente" name="prix_vente" inputmode="numeric" required>{% if soc.atelier %}<p class="aide">0 pour une matière ou un emballage.</p>{% endif %}</div>
       <div><label for="tva">TVA (%)</label><input id="tva" name="tva" inputmode="decimal" value="{{ (tva_pays * 100)|q if soc.assujetti_tva else 0 }}"></div>
       <div><label for="stock_initial">Stock d'ouverture</label><input id="stock_initial" name="stock_initial" inputmode="decimal" value="0"></div>
       <div><label for="prix_achat">Coût d'achat unitaire HT</label><input id="prix_achat" name="prix_achat" inputmode="numeric" value="0"></div>
-      <div><label for="seuil_alerte">Alerte si stock ≤</label><input id="seuil_alerte" name="seuil_alerte" inputmode="decimal" value="0"></div>
+      <div><label for="seuil_alerte">{{ 'Stock mini (alerte)' if soc.atelier else 'Alerte si stock ≤' }}</label><input id="seuil_alerte" name="seuil_alerte" inputmode="decimal" value="0"></div>
+      {% if soc.atelier %}<div><label for="seuil_max">Stock maxi (à commander jusqu'à)</label><input id="seuil_max" name="seuil_max" inputmode="decimal" value="0"></div>
+      {% include '_article_atelier.html' %}{% endif %}
     </div>
     <button class="bouton">Enregistrer</button>
   </form>
@@ -24,11 +26,11 @@
 {% endif %}
 <div class="carte defile"><table class="tableau">
   <tr><th>Article</th><th class="n">Prix HT</th><th class="n">TVA</th><th class="n">Stock</th><th class="n">Coût moyen</th>{% if u.role == 'gerant' %}<th></th>{% endif %}</tr>
-  {% for a in articles %}<tr class="{{ 'bas' if a.type == 'produit' and a.stock <= a.seuil_alerte }}">
-    <td>{{ a.nom }}<small>{{ a.reference }} · {{ 'Service' if a.type == 'service' else a.unite }}</small></td>
+  {% for a in articles if not (soc.atelier and a.modele_id) %}<tr class="{{ 'bas' if a.type == 'produit' and not a.est_modele and a.stock <= a.seuil_alerte }}">
+    <td>{{ a.nom }}<small>{{ (a.reference ~ ' · ') if a.reference }}{{ 'Service' if a.type == 'service' else a.unite }}{% if soc.atelier and a.type == 'produit' %} · {{ NATURES[a.nature] }}{% endif %}</small></td>
     <td class="n">{{ a.prix_vente|m }}</td><td class="n">{{ a.tva|pct }}</td>
-    <td class="n">{{ a.stock|q if a.type == 'produit' else '—' }}</td><td class="n">{{ a.cump|m if a.type == 'produit' else '—' }}</td>
-    {% if u.role == 'gerant' %}<td><details><summary class="lien">Modifier</summary>
+    <td class="n">{% if a.est_modele and soc.atelier %}{% set vs = articles|selectattr('modele_id', 'equalto', a.id)|list %}{{ vs|sum(attribute='stock')|q }}<small>{{ vs|length }} variantes</small>{% else %}{{ a.stock|q if a.type == 'produit' else '—' }}{% endif %}</td><td class="n">{{ a.cump|m if a.type == 'produit' and not a.est_modele else '—' }}</td>
+    {% if u.role == 'gerant' and soc.atelier %}<td><a href="/articles/{{ a.id }}">Ouvrir</a></td>{% elif u.role == 'gerant' %}<td><details><summary class="lien">Modifier</summary>
       <form method="post" action="/articles" class="pile mini"><input type="hidden" name="id" value="{{ a.id }}"><input type="hidden" name="type" value="{{ a.type }}">
         <input name="nom" value="{{ a.nom }}" aria-label="Nom"><input name="reference" value="{{ a.reference }}" aria-label="Référence" placeholder="Référence">
         <input name="unite" value="{{ a.unite }}" aria-label="Unité"><input name="prix_vente" value="{{ a.prix_vente }}" aria-label="Prix HT">

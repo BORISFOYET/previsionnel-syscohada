@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% from '_onglets.html' import onglets_fab %}
+{% block titre %}Couturiers{% endblock %}
+{% block contenu %}
+<div class="titre-actions"><h1>Couturiers et artisans</h1></div>
+{{ onglets_fab(chemin, True) }}
+<div class="carte defile"><h2>Qui fait quoi</h2><table class="tableau"><tr><th>Nom</th><th class="n">Pièces en cours</th><th class="n">Temps prévu</th><th class="n">En retard</th><th class="n">Fait ce mois</th><th class="n">Rebuts</th><th class="n">Main-d'œuvre du mois</th><th></th></tr>
+{% for a in artisans %}<tr><td>{{ a.nom }}<small>{{ a.metier }}{% if a.telephone %} · {{ a.telephone }}{% endif %}</small></td><td class="n">{{ a.pieces|q }}</td><td class="n">{{ '%d h %02d'|format(a.minutes // 60, a.minutes % 60) if a.minutes }}</td><td class="n {{ 'neg' if a.retards }}">{{ a.retards or '' }}</td><td class="n">{{ a.fait|q }}</td><td class="n {{ 'neg' if a.rebuts }}">{{ a.rebuts|q if a.rebuts }}</td><td class="n">{{ a.du|m }}</td><td><details><summary class="lien">Modifier</summary><form method="post" action="/fabrication/equipe" class="pile mini"><input type="hidden" name="id" value="{{ a.id }}"><input name="nom" value="{{ a.nom }}" aria-label="Nom"><input name="metier" value="{{ a.metier }}" aria-label="Spécialité" placeholder="Spécialité"><input name="telephone" value="{{ a.telephone }}" aria-label="Téléphone" placeholder="Téléphone"><button class="ajout">Enregistrer</button><button class="lien" name="retirer" value="1">Retirer de la liste</button></form></details></td></tr>
+{% else %}<tr><td colspan="8" class="vide">Ajoutez les personnes à qui vous confiez du travail. Elles n'ont pas besoin de compte dans le kit.</td></tr>{% endfor %}</table>
+<p class="aide">La main-d'œuvre du mois est calculée sur les fabrications terminées. Payez-la dans la Caisse, rubrique « Salaires ».</p></div>
+<form method="post" action="/fabrication/equipe" class="carte pile"><h2>Ajouter une personne</h2><div class="grille"><div><label for="nom">Nom</label><input id="nom" name="nom" required></div><div><label for="metier">Spécialité</label><input id="metier" name="metier" placeholder="Ex. : coupe, broderie"></div><div><label for="telephone">Téléphone</label><input id="telephone" name="telephone" type="tel"></div></div><div class="actions"><button class="bouton">Ajouter</button></div></form>
+{% endblock %}

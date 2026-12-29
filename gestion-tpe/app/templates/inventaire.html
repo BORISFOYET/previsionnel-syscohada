@@ -11,6 +11,7 @@
 </div>
 {% endif %}
 <form method="post" action="/stocks/inventaire" class="carte pile">
+  {% if lieux|length > 1 %}<div class="grille"><div><label for="lieu_id">Lieu compté</label><select id="lieu_id" name="lieu_id" onchange="location='/stocks/inventaire?lieu='+this.value">{% for l in lieux %}<option value="{{ l.id }}" {{ 'selected' if lieu and l.id == lieu.id }}>{{ l.nom }}</option>{% endfor %}</select></div></div>{% endif %}
   <p class="aide">Comptez chaque article et saisissez la quantité trouvée. Laissez vide ce que vous n'avez pas compté.</p>
   <table class="tableau"><tr><th>Article</th><th class="n">Stock théorique</th><th>Quantité comptée</th></tr>
   {% for a in articles %}<tr><td>{{ a.nom }}</td><td class="n">{{ a.stock|q }}</td><td><input name="a_{{ a.id }}" inputmode="decimal" aria-label="Quantité comptée {{ a.nom }}"></td></tr>{% endfor %}</table>

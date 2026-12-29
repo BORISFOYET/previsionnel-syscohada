@@ -35,6 +35,15 @@
   </div>
   <button class="bouton">Enregistrer les règles</button>
 </form>
+<form method="post" action="/societe/atelier" class="carte pile" id="atelier">
+  <div><h2>Option Atelier</h2><p class="sous">Pour les entreprises qui fabriquent, achètent des matières ou vendent à travers des partenaires : fournisseurs et réceptions, coût de revient par modèle, ordres de fabrication, plusieurs lieux de stock, dépôt-vente, tailles et couleurs, étiquettes QR.</p></div>
+  <label class="case"><input type="checkbox" name="atelier" value="1" {{ 'checked' if soc.atelier }}> <span>Activer l'option Atelier</span></label>
+  <div id="atelier-reglages" class="pile" {{ 'hidden' if not soc.atelier }}>
+    <label class="case"><input type="checkbox" name="reception_separee" value="1" {{ 'checked' if soc.reception_separee is not sameas false }}> <span>Celui qui passe une commande ne peut pas contrôler lui-même la livraison (sans effet si vous êtes seul)</span></label>
+    <div class="grille"><div><label for="cout_horaire">Coût d'une heure de travail ({{ soc.devise_lib }})</label><input id="cout_horaire" name="cout_horaire" inputmode="numeric" value="{{ soc.cout_horaire or 0 }}"><p class="aide">Sert au coût de revient quand vous ne payez pas à la pièce.</p></div></div>
+  </div>
+  <button class="bouton">Enregistrer l'option</button>
+</form>
 <div class="carte">
   <h2>Abonnement et données</h2>
   <p>Abonnement valable jusqu'au <strong>{{ soc.expire_le|d }}</strong>. <a href="/renouveler">Renouveler</a></p>
@@ -52,3 +61,4 @@
   </form>
 </details>
 {% endblock %}
+{% block scripts %}<script>document.querySelector('#atelier [name=atelier]').onchange = e => { document.getElementById('atelier-reglages').hidden = !e.target.checked; };</script>{% endblock %}

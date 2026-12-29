@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block titre %}Fiche {{ a.nom }}{% endblock %}
+{% block contenu %}
+<div class="titre-actions"><h1>Fiche technique : {{ a.nom }}</h1>{% if f and not a.est_modele %}<a class="bouton secondaire" href="/fabrication/nouveau?article={{ a.id }}">Fabriquer</a>{% endif %}</div>
+{% if f and f.heritee %}<div class="info">Cette variante utilise la fiche de son <a href="/modeles/{{ a.modele_id }}">modèle</a>. Enregistrez pour lui donner sa propre fiche.</div>{% endif %}
+<form method="post" action="/modeles/{{ a.id }}" class="carte pile">
+  <div><h2>Pour fabriquer une pièce</h2><p class="sous">Quantités pour une seule pièce, chutes normales comprises.</p></div>
+  <div id="bon" class="lignes"></div>
+  <button type="button" class="ajout" id="bon-plus">+ Ajouter une matière</button>
+  <div class="grille">
+    <div><label for="main_oeuvre">Main-d'œuvre par pièce ({{ soc.devise_lib }})</label><input id="main_oeuvre" name="main_oeuvre" inputmode="numeric" value="{{ x.main_oeuvre or '' }}" placeholder="0"><p class="aide">Laissez vide pour la calculer avec le temps et le coût horaire ({{ soc.cout_horaire|m }} / h, réglable dans <a href="/societe#atelier">Ma société</a>).</p></div>
+    <div><label for="minutes">Temps de travail (minutes)</label><input id="minutes" name="minutes" inputmode="numeric" value="{{ x.minutes or '' }}" placeholder="0"></div>
+    <div><label for="autres">Autres frais par pièce</label><input id="autres" name="autres" inputmode="numeric" value="{{ x.autres or '' }}" placeholder="Broderie, sous-traitance…"></div>
+  </div>
+  <div class="totaux"><span>Matières <strong id="c-mat">0</strong></span><span>Coût de revient <strong id="c-tot">0</strong></span><span>Prix de vente HT <strong>{{ prix_courant(a)|m }}</strong></span><span>Marge <strong id="c-marge">0</strong> {{ soc.devise_lib }}</span></div>
+  <div><label for="note">Étapes, mesures, remarques</label><textarea id="note" name="note" rows="3">{{ x.note or '' }}</textarea></div>
+  <div class="actions"><button class="bouton">Enregistrer la fiche</button></div>
+</form>
+{% endblock %}
+{% block scripts %}
+{% set opt = {'titre': 'Matière', 'cout': True} %}{% include '_bon.html' %}
+<script>
+const PV = {{ prix_courant(a) }}, TH = {{ soc.cout_horaire or 0 }}, val = id => nb(document.getElementById(id).value);
+auChangement = t => { const c = Math.round(t) + (val('main_oeuvre') || Math.round(val('minutes') * TH / 60)) + val('autres'), m = document.getElementById('c-marge');
+  document.getElementById('c-mat').textContent = fr(Math.round(t)); document.getElementById('c-tot').textContent = fr(c); m.textContent = fr(PV - c) + (PV ? ` (${Math.round((PV - c) / PV * 100)} %)` : ''); m.className = PV < c ? 'neg' : ''; };
+for (const i of ['main_oeuvre', 'minutes', 'autres']) document.getElementById(i).oninput = majBon;
+remplirBon(BON_INIT);
+</script>
+{% endblock %}
