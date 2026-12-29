@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block titre %}Lieux et dépôts{% endblock %}
+{% block contenu %}
+<div class="titre-actions"><h1>Lieux et dépôts</h1><a class="bouton" href="/transferts/nouveau">Nouveau transfert</a></div>
+<div class="carte defile"><table class="tableau"><tr><th>Lieu</th><th>Responsable</th><th class="n">Pièces à vendre</th>{% if u.role == 'gerant' %}<th class="n">Valeur au coût</th><th class="n">Vous est dû</th>{% endif %}</tr>
+{% for l in lieux %}<tr><td><a href="/lieux/{{ l.id }}">{{ l.nom }}</a><small>{{ TYPES[l.type] }}{% if l.principal %} · lieu principal{% endif %}{% if l.type == 'depot' %} · commission {{ l.commission|q }} %{% endif %}</small></td><td>{{ l.responsable }}</td><td class="n">{{ l.pieces|q }}</td>{% if u.role == 'gerant' %}<td class="n">{{ l.valeur|m }}</td><td class="n {{ 'neg' if l.du }}">{{ l.du|m if l.du }}</td>{% endif %}</tr>{% endfor %}</table></div>
+{% if u.role == 'gerant' %}<details class="carte"><summary><span class="num">+</span><h2>Ajouter un lieu ou un partenaire</h2></summary><form method="post" action="/lieux" class="pile"><div class="grille">
+  <div><label for="type">Type</label><select id="type" name="type"><option value="atelier">Atelier</option><option value="showroom">Show-room ou deuxième boutique</option><option value="magasin">Autre magasin</option><option value="depot">Partenaire en dépôt-vente</option></select></div>
+  <div><label for="nom">Nom</label><input id="nom" name="nom" required></div><div><label for="responsable">Responsable</label><input id="responsable" name="responsable"></div><div><label for="telephone">Téléphone</label><input id="telephone" name="telephone" type="tel"></div>
+  <div id="bloc-com" hidden><label for="commission">Commission du partenaire (%)</label><input id="commission" name="commission" inputmode="decimal" value="0"></div></div><div class="actions"><button class="bouton">Enregistrer</button></div></form></details>{% endif %}
+<div class="carte defile"><h2>Derniers transferts</h2><table class="tableau"><tr><th>Bon</th><th>De</th><th>Vers</th><th class="n">Pièces</th><th>Par</th></tr>{% for t in transferts %}<tr><td><a href="/transferts/{{ t.id }}/pdf" target="_blank">{{ t.numero }}</a><small>{{ t.date|d }}</small></td><td>{{ t.de_nom }}</td><td>{{ t.vers_nom }}</td><td class="n">{{ t.pieces|q }}</td><td>{{ t.par }}</td></tr>{% else %}<tr><td colspan="5" class="vide">Aucun transfert. Chaque déplacement donne un bon numéroté, signé par celui qui remet et celui qui reçoit.</td></tr>{% endfor %}</table></div>
+{% endblock %}
+{% block scripts %}<script>(t => { if (t) t.onchange = () => { document.getElementById('bloc-com').hidden = t.value !== 'depot'; }; })(document.getElementById('type'));</script>{% endblock %}

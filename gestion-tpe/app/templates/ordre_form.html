@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block titre %}Ordre de fabrication{% endblock %}
+{% block contenu %}
+<h1>Nouvel ordre de fabrication</h1>
+{% if commande %}<div class="info">Pour la commande <a href="/documents/{{ commande.id }}">{{ commande.numero }}</a> de {{ commande.client_nom }}.</div>{% endif %}
+<form method="post" action="/fabrication" class="carte pile">
+  <input type="hidden" name="document_id" value="{{ x.document_id or '' }}">
+  <div class="grille">
+    <div><label for="article_id">Produit à fabriquer</label><select id="article_id" name="article_id" required><option value="">Choisir…</option>{% for a in produits %}<option value="{{ a.id }}" {{ 'selected' if x.article_id == a.id }}>{{ a.nom }}</option>{% endfor %}</select></div>
+    <div><label for="quantite">Quantité</label><input id="quantite" name="quantite" inputmode="decimal" value="{{ x.quantite or 1 }}" required></div>
+    <div><label for="artisan_id">Confié à</label><select id="artisan_id" name="artisan_id"><option value="">Pas encore décidé</option>{% for a in artisans %}<option value="{{ a.id }}" {{ 'selected' if x.artisan_id == a.id }}>{{ a.nom }}{% if a.pieces %} ({{ a.pieces|q }} pièce{{ 's' if a.pieces > 1 }} en cours){% endif %}</option>{% endfor %}</select>{% if not artisans %}<p class="aide"><a href="/fabrication/equipe">Ajouter vos couturiers</a></p>{% endif %}</div>
+    <div><label for="date_limite">À finir pour le</label><input id="date_limite" name="date_limite" type="date" value="{{ x.date_limite or '' }}"></div>
+    {% if lieux|length > 1 %}<div><label for="lieu_id">Matières prises à</label><select id="lieu_id" name="lieu_id">{% for l in lieux %}<option value="{{ l.id }}" {{ 'selected' if x.lieu_id == l.id }}>{{ l.nom }}</option>{% endfor %}</select></div>
+    <div><label for="lieu_entree_id">Pièces finies rangées à</label><select id="lieu_entree_id" name="lieu_entree_id">{% for l in lieux %}<option value="{{ l.id }}" {{ 'selected' if x.lieu_entree_id == l.id }}>{{ l.nom }}</option>{% endfor %}</select></div>{% endif %}
+  </div>
+  <div><h3>Matières pour tout l'ordre</h3><p class="aide" id="aide-fiche">Choisissez un produit : sa fiche technique remplit cette liste.</p></div>
+  <div id="bon" class="lignes"></div>
+  <button type="button" class="ajout" id="bon-plus">+ Ajouter une matière</button>
+  <div><label for="note">Consignes</label><textarea id="note" name="note" rows="2">{{ x.note or '' }}</textarea></div>
+  <div class="actions"><button class="bouton secondaire" name="lancer" value="0">Prévoir pour plus tard</button><button class="bouton" name="lancer" value="1">Lancer et sortir les matières</button></div>
+</form>
+{% endblock %}
+{% block scripts %}
+{% set opt = {'titre': 'Matière'} %}{% include '_bon.html' %}
+<script>
+const MOD = {{ modeles_json|safe }}, prod = document.getElementById('article_id'), qte = document.getElementById('quantite');
+function reprendre(){
+  const f = MOD[prod.value], n = nb(qte.value) || 1;
+  document.getElementById('aide-fiche').textContent = !prod.value ? 'Choisissez un produit : sa fiche technique remplit cette liste.' : f ? 'Repris de la fiche technique, multiplié par la quantité. Corrigez si besoin.' : 'Ce produit n’a pas de fiche technique : ajoutez les matières à la main.';
+  if (f) remplirBon(f.map(l => ({art: l.art, q: +(l.q * n).toFixed(4)})));
+}
+prod.onchange = reprendre; qte.oninput = reprendre;
+remplirBon(BON_INIT); if (!BON_INIT.length) reprendre();
+</script>
+{% endblock %}

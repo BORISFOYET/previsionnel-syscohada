@@ -1,0 +1,6 @@
+{%- macro onglets(liste, chemin) -%}
+<nav class="filtres" aria-label="Sous-pages">{% for href, lib in liste %}<a href="{{ href }}" class="{{ 'actif' if chemin == href }}" {{ 'aria-current=page' if chemin == href }}>{{ lib }}</a>{% endfor %}</nav>
+{%- endmacro -%}
+{%- macro onglets_achats(chemin, gerant) -%}{% if gerant %}{{ onglets([('/achats', 'Commandes'), ('/achats/a-commander', 'À commander'), ('/fournisseurs', 'Fournisseurs')], chemin) }}{% endif %}{%- endmacro -%}
+{%- macro onglets_fab(chemin, gerant) -%}{% if gerant %}{{ onglets([('/fabrication', 'Ordres'), ('/modeles', 'Modèles et coûts'), ('/fabrication/equipe', 'Couturiers')], chemin) }}{% endif %}{%- endmacro -%}
+{%- macro onglets_stock(chemin, gerant) -%}{{ onglets([('/stocks', 'Stock')] + ([('/stocks/ancien', 'Stock ancien')] if gerant else []) + [('/stocks/etiquettes', 'Étiquettes QR')], chemin) }}{%- endmacro -%}

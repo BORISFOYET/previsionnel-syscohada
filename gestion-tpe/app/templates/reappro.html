@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% from '_onglets.html' import onglets_achats %}
+{% block titre %}À commander{% endblock %}
+{% block contenu %}
+<div class="titre-actions"><h1>À commander</h1></div>
+{{ onglets_achats(chemin, True) }}
+<p class="sous" style="margin-bottom:16px">Une seule commande groupée par fournisseur, au lieu d'achats chaque jour. Le calcul tient compte de votre stock mini et maxi, des commandes déjà en route et des fabrications prévues.</p>
+{% for g in groupes %}
+<div class="carte"><div class="carte-tete"><div><h2>{{ g.fournisseur or 'Sans fournisseur connu' }}</h2><p class="sous">{{ 'Le moins cher d’après vos prix enregistrés' if g.fournisseur else 'Enregistrez un prix chez un fournisseur pour qu’il soit proposé' }} · environ {{ g.total|m }} {{ soc.devise_lib }} HT</p></div><a class="bouton" href="/achats/nouveau?reappro=1&fournisseur={{ g.fournisseur_id }}">Préparer la commande</a></div>
+<div class="defile"><table class="tableau"><tr><th>Article</th><th class="n">Disponible</th><th class="n">En route</th><th class="n">Pour fabriquer</th><th class="n">Mini / maxi</th><th class="n">À commander</th></tr>
+{% for l in g.lignes %}<tr><td><a href="/articles/{{ l.id }}">{{ l.nom }}</a></td><td class="n {{ 'neg' if l.dispo <= l.seuil_alerte }}">{{ l.dispo|un(l.unite) }}</td><td class="n">{{ l.en_route|q if l.en_route }}</td><td class="n">{{ l.besoins|q if l.besoins }}</td><td class="n">{{ l.seuil_alerte|q }} / {{ l.seuil_max|q if l.seuil_max else '—' }}</td><td class="n"><strong>{{ l.q|un(l.unite_cmd) }}</strong></td></tr>{% endfor %}</table></div></div>
+{% else %}<div class="carte vide">Rien à commander pour l'instant. Fixez un stock mini et maxi sur vos <a href="/articles">articles</a> pour être prévenu à temps.</div>{% endfor %}
+{% if fabriquer %}<div class="carte defile"><h2>À fabriquer</h2><table class="tableau"><tr><th>Produit</th><th class="n">Stock</th><th class="n">En fabrication</th><th class="n">Mini / maxi</th><th></th></tr>
+{% for a in fabriquer %}<tr><td>{{ a.nom }}</td><td class="n neg">{{ a.stock|q }}</td><td class="n">{{ a.en_cours|q if a.en_cours }}</td><td class="n">{{ a.seuil_alerte|q }} / {{ a.seuil_max|q if a.seuil_max else '—' }}</td><td class="n"><a href="/fabrication/nouveau?article={{ a.id }}&q={{ a.q }}">Fabriquer {{ a.q|q }}</a></td></tr>{% endfor %}</table></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block titre %}{{ a.nom }}{% endblock %}
+{% set vendu = a.type == 'service' or a.nature in ('marchandise', 'fini') %}
+{% block contenu %}
+<div class="titre-actions"><h1>{{ a.nom }}</h1>{% if a.type == 'produit' and vendu %}<div class="actions"><a class="bouton secondaire" href="/stocks/etiquettes?article={{ a.id }}">Étiquettes</a><a class="bouton secondaire" href="/modeles/{{ a.id }}">Fiche technique</a></div>{% endif %}</div>
+{% if modele %}<p class="sous" style="margin-bottom:16px">Variante de <a href="/articles/{{ modele.id }}">{{ modele.nom }}</a></p>{% endif %}
+{% if f and not a.est_modele %}<div class="chiffres"><div class="chiffre"><small>Coût de revient</small><strong>{{ f.cout|m }}</strong></div><div class="chiffre"><small>Marge par pièce</small><strong class="{{ 'neg' if f.marge < 0 }}">{{ f.marge|m }}</strong></div></div>{% endif %}
+<form method="post" action="/articles" class="carte pile"><input type="hidden" name="id" value="{{ a.id }}"><input type="hidden" name="type" value="{{ a.type }}">
+  <div class="grille">
+    <div><label for="nom">Nom</label><input id="nom" name="nom" value="{{ a.nom }}" required></div>
+    <div><label for="reference">Référence</label><input id="reference" name="reference" value="{{ a.reference }}"></div>
+    <div><label for="prix_vente">Prix de vente HT</label><input id="prix_vente" name="prix_vente" inputmode="numeric" value="{{ a.prix_vente }}"></div>
+    <div><label for="tva">TVA (%)</label><input id="tva" name="tva" inputmode="decimal" value="{{ (a.tva * 100)|q }}"></div>
+    <div><label for="unite">Unité de stock</label><input id="unite" name="unite" value="{{ a.unite }}"></div>
+    {% include '_article_atelier.html' %}
+    {% if a.type == 'produit' %}<div><label for="seuil_alerte">Stock mini (alerte)</label><input id="seuil_alerte" name="seuil_alerte" inputmode="decimal" value="{{ a.seuil_alerte|q }}"></div>
+    <div><label for="seuil_max">Stock maxi (à commander jusqu'à)</label><input id="seuil_max" name="seuil_max" inputmode="decimal" value="{{ a.seuil_max|q }}"></div>
+    <div><label for="code">Code-barres du fabricant</label><input id="code" name="code" value="{{ a.code }}" placeholder="{{ code_article(a) }}"><p class="aide">Facultatif : sans lui, le kit utilise son propre code.</p></div>{% endif %}
+  </div>
+  {% if a.est_modele %}<div class="case-ligne"><label><input type="checkbox" name="propager" value="1"> Appliquer ce prix et cette TVA à toutes les variantes</label></div>{% endif %}
+  <div class="actions"><button class="bouton">Enregistrer</button></div>
+</form>
+{% if vendu and a.type == 'produit' and not a.modele_id %}
+<div class="carte pile"><div><h2>Tailles et couleurs</h2><p class="sous">Chaque variante a son propre stock et sa propre étiquette.</p></div>
+{% if variantes %}<div class="defile"><table class="tableau"><tr><th>Variante</th><th class="n">Prix HT</th><th class="n">Stock</th></tr>{% for v in variantes %}<tr><td><a href="/articles/{{ v.id }}">{{ v.nom }}</a></td><td class="n">{{ v.prix_vente|m }}</td><td class="n">{{ v.stock|q }}</td></tr>{% endfor %}</table></div>{% endif %}
+<form method="post" action="/articles/{{ a.id }}/variantes" class="pile"><div class="grille"><div><label for="tailles">Tailles, séparées par des virgules</label><input id="tailles" name="tailles" placeholder="S, M, L, XL"></div><div><label for="couleurs">Couleurs, séparées par des virgules</label><input id="couleurs" name="couleurs" placeholder="Noir, Bordeaux"></div></div><div class="actions"><button class="bouton secondaire">Créer les variantes</button></div></form></div>
+{% endif %}
+{% if vendu %}<form method="post" action="/articles/{{ a.id }}/solde" class="carte pile"><div><h2>Solde</h2><p class="sous">{% if prix_courant(a) != a.prix_vente %}En solde à {{ a.prix_solde|m }} au lieu de {{ a.prix_vente|m }}{% if a.solde_fin %} jusqu'au {{ a.solde_fin|d }}{% endif %}.{% else %}Le prix soldé s'applique à toutes les ventes, même par vos employés.{% endif %}</p></div><div class="grille"><div><label for="prix">Prix soldé HT (0 pour arrêter)</label><input id="prix" name="prix" inputmode="numeric" value="{{ a.prix_solde or '' }}" required></div><div><label for="fin">Jusqu'au (facultatif)</label><input id="fin" name="fin" type="date" min="{{ aujourdhui }}" value="{{ a.solde_fin or '' }}"></div></div><div class="actions"><button class="bouton secondaire">Enregistrer la solde</button></div></form>{% endif %}
+<form method="post" action="/articles/{{ a.id }}/archiver"><button class="lien">Retirer du catalogue</button></form>
+{% endblock %}

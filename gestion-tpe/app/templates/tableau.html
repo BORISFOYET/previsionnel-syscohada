@@ -27,6 +27,13 @@
   <div class="kpi-carte k-att {{ 'alerte-k' if tb.impayes|selectattr('echeance')|selectattr('echeance', 'lt', aujourdhui)|list }}"><span class="lib">{{ ic('alerte') }}Reste à encaisser</span><strong>{{ tb.total_impayes|m }} <small>{{ soc.devise_lib }}</small></strong><span class="pied">{{ tb.impayes|length }} facture{{ 's' if tb.impayes|length > 1 }} non soldée{{ 's' if tb.impayes|length > 1 }}</span></div>
 </div>
 
+{% if suivi and (suivi.achats_a_valider or suivi.achats_retard or suivi.ordres_retard or suivi.ordres_ouverts or suivi.du_fournisseurs) %}
+<div class="carte suivi"><h2>Atelier</h2><p class="resume">
+  <a href="/fabrication">Fabrications en cours <strong>{{ suivi.ordres_ouverts }}</strong></a>{% if suivi.ordres_retard %}<a href="/fabrication">En retard <strong class="neg">{{ suivi.ordres_retard }}</strong></a>{% endif %}
+  {% if suivi.achats_a_valider %}<a href="/achats?statut=a_valider">Achats à valider <strong class="neg">{{ suivi.achats_a_valider }}</strong></a>{% endif %}{% if suivi.achats_retard %}<a href="/achats?statut=attendus">Livraisons en retard <strong class="neg">{{ suivi.achats_retard }}</strong></a>{% endif %}
+  {% if suivi.du_fournisseurs %}<a href="/achats?statut=a_payer">Dû aux fournisseurs <strong>{{ suivi.du_fournisseurs|m }} {{ soc.devise_lib }}</strong></a>{% endif %}</p></div>
+{% endif %}
+
 <div class="grille-tb">
   <section class="carte c8">
     <div class="carte-tete">

@@ -1,0 +1,4 @@
+{# Champs de l'option Atelier ; `a` est absent à la création #}
+{% if not a or a.type == 'produit' %}<div><label for="nature">Nature du stock</label><select id="nature" name="nature">{% for k, v in NATURES.items() %}<option value="{{ k }}" {{ 'selected' if a and a.nature == k }}>{{ v }}</option>{% endfor %}</select><p class="aide">Matières et emballages n'apparaissent pas à la vente. Machines et meubles ne sont pas du stock.</p></div>
+<div><label for="unite_achat">Acheté par (rouleau, carton…)</label><input id="unite_achat" name="unite_achat" value="{{ a.unite_achat if a }}" placeholder="Comme l'unité de stock"></div>
+<div><label for="coef_achat">Contenu d'une unité d'achat</label><input id="coef_achat" name="coef_achat" inputmode="decimal" value="{{ a.coef_achat|q if a else 1 }}"><p class="aide">Ex. : 1 rouleau = 50 mètres, écrivez 50.</p></div>{% endif %}

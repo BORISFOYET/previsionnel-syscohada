@@ -13,10 +13,10 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy import case, func, insert, select, update
 from sqlalchemy.exc import IntegrityError
 
-from . import auth, db, exports, licences, metier, notifs
+from . import atelier, auth, db, exports, licences, metier, notifs
 from .metier import (CANAUX, CATEGORIES_DEPENSES, CATEGORIES_RECETTES, MODES, MODES_ENC, PAYS, PERSO, STATUTS_COMMANDE,
                      ErreurMetier, entier)
-from .pdf import document_pdf, montant, recu_pdf
+from .pdf import document_pdf, montant, recu_pdf, unites
 
 ICI = Path(__file__).resolve().parent
 BOUTIQUE = os.environ.get('URL_BOUTIQUE', 'https://chariow.com')
@@ -29,7 +29,8 @@ app = FastAPI(title=NOM, docs_url=None, redoc_url=None, openapi_url=None)
 app.mount('/static', StaticFiles(directory=ICI / 'static'), name='static')
 tpl = Jinja2Templates(directory=ICI / 'templates')
 tpl.env.filters['m'] = lambda v: montant(v or 0)
-tpl.env.filters['q'] = lambda v: f'{(v or 0):g}'.replace('.', ',')
+tpl.env.filters['q'] = lambda v: f'{(v or 0):.10g}'.replace('.', ',')
+tpl.env.filters['un'] = unites
 tpl.env.filters['d'] = lambda v: v.strftime('%d/%m/%Y') if v else ''
 def _court(v):
     v = v or 0
@@ -43,7 +44,8 @@ def _court(v):
 tpl.env.filters['court'] = _court
 tpl.env.filters['pct'] = lambda v: f'{(v or 0) * 100:g} %'.replace('.', ',')
 tpl.env.filters['reste'] = metier.reste_du
-tpl.env.globals.update(MODES=MODES, MODES_ENC=MODES_ENC, PERSO=PERSO, CANAUX=CANAUX, STATUTS_COMMANDE=STATUTS_COMMANDE, NOM=NOM, BOUTIQUE=BOUTIQUE, arrondi=metier.arrondi)
+tpl.env.globals.update(MODES=MODES, MODES_ENC=MODES_ENC, PERSO=PERSO, CANAUX=CANAUX, STATUTS_COMMANDE=STATUTS_COMMANDE, NATURES=metier.NATURES, TYPES_MVT=metier.TYPES_MVT,
+                       code_article=atelier.code_article, prix_courant=metier.prix_courant, NOM=NOM, BOUTIQUE=BOUTIQUE, arrondi=metier.arrondi)
 
 
 class Redirection(Exception):
@@ -87,7 +89,12 @@ def contexte(request, gerant=False):
     return dict(u), soc
 
 
-def _badges(sid, uid=None):
+def _json(x):
+    """JSON sûr dans une balise <script>."""
+    return json.dumps(x, ensure_ascii=False).replace('<', '\\u003c')
+
+
+def _badges(sid, uid=None, avec_atelier=False):
     with db.moteur().connect() as cx:
         impayes = cx.execute(select(func.count()).where(
             db.documents.c.societe_id == sid, db.documents.c.type == 'facture', db.documents.c.statut == 'valide',
@@ -98,14 +105,14 @@ def _badges(sid, uid=None):
         q = select(func.count()).where(db.demandes.c.societe_id == sid, db.demandes.c.statut == 'attente')
         demandes = cx.execute(q.where(db.demandes.c.utilisateur_id == uid) if uid else q).scalar()
         alertes = cx.execute(select(func.count()).where(
-            db.articles.c.societe_id == sid, db.articles.c.actif.is_(True), db.articles.c.type == 'produit',
-            db.articles.c.stock <= db.articles.c.seuil_alerte)).scalar()
-    return {'impayes': impayes, 'alertes': alertes, 'retards': retards, 'demandes': demandes}
+            db.articles.c.societe_id == sid, metier.EN_ALERTE)).scalar()
+        plus = atelier.a_suivre(cx, sid) if avec_atelier else {}
+    return {'impayes': impayes, 'alertes': alertes, 'retards': retards, 'demandes': demandes, **plus}
 
 
 def page(request, nom, u=None, soc=None, **kw):
     if soc:
-        kw['nav_badges'] = _badges(soc['id'], None if u['role'] == 'gerant' else u['id'])
+        kw['nav_badges'] = _badges(soc['id'], None if u['role'] == 'gerant' else u['id'], soc['atelier'])
     kw.update(u=u, soc=soc, ok=request.query_params.get('ok', ''), erreur=kw.get('erreur') or request.query_params.get('erreur', ''),
               chemin=request.url.path, aujourdhui=date.today())
     return tpl.TemplateResponse(request, nom, kw, status_code=kw.pop('code_http', 200))
@@ -390,6 +397,18 @@ async def societe_regles(request: Request):
     return aller('/societe', ok='Règles de contrôle enregistrées.')
 
 
+@app.post('/societe/atelier')
+async def societe_atelier(request: Request):
+    u, soc = contexte(request, gerant=True)
+    f = await request.form()
+    oui = f.get('atelier') == '1'
+    with tx() as cx:
+        atelier.activer(cx, soc['id'], u['id'], oui, f.get('reception_separee') == '1' if oui else bool(soc['reception_separee']),
+                        f.get('cout_horaire') if oui else soc['cout_horaire'] or 0)
+    return aller('/societe', ok='Option Atelier enregistrée : retrouvez Achats, Fabrication et Lieux dans le menu.' if oui
+                 else 'Option Atelier désactivée. Vos données sont conservées.')
+
+
 @app.post('/societe/supprimer')
 async def societe_supprimer(request: Request):
     """Suppression définitive de l'espace et de toutes ses données (exigence Google Play)."""
@@ -530,17 +549,32 @@ async def articles_enreg(request: Request):
                 type='service' if f.get('type') == 'service' else 'produit', prix_vente=max(entier(f.get('prix_vente')), 0),
                 tva=min(max(tva, 0), 1), seuil_alerte=max(metier._nombre(f.get('seuil_alerte')), 0))
     aid = entier(f.get('id'))
+    if soc['atelier'] and 'nature' in f:
+        unite_achat, coef = (f.get('unite_achat') or '').strip()[:30], metier._nombre(f.get('coef_achat'), 1)
+        if unite_achat and coef <= 0:
+            return aller(f'/articles/{aid}' if aid else '/articles', erreur='Indiquez combien d’unités de stock contient une unité d’achat.')
+        vals.update(nature=f.get('nature') if f.get('nature') in metier.NATURES else 'marchandise', unite_achat=unite_achat,
+                    coef_achat=coef if unite_achat else 1, seuil_max=max(metier._nombre(f.get('seuil_max')), 0),
+                    code=(f.get('code') or '').strip()[:40])
+        with db.moteur().connect() as cx:
+            if vals['code'] and cx.execute(select(db.articles.c.id).where(
+                    db.articles.c.societe_id == soc['id'], db.articles.c.actif.is_(True), db.articles.c.code == vals['code'],
+                    db.articles.c.id != aid)).first():
+                return aller(f'/articles/{aid}' if aid else '/articles', erreur='Ce code est déjà utilisé par un autre article.')
     with tx() as cx:
         if aid:
             cx.execute(update(db.articles).where(db.articles.c.id == aid, db.articles.c.societe_id == soc['id']).values(**vals))
             metier.tracer(cx, soc['id'], u['id'], 'article_modifie', f'{nom} prix {vals["prix_vente"]}')
+            if soc['atelier'] and f.get('propager') == '1':
+                cx.execute(update(db.articles).where(db.articles.c.societe_id == soc['id'], db.articles.c.modele_id == aid).values(
+                    prix_vente=vals['prix_vente'], tva=vals['tva']))
         else:
             aid = cx.execute(insert(db.articles).values(societe_id=soc['id'], **vals)).inserted_primary_key[0]
             q = metier._nombre(f.get('stock_initial'))
             if q > 0 and vals['type'] == 'produit':
                 metier.entree_stock(cx, soc['id'], u['id'], aid, q, metier._nombre(f.get('prix_achat')), 'Stock d’ouverture')
             metier.tracer(cx, soc['id'], u['id'], 'article_cree', nom)
-    return aller('/articles', ok=f'Article « {nom} » enregistré.')
+    return aller(f'/articles/{aid}' if soc['atelier'] and f.get('id') else '/articles', ok=f'Article « {nom} » enregistré.')
 
 
 @app.post('/articles/{aid}/archiver')
@@ -552,10 +586,12 @@ async def articles_archiver(request: Request, aid: int):
     return aller('/articles', ok='Article retiré du catalogue.')
 
 
-def _catalogue(cx, sid):
-    return [dict(a) for a in cx.execute(select(db.articles).where(db.articles.c.societe_id == sid,
-                                                                    db.articles.c.actif.is_(True))
-                                         .order_by(db.articles.c.nom)).mappings()]
+def _catalogue(cx, sid, vente=False):
+    """Articles actifs. vente=True : seulement ce qui se vend, au prix du jour (solde comprise)."""
+    q = select(db.articles).where(db.articles.c.societe_id == sid, db.articles.c.actif.is_(True)).order_by(db.articles.c.nom)
+    if vente:
+        q = q.where((db.articles.c.type == 'service') | db.articles.c.nature.in_(metier.NATURES_VENTE), db.articles.c.est_modele.is_not(True))
+    return [{**a, 'prix_normal': a['prix_vente'], 'prix_vente': metier.prix_courant(a)} if vente else dict(a) for a in cx.execute(q).mappings()]
 
 
 def _clients(cx, sid):
@@ -590,7 +626,16 @@ def _livreurs(cx, sid):
 def vente_form(request: Request):
     u, soc = contexte(request)
     with db.moteur().connect() as cx:
-        cat = _catalogue(cx, soc['id'])
+        cat = _catalogue(cx, soc['id'], vente=True)
+        lieux = atelier.lieux_de_vente(cx, soc['id']) if soc['atelier'] else []
+        ailleurs = atelier.stocks_par_lieu(cx, soc['id']) if soc['atelier'] else {}
+        modeles = {m.id: m.nom for m in cx.execute(select(db.articles.c.id, db.articles.c.nom).where(
+            db.articles.c.id.in_({a['modele_id'] for a in cat if a['modele_id']})))}
+        for a in cat:
+            par = ailleurs.get(a['id'], {})
+            a['stocks'] = {str(l['id']): round(a['stock'] - sum(par.values()), 6) if l['principal'] else par.get(l['id'], 0) for l in lieux}
+            if lieux:
+                a['stock'] = a['stocks'][str(lieux[0]['id'])]
         q = (select(db.documents).where(db.documents.c.societe_id == soc['id'], db.documents.c.type == 'facture',
                                         db.documents.c.comptoir.is_(True), db.documents.c.date == date.today())
              .order_by(db.documents.c.id.desc()))
@@ -601,9 +646,10 @@ def vente_form(request: Request):
             db.tresorerie.c.document_id.in_([v['id'] for v in ventes]), db.tresorerie.c.recu.isnot(None),
             db.tresorerie.c.annule.is_(False)).group_by(db.tresorerie.c.document_id)).all()) if ventes else {}
         livreurs = _livreurs(cx, soc['id'])
-    return page(request, 'vente.html', u, soc, recus=recus, livreurs=livreurs, tva_livraison=_tva(soc), catalogue=cat, catalogue_json=json.dumps(
-        [{'id': a['id'], 'nom': a['nom'], 'prix': a['prix_vente'], 'tva': a['tva'], 'stock': a['stock'],
-          'type': a['type'], 'unite': a['unite']} for a in cat], ensure_ascii=False), ventes=ventes)
+    return page(request, 'vente.html', u, soc, recus=recus, livreurs=livreurs, tva_livraison=_tva(soc), catalogue=cat, lieux=lieux, modeles=modeles,
+                catalogue_json=_json([{'id': a['id'], 'nom': a['nom'], 'prix': a['prix_vente'], 'tva': a['tva'], 'stock': a['stock'],
+                                       'stocks': a['stocks'], 'type': a['type'], 'unite': a['unite'], 'code': atelier.code_article(a),
+                                       'seuil': a['seuil_alerte']} for a in cat]), ventes=ventes)
 
 
 @app.post('/vente')
@@ -627,9 +673,11 @@ async def vente(request: Request):
                 articles_txt = ', '.join(f'{l["quantite"]:g} {l["designation"]}' for l in lgs if l['nature'] != 'livraison')
                 titre = f'Remise de {remise:g} % sur {montant(total, soc["devise_lib"])}'
                 did = metier.creer_demande(cx, soc['id'], u['id'], 'remise', titre, f'{motif} · {articles_txt}', total,
-                                           {'lignes': lgs, 'mode': mode, 'canal': canal, 'livreur': livreur, 'note': note})
+                                           {'lignes': lgs, 'mode': mode, 'canal': canal, 'livreur': livreur, 'note': note,
+                                            'lieu_id': entier(f.get('lieu_id')) or None})
             else:
-                fid = metier.vente_comptoir(cx, soc['id'], u['id'], lgs, mode, canal=canal, livreur=livreur, note=note)
+                fid = metier.vente_comptoir(cx, soc['id'], u['id'], lgs, mode, canal=canal, livreur=livreur, note=note,
+                                            lieu_id=entier(f.get('lieu_id')) or None)
                 doc, _ = metier.document(cx, soc['id'], fid)
     except ErreurMetier as e:
         return aller('/vente', erreur=str(e))
@@ -685,14 +733,15 @@ def document_nouveau(request: Request, type: str = 'facture', client: int = 0, r
 
 def _formulaire(request, u, soc, doc, lgs, erreur=''):
     with db.moteur().connect() as cx:
-        cat = _catalogue(cx, soc['id'])
+        cat = _catalogue(cx, soc['id'], vente=True)
+        lieux = atelier.lieux_de_vente(cx, soc['id']) if soc['atelier'] else []
         cl = _clients(cx, soc['id'])
         livreurs = _livreurs(cx, soc['id'])
     livraison = sum(sum(metier.calcul_ligne(l['quantite'], l['prix'], 0, l['tva'])) for l in lgs if l.get('nature') == 'livraison')
     lgs = [l for l in lgs if l.get('nature') != 'livraison']
     if 'livraison' in doc:
         livraison = doc['livraison']
-    return page(request, 'document_form.html', u, soc, livreurs=livreurs, livraison=livraison or '', doc=doc, lignes=lgs, clients=cl, erreur=erreur,
+    return page(request, 'document_form.html', u, soc, livreurs=livreurs, lieux=lieux, livraison=livraison or '', doc=doc, lignes=lgs, clients=cl, erreur=erreur,
                 catalogue_json=json.dumps([{'id': a['id'], 'nom': a['nom'], 'prix': a['prix_vente'], 'tva': a['tva']}
                                            for a in cat], ensure_ascii=False),
                 lignes_json=json.dumps([{'art': l.get('article_id') or '', 'des': l['designation'], 'q': l['quantite'],
@@ -717,7 +766,8 @@ async def document_enreg(request: Request):
             lgs += metier.ligne_livraison(f.get('livraison'), _tva(soc))
             doc_id = metier.enregistrer_document(cx, soc['id'], u['id'], type_, entier(f.get('client_id')) or None, d,
                                                  lgs, note=(f.get('note') or '')[:1000], echeance=ech, doc_id=doc_id,
-                                                 canal=f.get('canal') or 'boutique', livreur=f.get('livreur') or '')
+                                                 canal=f.get('canal') or 'boutique', livreur=f.get('livreur') or '',
+                                                 lieu_id=entier(f.get('lieu_id')) or None)
             if acompte:
                 metier.acompte_commande(cx, soc['id'], u['id'], doc_id, acompte, f.get('mode'))
             if f.get('valider') == '1' and type_ == 'facture':
@@ -726,7 +776,7 @@ async def document_enreg(request: Request):
         lgs_aff = [{**b, 'quantite': metier._nombre(b['quantite']), 'prix': entier(b['prix']),
                     'remise': metier._nombre(b['remise'])} for b in brutes if b['designation'] or b['article_id']]
         return _formulaire(request, u, soc, {'id': entier(f.get('id')) or None, 'type': type_, 'date': d, 'echeance': ech,
-                                             'canal': f.get('canal'), 'livreur': f.get('livreur'),
+                                             'canal': f.get('canal'), 'livreur': f.get('livreur'), 'lieu_id': entier(f.get('lieu_id')),
                                              'livraison': entier(f.get('livraison')), 'acompte': f.get('acompte'),
                                              'client_id': entier(f.get('client_id')), 'note': f.get('note')},
                            lgs_aff, erreur=str(e))
@@ -752,10 +802,12 @@ def document_voir(request: Request, doc_id: int):
                 db.documents.c.societe_id == soc['id'],
                 (db.documents.c.origine_id == doc_id) | (db.documents.c.id == (doc['origine_id'] or -1)))).mappings().all()
             rendus = metier.quantites_retournees(cx, soc['id'], doc_id) if doc['type'] == 'facture' else {}
+            ordres = atelier.liste_ordres(cx, soc['id'], document_id=doc_id) if soc['atelier'] and doc['type'] == 'commande' else []
+            lieu = cx.execute(select(db.lieux.c.nom).where(db.lieux.c.id == doc['lieu_id'])).scalar() if doc['lieu_id'] else ''
     except ErreurMetier as e:
         return aller('/documents', erreur=str(e))
     t = metier.totaux(lgs)
-    return page(request, 'document.html', u, soc, doc=doc, lignes=lgs, t=t, reglements=reglements, lies=lies, rendus=rendus,
+    return page(request, 'document.html', u, soc, doc=doc, lignes=lgs, t=t, reglements=reglements, lies=lies, rendus=rendus, ordres=ordres, lieu=lieu,
                 calcul=metier.calcul_ligne)
 
 
@@ -1100,7 +1152,8 @@ def controles(request: Request, mois: str = ''):
     debut, fin = metier.periode_mois(mois)
     with db.moteur().connect() as cx:
         c = metier.controles(cx, soc['id'], debut, fin, soc['seuil_justificatif'] or 0)
-    return page(request, 'controles.html', u, soc, c=c, mois=mois, mois_options=metier.options_mois(mois))
+        ca = atelier.controles(cx, soc['id'], debut, fin) if soc['atelier'] else None
+    return page(request, 'controles.html', u, soc, c=c, ca=ca, mois=mois, mois_options=metier.options_mois(mois))
 
 
 # ------------------------------------------------------------------ stocks
@@ -1118,15 +1171,20 @@ async def stocks_offert(request: Request):
 
 
 @app.get('/stocks', response_class=HTMLResponse)
-def stocks(request: Request):
+def stocks(request: Request, nature: str = ''):
     u, soc = contexte(request)
     with db.moteur().connect() as cx:
         cat = [a for a in _catalogue(cx, soc['id']) if a['type'] == 'produit']
         mvts = cx.execute(select(db.stock_mvts, db.articles.c.nom).select_from(
             db.stock_mvts.join(db.articles, db.articles.c.id == db.stock_mvts.c.article_id))
             .where(db.stock_mvts.c.societe_id == soc['id']).order_by(db.stock_mvts.c.id.desc()).limit(40)).mappings().all()
-    return page(request, 'stocks.html', u, soc, articles=cat, mvts=mvts,
-                valeur=round(sum(max(a['stock'], 0) * a['cump'] for a in cat)))
+        lieux = atelier.liste_lieux(cx, soc['id'], actifs=False) if soc['atelier'] else []
+        ailleurs = atelier.stocks_par_lieu(cx, soc['id']) if soc['atelier'] else {}
+    valeur = round(sum(max(a['stock'], 0) * a['cump'] for a in cat))
+    par_nature = {k: round(sum(max(a['stock'], 0) * a['cump'] for a in cat if a['nature'] == k)) for k in metier.NATURES}
+    cat = [a for a in cat if not a['est_modele'] and (not nature or a['nature'] == nature)]
+    return page(request, 'stocks.html', u, soc, articles=cat, mvts=mvts, lieux={l['id']: l for l in lieux}, ailleurs=ailleurs,
+                nature=nature, par_nature=par_nature, valeur=valeur)
 
 
 @app.post('/stocks/entree')
@@ -1149,12 +1207,21 @@ async def stocks_entree(request: Request):
     return aller('/stocks', ok='Entrée en stock enregistrée.')
 
 
-@app.get('/stocks/inventaire', response_class=HTMLResponse)
-def inventaire_form(request: Request):
-    u, soc = contexte(request, gerant=True)
+def _inventaire(request, u, soc, lieu_id, ecarts=None, erreur=''):
     with db.moteur().connect() as cx:
-        cat = [a for a in _catalogue(cx, soc['id']) if a['type'] == 'produit']
-    return page(request, 'inventaire.html', u, soc, articles=cat, ecarts=None)
+        cat = [a for a in _catalogue(cx, soc['id']) if a['type'] == 'produit' and not a['est_modele']]
+        lieux = atelier.liste_lieux(cx, soc['id']) if soc['atelier'] else []
+        lieu = next((l for l in lieux if l['id'] == lieu_id), lieux[0] if lieux else None)
+        if lieu:
+            present = {a['id']: a['quantite'] for a in atelier.contenu_lieu(cx, soc['id'], lieu)}
+            cat = [{**a, 'stock': present.get(a['id'], 0)} for a in cat]
+    return page(request, 'inventaire.html', u, soc, articles=cat, ecarts=ecarts, lieux=lieux, lieu=lieu, erreur=erreur)
+
+
+@app.get('/stocks/inventaire', response_class=HTMLResponse)
+def inventaire_form(request: Request, lieu: int = 0):
+    u, soc = contexte(request, gerant=True)
+    return _inventaire(request, u, soc, lieu)
 
 
 @app.post('/stocks/inventaire', response_class=HTMLResponse)
@@ -1162,11 +1229,13 @@ async def inventaire(request: Request):
     u, soc = contexte(request, gerant=True)
     f = await request.form()
     comptes = {k[2:]: v for k, v in f.items() if k.startswith('a_') and str(v).strip() != ''}
-    with tx() as cx:
-        ecarts = metier.inventaire(cx, soc['id'], u['id'], comptes)
-    with db.moteur().connect() as cx:
-        cat = [a for a in _catalogue(cx, soc['id']) if a['type'] == 'produit']
-    return page(request, 'inventaire.html', u, soc, articles=cat, ecarts=ecarts)
+    lieu = entier(f.get('lieu_id'))
+    try:
+        with tx() as cx:
+            ecarts = metier.inventaire(cx, soc['id'], u['id'], comptes, lieu or None)
+    except ErreurMetier as e:
+        return _inventaire(request, u, soc, lieu, erreur=str(e))
+    return _inventaire(request, u, soc, lieu, ecarts)
 
 
 # ------------------------------------------------------------------ tableau de bord et historique
@@ -1179,8 +1248,9 @@ def tableau(request: Request, mois: str = ''):
     with db.moteur().connect() as cx:
         tb = metier.complements_tableau(cx, soc['id'], metier.tableau_de_bord(cx, soc['id'], mois))
         marges = metier.marges_articles(cx, soc['id'], tb['debut'], tb['fin'])[:10]
+        suivi = atelier.synthese(cx, soc['id']) if soc['atelier'] else None
         vide = not cx.execute(select(db.articles.c.id).where(db.articles.c.societe_id == soc['id'])).first()
-    return page(request, 'tableau.html', u, soc, tb=tb, marges=marges, vide=vide, mois_options=metier.options_mois(mois))
+    return page(request, 'tableau.html', u, soc, tb=tb, marges=marges, suivi=suivi, vide=vide, mois_options=metier.options_mois(mois))
 
 
 # ------------------------------------------------------------------ notifications
@@ -1292,3 +1362,9 @@ def recherche(request: Request, q: str = ''):
                 db.articles.c.societe_id == soc['id'], db.articles.c.actif.is_(True),
                 func.lower(db.articles.c.nom).like(motif) | func.lower(db.articles.c.reference).like(motif)).limit(20)).mappings().all()
     return page(request, 'recherche.html', u, soc, q=q, res=res)
+
+
+# ------------------------------------------------------------------ option « Atelier »
+from .atelier_web import routes as _routes_atelier  # noqa: E402  (a besoin des fonctions ci-dessus)
+
+app.include_router(_routes_atelier)

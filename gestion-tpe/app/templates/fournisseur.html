@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block titre %}{{ f.nom }}{% endblock %}
+{% block contenu %}
+<div class="titre-actions"><h1>{{ f.nom }}</h1><a class="bouton" href="/achats/nouveau?fournisseur={{ f.id }}">Commander</a></div>
+<div class="chiffres"><div class="chiffre"><small>Vous lui devez</small><strong class="{{ 'neg' if f.du > 0 }}">{{ f.du|m }} {{ soc.devise_lib }}</strong></div><div class="chiffre"><small>Commandes</small><strong>{{ f.achats|length }}</strong></div></div>
+<div class="deux">
+  <form method="post" action="/fournisseurs" class="carte pile"><h2>Coordonnées</h2><input type="hidden" name="id" value="{{ f.id }}"><div class="grille">
+    <div><label for="nom">Nom</label><input id="nom" name="nom" value="{{ f.nom }}" required></div><div><label for="telephone">Téléphone</label><input id="telephone" name="telephone" value="{{ f.telephone }}"></div>
+    <div><label for="email">E-mail</label><input id="email" name="email" type="email" value="{{ f.email }}"></div><div><label for="adresse">Adresse ou marché</label><input id="adresse" name="adresse" value="{{ f.adresse }}"></div>
+    <div><label for="niu">NIU / IFU</label><input id="niu" name="niu" value="{{ f.niu }}"></div><div><label for="note">Remarques</label><input id="note" name="note" value="{{ f.note }}"></div></div>
+    <div class="actions"><button class="bouton secondaire">Enregistrer</button></div></form>
+  <form method="post" action="/fournisseurs/{{ f.id }}/prix" class="carte pile"><div><h2>Noter un prix proposé</h2><p class="sous">Les prix de vos commandes s'enregistrent tout seuls.</p></div><div class="grille">
+    <div><label for="article_id">Article</label><select id="article_id" name="article_id" required><option value="">Choisir…</option>{% for a in articles %}<option value="{{ a.id }}">{{ a.nom }} ({{ a.unite_achat or a.unite }})</option>{% endfor %}</select></div>
+    <div><label for="prix">Prix HT par unité d'achat</label><input id="prix" name="prix" inputmode="numeric" required></div></div>
+    <div class="actions"><button class="bouton secondaire">Enregistrer le prix</button></div></form>
+</div>
+<div class="carte defile"><h2>Historique des prix</h2><table class="tableau"><tr><th>Date</th><th>Article</th><th class="n">Prix HT</th><th>Origine</th></tr>{% for p in f.prix %}<tr><td>{{ p.date|d }}</td><td>{{ p.article }}<small>par {{ p.unite_achat or p.unite }}</small></td><td class="n">{{ p.prix|m }}</td><td>{{ p.source }}</td></tr>{% else %}<tr><td colspan="4" class="vide">Aucun prix enregistré.</td></tr>{% endfor %}</table></div>
+<div class="carte defile"><h2>Commandes</h2><table class="tableau"><tr><th>N°</th><th class="n">Commandé TTC</th><th class="n">Reste à payer</th><th>État</th></tr>{% for a in f.achats %}<tr><td><a href="/achats/{{ a.id }}">{{ a.numero }}</a><small>{{ a.date|d }}</small></td><td class="n">{{ a.total_ttc|m }}</td><td class="n">{{ (a.recu_ttc - a.paye)|m }}</td><td><span class="pastille {{ 'ok' if a.statut == 'recue' else a.statut }}">{{ STATUTS[a.statut] }}</span></td></tr>{% else %}<tr><td colspan="4" class="vide">Aucune commande.</td></tr>{% endfor %}</table></div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% from '_onglets.html' import onglets_stock %}
+{% block titre %}Étiquettes{% endblock %}
+{% block contenu %}
+<div class="titre-actions"><h1>Étiquettes QR</h1></div>
+{{ onglets_stock(chemin, u.role == 'gerant') }}
+<form method="post" action="/stocks/etiquettes" target="_blank" class="carte pile"><p class="aide">Planches A4 de 24 étiquettes (70 × 37 mm). À la vente, touchez « Scanner » et visez l'étiquette avec le téléphone.{% if seul %} <a href="/stocks/etiquettes">Tous les articles</a>{% endif %}</p>
+<div class="case-ligne"><label><input type="checkbox" name="prix" value="1" checked> Imprimer le prix TTC</label></div>
+<div class="defile"><table class="tableau"><tr><th>Article</th><th>Code</th><th class="n">Étiquettes</th></tr>{% for a in articles if a.type == 'produit' %}<tr><td>{{ a.nom }}</td><td>{{ code_article(a) }}</td><td class="n"><input class="court" name="n_{{ a.id }}" inputmode="numeric" placeholder="0" data-stock="{{ [a.stock, 0]|max|round|int }}" aria-label="Nombre d'étiquettes : {{ a.nom }}"></td></tr>{% else %}<tr><td colspan="3" class="vide">Aucun produit à vendre.</td></tr>{% endfor %}</table></div>
+<div class="actions"><button type="button" class="ajout" id="selon-stock">Une par pièce en stock</button><button class="bouton">Créer les étiquettes (PDF)</button></div></form>
+{% endblock %}
+{% block scripts %}<script>document.getElementById('selon-stock').onclick = () => document.querySelectorAll('[data-stock]').forEach(i => { i.value = i.dataset.stock > 0 ? i.dataset.stock : ''; });</script>{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% from '_onglets.html' import onglets_achats %}
+{% block titre %}Fournisseurs{% endblock %}
+{% block contenu %}
+<div class="titre-actions"><h1>Fournisseurs</h1></div>
+{{ onglets_achats(chemin, True) }}
+<details class="carte" {{ 'open' if not fournisseurs }}><summary><span class="num">+</span><h2>Nouveau fournisseur</h2></summary>
+  <form method="post" action="/fournisseurs" class="pile"><div class="grille">
+    <div><label for="nom">Nom</label><input id="nom" name="nom" required></div><div><label for="telephone">Téléphone</label><input id="telephone" name="telephone" type="tel"></div>
+    <div><label for="adresse">Adresse ou marché</label><input id="adresse" name="adresse"></div><div><label for="note">Ce qu'il vend, délais, conditions</label><input id="note" name="note"></div></div>
+    <div class="actions"><button class="bouton">Enregistrer</button></div></form></details>
+<div class="carte defile"><table class="tableau"><tr><th>Fournisseur</th><th>Téléphone</th><th class="n">Vous lui devez</th></tr>
+{% for f in fournisseurs %}<tr><td><a href="/fournisseurs/{{ f.id }}">{{ f.nom }}</a>{% if f.note %}<small>{{ f.note }}</small>{% endif %}</td><td>{{ f.telephone }}</td><td class="n {{ 'neg' if f.du > 0 }}">{{ f.du|m if f.du }}</td></tr>{% else %}<tr><td colspan="3" class="vide">Aucun fournisseur.</td></tr>{% endfor %}</table></div>
+{% if comparaison %}<div class="carte defile"><h2>Comparer les prix</h2><p class="aide">Dernier prix HT de chaque fournisseur, du moins cher au plus cher.</p><table class="tableau"><tr><th>Article</th><th>Offres</th></tr>
+{% for c in comparaison %}<tr><td>{{ c.article }}<small>par {{ c.unite }}</small></td><td>{% for o in c.offres %}<span class="offre {{ 'mieux' if loop.first and c.offres|length > 1 }}"><strong>{{ o.prix|m }}</strong> {{ o.fournisseur }}{% if o.avant %} <small class="{{ 'neg' if o.prix > o.avant }}">avant : {{ o.avant|m }}</small>{% endif %}</span>{% endfor %}</td></tr>{% endfor %}</table></div>{% endif %}
+{% endblock %}
