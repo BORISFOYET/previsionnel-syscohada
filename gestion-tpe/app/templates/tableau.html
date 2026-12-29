@@ -52,11 +52,11 @@
   </section>
 
   <section class="carte c4">
-    <div class="carte-tete"><div><h2>Trésorerie</h2><p class="sous">Soldes à ce jour</p></div><a class="ajout" href="/caisse">Caisse</a></div>
-    <div class="compte-total"><span>Total disponible</span><strong>{{ tb.soldes.values()|sum|m }}</strong></div>
+    <div class="carte-tete"><div><h2>Trésorerie</h2><p class="sous">Soldes à ce jour</p></div><a class="ajout" href="/comptes">Comptes</a></div>
+    <div class="compte-total"><span>Total disponible</span><strong>{{ (tb.soldes.values()|sum - tb.soldes[PERSO])|m }}</strong></div>
     <div class="comptes">
-      {% set icones = {'especes': 'caisse', 'mobile_money': 'telephone', 'banque': 'societe'} %}
-      {% for k, v in MODES.items() %}<div class="compte"><span class="ico">{{ ic(icones[k]) }}</span><small>{{ v }}</small><strong>{{ tb.soldes[k]|m }}</strong></div>{% endfor %}
+      {% set icones = {'especes': 'caisse', 'banque': 'societe', PERSO: 'equipe'} %}
+      {% for k, v in MODES_ENC.items() if k not in ('mobile_money', PERSO) or tb.soldes[k] %}<div class="compte"><span class="ico">{{ ic(icones.get(k, 'telephone')) }}</span><small>{{ v }}</small><strong>{{ tb.soldes[k]|m }}</strong></div>{% endfor %}
     </div>
     <div class="raccourcis">
       <a class="raccourci" href="/vente"><span>{{ ic('vente', 18) }}</span>Vendre</a>
@@ -94,10 +94,12 @@
   <section class="carte c4">
     <div class="carte-tete"><div><h2>À surveiller</h2><p class="sous">Ce qui demande votre attention</p></div></div>
     <ul class="liste">
+      {% if tb.demandes %}<li><span class="puce alerte-p">{{ ic('demandes') }}</span><a href="/demandes"><strong>{{ tb.demandes|length }} demande{{ 's' if tb.demandes|length > 1 }} à valider</strong><small>{{ tb.demandes[0].titre }}, {{ tb.demandes[0].par }}</small></a><span class="montant"></span></li>{% endif %}
+      {% for r in tb.retards[:3] %}<li><span class="puce alerte-p">{{ ic('commande') }}</span><a href="/documents/{{ r.id }}"><strong>{{ r.client_nom }}</strong><small>{{ r.numero }} · <span class="neg">promise pour le {{ r.echeance|d }}</span></small></a><span class="montant">{{ r.total_ttc|m }}</span></li>{% endfor %}
       {% for e in tb.ecarts[:3] %}<li><span class="puce alerte-p">{{ ic('caisse') }}</span><div><strong>Écart de caisse</strong><small>{{ e.date|d }} · {{ e.nom }}</small></div><span class="montant {{ 'neg' if e.ecart < 0 }}">{{ e.ecart|m }}</span></li>{% endfor %}
       {% for a in tb.alertes[:3] %}<li><span class="puce alerte-p">{{ ic('stocks') }}</span><a href="/stocks"><strong>{{ a.nom }}</strong><small>Stock bas, seuil {{ a.seuil_alerte|q }}</small></a><span class="montant">{{ a.stock|q }}</span></li>{% endfor %}
       {% for i in tb.impayes[:4] %}<li><span class="puce">{{ ic('facture') }}</span><a href="/documents/{{ i.id }}"><strong>{{ i.client_nom }}</strong><small>{{ i.numero }}{% if i.echeance and i.echeance < aujourdhui %} · <span class="neg">en retard</span>{% endif %}</small></a><span class="montant">{{ i.reste|m }}</span></li>{% endfor %}
-      {% if not (tb.ecarts or tb.alertes or tb.impayes) %}<li class="vide">Rien à signaler.</li>{% endif %}
+      {% if not (tb.ecarts or tb.alertes or tb.impayes or tb.demandes or tb.retards) %}<li class="vide">Rien à signaler.</li>{% endif %}
     </ul>
   </section>
 
@@ -105,7 +107,7 @@
     <div class="carte-tete"><div><h2>Derniers mouvements</h2><p class="sous">Recettes et dépenses</p></div><a class="ajout" href="/livres">Livres</a></div>
     <ul class="liste">
       {% for m in tb.mouvements %}<li><span class="puce {{ m.sens }}">{{ ic('haut' if m.sens == 'recette' else 'bas') }}</span>
-        <div><strong>{{ m.libelle }}</strong><small>{{ m.date|d }} · {{ MODES[m.mode] }}</small></div>
+        <div><strong>{{ m.libelle }}</strong><small>{{ m.date|d }} · {{ MODES_ENC[m.mode] }}</small></div>
         <span class="montant {{ 'plus' if m.sens == 'recette' else 'moins' }}">{{ '+' if m.sens == 'recette' else '−' }}{{ m.montant|m }}</span></li>
       {% else %}<li class="vide">Aucun mouvement.</li>{% endfor %}
     </ul>

@@ -236,12 +236,25 @@ details summary.lien{list-style:none}
 .vide{color:var(--gris);text-align:center;padding:22px}
 .neg{color:var(--erreur)}
 
+.tableau input.court{width:80px;text-align:right}
+.note{white-space:pre-line}
+.resume{display:flex;gap:6px 18px;flex-wrap:wrap;color:var(--gris)}
+.resume strong{color:var(--texte);font-variant-numeric:tabular-nums}
+.resume strong.neg{color:var(--erreur)}
+.tableau td>a{white-space:nowrap}
+.ajout.choisi{background:var(--lavande);border-color:var(--violet);color:var(--violet);font-weight:600;cursor:default}
+.demande{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.demande p{margin:2px 0}
+.grille.serree{grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+input[readonly]{background:var(--doux);color:var(--gris-2)}
 /* états */
 .pastille{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;padding:2px 8px;border-radius:6px;background:var(--doux);border:1px solid var(--bord);color:var(--gris-2);vertical-align:middle;white-space:nowrap;font-family:var(--corps)}
 .pastille::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 .pastille.ok,.pastille.accepte,.pastille.converti{background:var(--ok-fond);border-color:#C6E7D4;color:var(--ok)}
 .pastille.partiel,.pastille.attente,.pastille.brouillon{background:var(--attention-fond);border-color:#F3DDB4;color:var(--attention)}
-.pastille.annule,.pastille.refuse{background:var(--erreur-fond);border-color:#F4C7C1;color:var(--erreur)}
+.pastille.livree{background:var(--ok-fond);border-color:#C6E7D4;color:var(--ok)}
+.pastille.prete,.pastille.en_cours{background:var(--lavande);border-color:var(--violet-4);color:var(--violet)}
+.pastille.annule,.pastille.refuse,.pastille.annulee{background:var(--erreur-fond);border-color:#F4C7C1;color:var(--erreur)}
 
 /* messages */
 .erreur,.succes,.info{border-radius:10px;padding:10px 14px;margin:0 0 16px;font-weight:500;font-size:13px;border:1px solid}

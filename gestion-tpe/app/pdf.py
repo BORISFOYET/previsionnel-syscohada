@@ -1,21 +1,21 @@
-"""PDF des devis, factures et avoirs, aux couleurs et au logo de la société cliente."""
+"""PDF des devis, commandes, factures, avoirs et reçus, aux couleurs et au logo de la société cliente."""
 import base64
 import io
 from pathlib import Path
 
 from reportlab.lib.colors import HexColor, white
-from reportlab.lib.pagesizes import A4
+from reportlab.lib.pagesizes import A4, A5, landscape
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
-from .metier import PAYS, calcul_ligne, totaux
+from .metier import PAYS, calcul_ligne, reste_du, totaux
 
 ICI = Path(__file__).resolve().parent
 pdfmetrics.registerFont(TTFont('Carlito', str(ICI / 'data' / 'Carlito-Regular.ttf')))
 pdfmetrics.registerFont(TTFont('Carlito-Bold', str(ICI / 'data' / 'Carlito-Bold.ttf')))
-TITRES = {'devis': 'DEVIS', 'facture': 'FACTURE', 'avoir': 'AVOIR'}
+TITRES = {'devis': 'DEVIS', 'commande': 'BON DE COMMANDE', 'facture': 'FACTURE', 'avoir': 'AVOIR'}
 MARQUE = "Réalisé avec Account's"
 
 
@@ -93,7 +93,7 @@ def document_pdf(soc, doc, lgs):
     pdf.drawRightString(W - m, y - 24, f'N° {doc["numero"] or "BROUILLON"}')
     pdf.drawRightString(W - m, y - 37, f'Date : {doc["date"]:%d/%m/%Y}')
     if doc.get('echeance'):
-        pdf.drawRightString(W - m, y - 50, ('Valable jusqu’au : ' if doc['type'] == 'devis' else 'Échéance : ')
+        pdf.drawRightString(W - m, y - 50, {'devis': 'Valable jusqu’au : ', 'commande': 'Livraison prévue : '}.get(doc['type'], 'Échéance : ')
                             + f'{doc["echeance"]:%d/%m/%Y}')
 
     # émetteur / client
@@ -188,15 +188,21 @@ def document_pdf(soc, doc, lgs):
     pdf.drawString(340, y - 6, 'Total TTC')
     pdf.drawRightString(W - m - 8, y - 6, montant(t['ttc'], devise))
     y -= 32
-    if doc['type'] == 'facture' and doc.get('paye'):
+    if doc.get('avoir_ttc'):
         pdf.setFillColor(HexColor('#1F1640'))
         pdf.setFont('Carlito', 10)
-        pdf.drawString(340, y, 'Déjà payé')
+        pdf.drawString(340, y, 'Articles retournés')
+        pdf.drawRightString(W - m, y, montant(-doc['avoir_ttc'], devise))
+        y -= 14
+    if doc['type'] in ('facture', 'commande') and doc.get('paye'):
+        pdf.setFillColor(HexColor('#1F1640'))
+        pdf.setFont('Carlito', 10)
+        pdf.drawString(340, y, 'Acompte versé' if doc['type'] == 'commande' else 'Déjà payé')
         pdf.drawRightString(W - m, y, montant(doc['paye'], devise))
         y -= 14
         pdf.setFont('Carlito-Bold', 10)
         pdf.drawString(340, y, 'Reste à payer')
-        pdf.drawRightString(W - m, y, montant(doc['total_ttc'] - doc['paye'], devise))
+        pdf.drawRightString(W - m, y, montant(reste_du(doc), devise))
         y -= 14
 
     # notes et mentions
@@ -204,7 +210,8 @@ def document_pdf(soc, doc, lgs):
     pdf.setFont('Carlito', 8.5)
     texte = []
     if doc.get('note'):
-        texte += _wrap(doc['note'], 'Carlito', 8.5, W - 2 * m)
+        for para in doc['note'].splitlines():
+            texte += _wrap(para, 'Carlito', 8.5, W - 2 * m)
     if not soc['assujetti_tva']:
         texte.append('Entreprise non assujettie à la TVA.')
     if soc['mentions']:
@@ -215,5 +222,145 @@ def document_pdf(soc, doc, lgs):
         pdf.drawString(m, yt, ligne)
         yt -= 11
     pied()
+    pdf.save()
+    return buf.getvalue()
+
+
+_UNITES = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze', 'treize',
+           'quatorze', 'quinze', 'seize', 'dix-sept', 'dix-huit', 'dix-neuf']
+_DIZAINES = ['', '', 'vingt', 'trente', 'quarante', 'cinquante', 'soixante', 'soixante', 'quatre-vingt', 'quatre-vingt']
+
+
+def _moins_de_cent(n, final):
+    if n < 20:
+        return _UNITES[n]
+    d, u = divmod(n, 10)
+    if d in (7, 9):
+        u += 10
+    if not u:
+        return _DIZAINES[d] + ('s' if d == 8 and final else '')
+    return _DIZAINES[d] + ('-et-' if u in (1, 11) and d < 8 else '-') + _UNITES[u]
+
+
+def _moins_de_mille(n, final=True):
+    c, r = divmod(n, 100)
+    mots = []
+    if c:
+        mots.append(('' if c == 1 else _UNITES[c] + ' ') + 'cent' + ('s' if c > 1 and not r and final else ''))
+    if r:
+        mots.append(_moins_de_cent(r, final))
+    return ' '.join(mots)
+
+
+def en_lettres(n):
+    """Montant entier en toutes lettres (« cent vingt-cinq mille »), usage des reçus."""
+    n = int(n)
+    if not n:
+        return 'zéro'
+    mots = []
+    for valeur, nom in [(10 ** 9, 'milliard'), (10 ** 6, 'million')]:
+        q, n = divmod(n, valeur)
+        if q:
+            mots.append(f'{_moins_de_mille(q) if q < 1000 else en_lettres(q)} {nom}{"s" if q > 1 else ""}')
+    q, n = divmod(n, 1000)
+    if q:
+        mots.append('mille' if q == 1 else _moins_de_mille(q, final=False) + ' mille')
+    if n:
+        mots.append(_moins_de_mille(n))
+    return ' '.join(mots)
+
+
+def recu_pdf(soc, m, doc, verse, mode, par):
+    """Reçu d'un paiement client (acompte, règlement, solde), au format A5 paysage. verse : total payé à ce jour."""
+    devise = PAYS.get(soc['pays'], {}).get('devise_libelle', soc['devise'])
+    c1, c2 = _couleur(soc['couleur1'], '#331C77'), _couleur(soc['couleur2'], '#FF2FED')
+    texte, gris = HexColor('#1F1640'), HexColor('#6B6585')
+    buf = io.BytesIO()
+    W, H = landscape(A5)
+    g = 34
+    pdf = canvas.Canvas(buf, pagesize=(W, H))
+    pdf.setTitle(f'Reçu {m["recu"]} - {soc["raison_sociale"]}')
+    pdf.setFillColor(c1)
+    pdf.rect(0, H - 6, W, 6, stroke=0, fill=1)
+    x = g
+    if soc['logo']:
+        try:
+            img = ImageReader(io.BytesIO(base64.b64decode(soc['logo'].split(',', 1)[1])))
+            iw, ih = img.getSize()
+            w = min(90, iw * 42 / ih)
+            pdf.drawImage(img, g, H - 66, width=w, height=w * ih / iw, mask='auto')
+            x = g + w + 12
+        except Exception:
+            pass
+    pdf.setFillColor(texte)
+    pdf.setFont('Carlito-Bold', 12)
+    pdf.drawString(x, H - 34, (soc['raison_sociale'] + (f' {soc["forme"]}' if soc['forme'] else ''))[:48])
+    pdf.setFont('Carlito', 8.5)
+    pdf.setFillColor(gris)
+    for i, t in enumerate(t for t in [soc['adresse'], ' · '.join(x for x in [soc['telephone'], soc['email']] if x),
+                                      f'NIU / IFU : {soc["niu"]}' if soc['niu'] else ''] if t):
+        pdf.drawString(x, H - 46 - 11 * i, t[:70])
+    pdf.setFillColor(c1)
+    pdf.setFont('Carlito-Bold', 20)
+    pdf.drawRightString(W - g, H - 38, 'REÇU DE PAIEMENT')
+    pdf.setFillColor(texte)
+    pdf.setFont('Carlito', 10)
+    pdf.drawRightString(W - g, H - 53, f'N° {m["recu"]}')
+    pdf.drawRightString(W - g, H - 66, f'Date : {m["date"]:%d/%m/%Y}')
+
+    # montant
+    y = H - 118
+    pdf.setFillColor(HexColor('#F3F0FA'))
+    pdf.roundRect(g, y - 12, W - 2 * g, 40, 6, stroke=0, fill=1)
+    pdf.setFillColor(gris)
+    pdf.setFont('Carlito', 10)
+    pdf.drawString(g + 14, y + 4, 'Montant reçu')
+    pdf.setFillColor(c1)
+    pdf.setFont('Carlito-Bold', 20)
+    pdf.drawRightString(W - g - 14, y + 1, montant(m['montant'], devise))
+
+    y -= 34
+    for lib, val in [('Reçu de', m['tiers'] or doc['client_nom']), ('La somme de', f'{en_lettres(m["montant"])} {devise}'),
+                     ('Pour', m['libelle']), ('Payé par', mode)]:
+        pdf.setFont('Carlito', 10)
+        pdf.setFillColor(gris)
+        pdf.drawString(g, y, lib)
+        pdf.setFillColor(texte)
+        pdf.setFont('Carlito-Bold', 10.5)
+        for ligne in _wrap(val, 'Carlito-Bold', 10.5, W - 2 * g - 80)[:2]:
+            pdf.drawString(g + 80, y, ligne)
+            y -= 13
+        y -= 5
+
+    # situation du document après ce paiement
+    y = 104
+    pdf.setStrokeColor(HexColor('#E3DEF2'))
+    pdf.line(g, y + 18, W - g, y + 18)
+    reste = doc['total_ttc'] - (doc['avoir_ttc'] or 0) - verse
+    nom = 'commande' if doc['type'] == 'commande' else 'facture'
+    for i, (lib, val) in enumerate([(f'Total {nom} {doc["numero"]}', montant(doc['total_ttc'], devise)),
+                                    ('Total versé à ce jour', montant(verse, devise)),
+                                    ('Reste à payer', montant(max(reste, 0), devise))]):
+        pdf.setFillColor(texte)
+        pdf.setFont('Carlito-Bold' if i == 2 else 'Carlito', 10)
+        pdf.drawString(g, y - 15 * i, lib)
+        pdf.drawRightString(g + 270, y - 15 * i, val)
+    pdf.setFont('Carlito', 9)
+    pdf.setFillColor(gris)
+    pdf.drawRightString(W - g, y, f'Encaissé par {par}' if par else '')
+    pdf.drawRightString(W - g, y - 13, 'Signature et cachet')
+    pdf.setFillColor(c2)
+    pdf.rect(0, 0, W, 4, stroke=0, fill=1)
+    pdf.setFillColor(gris)
+    pdf.setFont('Carlito', 6.5)
+    pdf.drawRightString(W - g, 12, MARQUE)
+    if m['annule']:
+        pdf.saveState()
+        pdf.translate(W / 2, H / 2)
+        pdf.rotate(24)
+        pdf.setFillColor(HexColor('#C0392B'), alpha=0.35)
+        pdf.setFont('Carlito-Bold', 70)
+        pdf.drawCentredString(0, -20, 'ANNULÉ')
+        pdf.restoreState()
     pdf.save()
     return buf.getvalue()

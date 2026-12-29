@@ -137,12 +137,12 @@ def _destinataires(sid, auteur_id, pref):
              .where(db.push_abonnements.c.societe_id == sid, db.utilisateurs.c.role == 'gerant',
                     db.utilisateurs.c.actif.is_(True)))
         lignes = cx.execute(q).mappings().all()
-    return [l for l in lignes if l[pref] and (l['miennes'] or l['utilisateur_id'] != auteur_id)]
+    return [l for l in lignes if (pref == 'demandes' or l[pref]) and (l['miennes'] or l['utilisateur_id'] != auteur_id)]
 
 
 def signaler(sid, auteur_id, pref, titre, texte, url='/tableau'):
     """Prévient les gérants abonnés. Ne lève jamais d'exception."""
-    if pref not in PREFS:
+    if pref not in PREFS and pref != 'demandes':  # une demande à valider est toujours signalée
         return 0
     try:
         if not actif():

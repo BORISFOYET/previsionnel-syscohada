@@ -17,7 +17,7 @@
 </div>
 <div class="carte defile"><table class="tableau">
   <tr><th>Date</th><th>Pièce</th><th>Libellé</th><th>Rubrique</th><th>Mode</th><th class="n">Montant</th><th class="n">dont TVA</th><th></th></tr>
-  {% for m in mvts %}<tr><td>{{ m.date|d }}</td><td>{{ m.numero }}</td><td>{{ m.libelle }}<small>{{ m.tiers }}</small></td><td>{{ cats.get(m.categorie, m.categorie) }}</td><td>{{ MODES[m.mode] }}</td>
+  {% for m in mvts %}<tr><td>{{ m.date|d }}</td><td>{{ m.numero }}</td><td>{{ m.libelle }}<small>{{ m.tiers }}{% if m.recu %}{{ ' · ' if m.tiers }}reçu {{ m.recu }}{% endif %}{% if m.a_justificatif %}{{ ' · ' if m.tiers }}<a href="/tresorerie/{{ m.id }}/justificatif" target="_blank">photo du reçu</a>{% endif %}</small></td><td>{{ cats.get(m.categorie, m.categorie) }}</td><td>{{ MODES_ENC[m.mode] }}</td>
     <td class="n">{{ m.montant|m }}</td><td class="n">{{ m.tva|m if m.tva }}</td>
     <td>{% if not m.cloture_id %}<form method="post" action="/tresorerie/{{ m.id }}/annuler" onsubmit="return confirm('Annuler ce mouvement ?')"><button class="lien">Annuler</button></form>{% endif %}</td></tr>
   {% else %}<tr><td colspan="8" class="vide">Aucun mouvement ce mois-ci.</td></tr>{% endfor %}

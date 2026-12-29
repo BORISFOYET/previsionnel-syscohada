@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% from '_icones.html' import ic %}
+{% block titre %}Comptes{% endblock %}
+{% block contenu %}
+<h1>Comptes de l'entreprise</h1>
+<p class="sous">Total disponible : <strong>{{ total|m }} {{ soc.devise_lib }}</strong>, hors argent passé par votre compte personnel.</p>
+<div class="comptes trois">
+  {% for k, v in MODES.items() if k != 'mobile_money' or soldes[k] %}<div class="compte"><span class="ico">{{ ic({'especes': 'caisse', 'banque': 'societe'}.get(k, 'telephone')) }}</span><small>{{ v }}{% if k != 'especes' %}<br>{% if derniers.get(k) %}Vérifié le {{ derniers[k].date|d }}{% if derniers[k].ecart %} · <span class="neg">écart {{ derniers[k].ecart|m }}</span>{% endif %}{% else %}Jamais vérifié{% endif %}{% endif %}</small><strong class="{{ 'neg' if soldes[k] < 0 }}">{{ soldes[k]|m }}</strong></div>{% endfor %}
+</div>
+<div class="deux">
+  <form method="post" action="/comptes/rapprochement" class="carte pile">
+    <div><h2>Vérifier un compte avec son relevé</h2><p class="sous">Regardez le solde affiché par Orange Money, MTN MoMo ou votre banque et recopiez-le ici. À faire une fois par semaine.</p></div>
+    <div class="grille">
+      <div><label for="r-mode">Compte</label><select id="r-mode" name="mode">{% for k, v in MODES.items() if k != 'especes' %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+      <div><label for="solde">Solde du relevé</label><input id="solde" name="solde" inputmode="numeric" required></div>
+      <div><label for="r-note">Commentaire</label><input id="r-note" name="note"></div>
+    </div>
+    <button class="bouton">Comparer</button>
+  </form>
+  <form method="post" action="/comptes/virement" class="carte pile">
+    <div><h2>Déplacer de l'argent entre deux comptes</h2><p class="sous">Dépôt en banque, retrait Mobile Money… Ce n'est ni une recette ni une dépense.</p></div>
+    <div class="grille">
+      <div><label for="de">De</label><select id="de" name="de">{% for k, v in MODES_ENC.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+      <div><label for="vers">Vers</label><select id="vers" name="vers">{% for k, v in MODES_ENC.items() %}<option value="{{ k }}" {{ 'selected' if k == 'banque' }}>{{ v }}</option>{% endfor %}</select></div>
+      <div><label for="v-montant">Montant</label><input id="v-montant" name="montant" inputmode="numeric" required></div>
+      <div><label for="v-note">Commentaire</label><input id="v-note" name="note"></div>
+    </div>
+    <button class="bouton secondaire">Enregistrer le virement</button>
+  </form>
+</div>
+<div class="carte" id="gerant">
+  <h2>Compte du gérant</h2>
+  <div class="chiffres" style="margin-top:12px">
+    <div class="chiffre"><small>Apports à l'entreprise</small><strong>{{ gerant_compte.apports|m }}</strong></div>
+    <div class="chiffre"><small>Prélèvements</small><strong>{{ gerant_compte.prelevements|m }}</strong></div>
+    <div class="chiffre"><small>{{ 'Argent de l’entreprise à reverser' if gerant_compte.perso >= 0 else 'Avancé par le gérant, à lui rembourser' }}</small><strong class="{{ 'neg' if gerant_compte.perso > 0 }}">{{ gerant_compte.perso|abs|m }}</strong></div>
+  </div>
+  <p class="aide">Un client a payé sur votre numéro personnel : choisissez « Numéro perso du gérant » à l'encaissement, puis enregistrez ici le virement vers un compte de l'entreprise. Les apports et prélèvements se saisissent dans la <a href="/caisse">Caisse</a>.</p>
+  {% if gerant_compte.mouvements %}<div class="defile"><table class="tableau"><tr><th>Date</th><th>Libellé</th><th>Compte</th><th class="n">Montant</th></tr>
+  {% for m in gerant_compte.mouvements %}<tr><td>{{ m.date|d }}</td><td>{{ m.libelle }}<small>{{ m.tiers }}</small></td><td>{{ MODES_ENC[m.mode] }}</td><td class="n">{{ '−' if m.sens == 'depense' }}{{ m.montant|m }}</td></tr>{% endfor %}</table></div>{% endif %}
+</div>
+<div class="carte defile">
+  <h2>Dernières vérifications</h2>
+  <table class="tableau"><tr><th>Date</th><th>Compte</th><th class="n">Dans le kit</th><th class="n">Sur le relevé</th><th class="n">Écart</th><th>Commentaire</th></tr>
+  {% for r in rapprochements %}<tr class="{{ 'bas' if r.ecart }}"><td>{{ r.date|d }}</td><td>{{ MODES[r.mode] }}</td><td class="n">{{ r.solde_kit|m }}</td><td class="n">{{ r.solde_releve|m }}</td><td class="n">{{ r.ecart|m }}</td><td>{{ r.note }}</td></tr>
+  {% else %}<tr><td colspan="6" class="vide">Aucune vérification pour l'instant.</td></tr>{% endfor %}</table>
+</div>
+{% endblock %}

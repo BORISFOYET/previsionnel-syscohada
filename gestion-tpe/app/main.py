@@ -10,12 +10,13 @@ from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from sqlalchemy import func, insert, select, update
+from sqlalchemy import case, func, insert, select, update
 from sqlalchemy.exc import IntegrityError
 
 from . import auth, db, exports, licences, metier, notifs
-from .metier import CATEGORIES_DEPENSES, CATEGORIES_RECETTES, MODES, PAYS, ErreurMetier, entier
-from .pdf import document_pdf, montant
+from .metier import (CANAUX, CATEGORIES_DEPENSES, CATEGORIES_RECETTES, MODES, MODES_ENC, PAYS, PERSO, STATUTS_COMMANDE,
+                     ErreurMetier, entier)
+from .pdf import document_pdf, montant, recu_pdf
 
 ICI = Path(__file__).resolve().parent
 BOUTIQUE = os.environ.get('URL_BOUTIQUE', 'https://chariow.com')
@@ -41,7 +42,8 @@ def _court(v):
 
 tpl.env.filters['court'] = _court
 tpl.env.filters['pct'] = lambda v: f'{(v or 0) * 100:g} %'.replace('.', ',')
-tpl.env.globals.update(MODES=MODES, NOM=NOM, BOUTIQUE=BOUTIQUE, arrondi=metier.arrondi)
+tpl.env.filters['reste'] = metier.reste_du
+tpl.env.globals.update(MODES=MODES, MODES_ENC=MODES_ENC, PERSO=PERSO, CANAUX=CANAUX, STATUTS_COMMANDE=STATUTS_COMMANDE, NOM=NOM, BOUTIQUE=BOUTIQUE, arrondi=metier.arrondi)
 
 
 class Redirection(Exception):
@@ -85,20 +87,25 @@ def contexte(request, gerant=False):
     return dict(u), soc
 
 
-def _badges(sid):
+def _badges(sid, uid=None):
     with db.moteur().connect() as cx:
         impayes = cx.execute(select(func.count()).where(
             db.documents.c.societe_id == sid, db.documents.c.type == 'facture', db.documents.c.statut == 'valide',
-            db.documents.c.total_ttc > db.documents.c.paye)).scalar()
+            metier.RESTE > 0)).scalar()
+        retards = cx.execute(select(func.count()).where(
+            db.documents.c.societe_id == sid, db.documents.c.type == 'commande',
+            db.documents.c.statut.in_(metier.COMMANDE_OUVERTE), db.documents.c.echeance < date.today())).scalar()
+        q = select(func.count()).where(db.demandes.c.societe_id == sid, db.demandes.c.statut == 'attente')
+        demandes = cx.execute(q.where(db.demandes.c.utilisateur_id == uid) if uid else q).scalar()
         alertes = cx.execute(select(func.count()).where(
             db.articles.c.societe_id == sid, db.articles.c.actif.is_(True), db.articles.c.type == 'produit',
             db.articles.c.stock <= db.articles.c.seuil_alerte)).scalar()
-    return {'impayes': impayes, 'alertes': alertes}
+    return {'impayes': impayes, 'alertes': alertes, 'retards': retards, 'demandes': demandes}
 
 
 def page(request, nom, u=None, soc=None, **kw):
     if soc:
-        kw['nav_badges'] = _badges(soc['id'])
+        kw['nav_badges'] = _badges(soc['id'], None if u['role'] == 'gerant' else u['id'])
     kw.update(u=u, soc=soc, ok=request.query_params.get('ok', ''), erreur=kw.get('erreur') or request.query_params.get('erreur', ''),
               chemin=request.url.path, aujourdhui=date.today())
     return tpl.TemplateResponse(request, nom, kw, status_code=kw.pop('code_http', 200))
@@ -369,6 +376,20 @@ async def societe(request: Request):
     return aller('/societe', ok='Informations enregistrées.')
 
 
+@app.post('/societe/regles')
+async def societe_regles(request: Request):
+    u, soc = contexte(request, gerant=True)
+    f = await request.form()
+    vals = {'remise_max_employe': min(max(metier._nombre(f.get('remise_max_employe')), 0), 100),
+            'seuil_justificatif': max(entier(f.get('seuil_justificatif')), 0),
+            'seuil_validation': max(entier(f.get('seuil_validation')), 0)}
+    with tx() as cx:
+        cx.execute(update(db.societes).where(db.societes.c.id == soc['id']).values(**vals))
+        metier.tracer(cx, soc['id'], u['id'], 'regles_modifiees',
+                      f'remise {vals["remise_max_employe"]:g} %, reçu {vals["seuil_justificatif"]}, validation {vals["seuil_validation"]}')
+    return aller('/societe', ok='Règles de contrôle enregistrées.')
+
+
 @app.post('/societe/supprimer')
 async def societe_supprimer(request: Request):
     """Suppression définitive de l'espace et de toutes ses données (exigence Google Play)."""
@@ -460,7 +481,7 @@ def clients_liste(request: Request):
     with db.moteur().connect() as cx:
         rows = cx.execute(select(db.clients).where(db.clients.c.societe_id == soc['id'], db.clients.c.actif.is_(True))
                           .order_by(db.clients.c.nom)).mappings().all()
-        dus = dict(cx.execute(select(db.documents.c.client_id, func.sum(db.documents.c.total_ttc - db.documents.c.paye))
+        dus = dict(cx.execute(select(db.documents.c.client_id, func.sum(metier.RESTE))
                               .where(db.documents.c.societe_id == soc['id'], db.documents.c.type == 'facture',
                                      db.documents.c.statut == 'valide').group_by(db.documents.c.client_id)).all())
     return page(request, 'clients.html', u, soc, clients=rows, dus=dus)
@@ -553,6 +574,17 @@ def _lignes_formulaire(f):
              'prix': at('pu', i), 'remise': at('rem', i), 'tva': metier._nombre(at('tva', i)) / 100} for i in range(n)]
 
 
+def _tva(soc):
+    return PAYS[soc['pays']]['tva'] if soc['assujetti_tva'] else 0
+
+
+def _livreurs(cx, sid):
+    """Noms déjà utilisés, proposés à la saisie pour éviter les doublons d'orthographe."""
+    noms = cx.execute(select(db.documents.c.livreur).where(db.documents.c.societe_id == sid, db.documents.c.livreur != '')
+                      .distinct()).scalars().all()
+    return sorted(set(noms))
+
+
 # ------------------------------------------------------------------ vente au comptoir
 @app.get('/vente', response_class=HTMLResponse)
 def vente_form(request: Request):
@@ -565,7 +597,11 @@ def vente_form(request: Request):
         if u['role'] != 'gerant':
             q = q.where(db.documents.c.cree_par == u['id'])
         ventes = cx.execute(q).mappings().all()
-    return page(request, 'vente.html', u, soc, catalogue=cat, catalogue_json=json.dumps(
+        recus = dict(cx.execute(select(db.tresorerie.c.document_id, func.max(db.tresorerie.c.id)).where(
+            db.tresorerie.c.document_id.in_([v['id'] for v in ventes]), db.tresorerie.c.recu.isnot(None),
+            db.tresorerie.c.annule.is_(False)).group_by(db.tresorerie.c.document_id)).all()) if ventes else {}
+        livreurs = _livreurs(cx, soc['id'])
+    return page(request, 'vente.html', u, soc, recus=recus, livreurs=livreurs, tva_livraison=_tva(soc), catalogue=cat, catalogue_json=json.dumps(
         [{'id': a['id'], 'nom': a['nom'], 'prix': a['prix_vente'], 'tva': a['tva'], 'stock': a['stock'],
           'type': a['type'], 'unite': a['unite']} for a in cat], ensure_ascii=False), ventes=ventes)
 
@@ -574,22 +610,39 @@ def vente_form(request: Request):
 async def vente(request: Request):
     u, soc = contexte(request)
     f = await request.form()
+    mode = f.get('mode') if f.get('mode') in MODES_ENC else 'especes'
+    canal, livreur = f.get('canal') or 'boutique', (f.get('livreur') or '').strip()[:120]
+    remise, motif = min(max(metier._nombre(f.get('remise')), 0), 100), (f.get('motif') or '').strip()[:200]
+    note = f'Remise {remise:g} % : {motif or "sans motif"}' if remise else ''
+    fid = did = None
     try:
+        if remise and not motif and u['role'] != 'gerant':
+            raise ErreurMetier('Indiquez le motif de la remise.')
         with tx() as cx:
-            brutes = [{'article_id': entier(a), 'quantite': q} for a, q in zip(f.getlist('art'), f.getlist('q'))]
-            lgs = metier.preparer_lignes(cx, soc['id'], brutes, prix_libre=False)
-            fid = metier.vente_comptoir(cx, soc['id'], u['id'], lgs, f.get('mode') if f.get('mode') in MODES else 'especes')
-            doc, _ = metier.document(cx, soc['id'], fid)
+            brutes = [{'article_id': entier(a), 'quantite': q, 'remise': remise} for a, q in zip(f.getlist('art'), f.getlist('q'))]
+            lgs = (metier.preparer_lignes(cx, soc['id'], brutes, prix_libre=False, remise_max=100)
+                   + metier.ligne_livraison(f.get('livraison'), _tva(soc)))
+            total = metier.totaux(lgs)['ttc']
+            if u['role'] != 'gerant' and remise > (soc['remise_max_employe'] or 0) + 1e-9:
+                articles_txt = ', '.join(f'{l["quantite"]:g} {l["designation"]}' for l in lgs if l['nature'] != 'livraison')
+                titre = f'Remise de {remise:g} % sur {montant(total, soc["devise_lib"])}'
+                did = metier.creer_demande(cx, soc['id'], u['id'], 'remise', titre, f'{motif} · {articles_txt}', total,
+                                           {'lignes': lgs, 'mode': mode, 'canal': canal, 'livreur': livreur, 'note': note})
+            else:
+                fid = metier.vente_comptoir(cx, soc['id'], u['id'], lgs, mode, canal=canal, livreur=livreur, note=note)
+                doc, _ = metier.document(cx, soc['id'], fid)
     except ErreurMetier as e:
         return aller('/vente', erreur=str(e))
-    mode = f.get('mode') if f.get('mode') in MODES else 'especes'
+    if did:
+        _notifier(soc, u, 'demandes', f'À valider : {titre}', motif[:80], '/demandes')
+        return aller('/demandes', ok='Remise au-dessus de votre plafond : la vente sera enregistrée dès que le gérant l’accepte.')
     _notifier(soc, u, 'ventes', f'Vente : {montant(doc["total_ttc"], soc["devise_lib"])}',
-              f'{doc["numero"]} · {MODES[mode]}', f'/documents/{fid}')
+              f'{doc["numero"]} · {MODES_ENC[mode]}' + (f' · remise {remise:g} %' if remise else ''), f'/documents/{fid}')
     return aller('/vente', ok=f'Vente {doc["numero"]} enregistrée : {montant(doc["total_ttc"], soc["devise_lib"])}.')
 
 
 # ------------------------------------------------------------------ devis, factures, avoirs
-TYPES = {'devis': 'Devis', 'facture': 'Factures', 'avoir': 'Avoirs'}
+TYPES = {'devis': 'Devis', 'commande': 'Commandes', 'facture': 'Factures', 'avoir': 'Avoirs'}
 
 
 @app.get('/documents', response_class=HTMLResponse)
@@ -600,7 +653,12 @@ def documents_liste(request: Request, type: str = 'facture', statut: str = ''):
         q = (select(db.documents).where(db.documents.c.societe_id == soc['id'], db.documents.c.type == type)
              .order_by(db.documents.c.date.desc(), db.documents.c.id.desc()).limit(300))
         if statut == 'impaye':
-            q = q.where(db.documents.c.statut == 'valide', db.documents.c.total_ttc > db.documents.c.paye)
+            q = q.where(db.documents.c.statut == 'valide', metier.RESTE > 0)
+        elif statut == 'retard':
+            q = q.where(db.documents.c.statut.in_(metier.COMMANDE_OUVERTE), db.documents.c.echeance < date.today())
+        elif statut == 'ouverte':
+            q = q.where(db.documents.c.statut.in_(metier.COMMANDE_OUVERTE)).order_by(None).order_by(
+                db.documents.c.echeance.is_(None), db.documents.c.echeance, db.documents.c.id)
         elif statut:
             q = q.where(db.documents.c.statut == statut)
         docs = cx.execute(q).mappings().all()
@@ -608,47 +666,76 @@ def documents_liste(request: Request, type: str = 'facture', statut: str = ''):
 
 
 @app.get('/documents/nouveau', response_class=HTMLResponse)
-def document_nouveau(request: Request, type: str = 'facture', client: int = 0):
-    u, soc = contexte(request, gerant=True)
-    return _formulaire(request, u, soc, {'type': type if type in ('devis', 'facture') else 'facture',
-                                         'date': date.today(), 'client_id': client,
-                                         'echeance': date.today() + timedelta(days=30)}, [])
+def document_nouveau(request: Request, type: str = 'facture', client: int = 0, retouche: int = 0):
+    type = type if type in ('devis', 'commande', 'facture') else 'facture'
+    u, soc = contexte(request, gerant=type != 'commande')
+    doc = {'type': type, 'date': date.today(), 'client_id': client,
+           'echeance': None if type == 'commande' else date.today() + timedelta(days=30)}
+    lgs = []
+    if retouche:  # retouche payante sur une facture déjà livrée : nouvelle facture, l'ancienne ne bouge pas
+        try:
+            with db.moteur().connect() as cx:
+                orig, _ = metier.document(cx, soc['id'], retouche)
+            doc.update(client_id=orig['client_id'], echeance=date.today(), note=f'Retouche sur {orig["numero"]}')
+            lgs = [{'designation': f'Retouche sur {orig["numero"]}', 'quantite': 1, 'prix': '', 'tva': _tva(soc)}]
+        except ErreurMetier:
+            pass
+    return _formulaire(request, u, soc, doc, lgs)
 
 
 def _formulaire(request, u, soc, doc, lgs, erreur=''):
     with db.moteur().connect() as cx:
         cat = _catalogue(cx, soc['id'])
         cl = _clients(cx, soc['id'])
-    return page(request, 'document_form.html', u, soc, doc=doc, lignes=lgs, clients=cl, erreur=erreur,
+        livreurs = _livreurs(cx, soc['id'])
+    livraison = sum(sum(metier.calcul_ligne(l['quantite'], l['prix'], 0, l['tva'])) for l in lgs if l.get('nature') == 'livraison')
+    lgs = [l for l in lgs if l.get('nature') != 'livraison']
+    if 'livraison' in doc:
+        livraison = doc['livraison']
+    return page(request, 'document_form.html', u, soc, livreurs=livreurs, livraison=livraison or '', doc=doc, lignes=lgs, clients=cl, erreur=erreur,
                 catalogue_json=json.dumps([{'id': a['id'], 'nom': a['nom'], 'prix': a['prix_vente'], 'tva': a['tva']}
                                            for a in cat], ensure_ascii=False),
                 lignes_json=json.dumps([{'art': l.get('article_id') or '', 'des': l['designation'], 'q': l['quantite'],
                                          'pu': l['prix'], 'rem': l.get('remise') or 0, 'tva': round(l['tva'] * 100, 4)}
                                         for l in lgs], ensure_ascii=False),
-                tva_defaut=(PAYS[soc['pays']]['tva'] * 100) if soc['assujetti_tva'] else 0)
+                tva_defaut=_tva(soc) * 100)
 
 
 @app.post('/documents')
 async def document_enreg(request: Request):
-    u, soc = contexte(request, gerant=True)
     f = await request.form()
-    type_ = f.get('type') if f.get('type') in ('devis', 'facture') else 'facture'
+    type_ = f.get('type') if f.get('type') in ('devis', 'commande', 'facture') else 'facture'
     doc_id = entier(f.get('id')) or None
+    # un employé peut prendre une commande, au prix du catalogue ; le reste est réservé au gérant
+    u, soc = contexte(request, gerant=type_ != 'commande' or bool(doc_id))
+    libre, acompte = u['role'] == 'gerant', entier(f.get('acompte')) if type_ == 'commande' and not doc_id else 0
     d, ech = _date(f.get('date'), date.today()), _date(f.get('echeance'))
     brutes = _lignes_formulaire(f)
     try:
         with tx() as cx:
-            lgs = metier.preparer_lignes(cx, soc['id'], brutes)
+            lgs = metier.preparer_lignes(cx, soc['id'], brutes, prix_libre=libre, remise_max=soc['remise_max_employe'])
+            lgs += metier.ligne_livraison(f.get('livraison'), _tva(soc))
             doc_id = metier.enregistrer_document(cx, soc['id'], u['id'], type_, entier(f.get('client_id')) or None, d,
-                                                 lgs, note=(f.get('note') or '')[:1000], echeance=ech, doc_id=doc_id)
+                                                 lgs, note=(f.get('note') or '')[:1000], echeance=ech, doc_id=doc_id,
+                                                 canal=f.get('canal') or 'boutique', livreur=f.get('livreur') or '')
+            if acompte:
+                metier.acompte_commande(cx, soc['id'], u['id'], doc_id, acompte, f.get('mode'))
             if f.get('valider') == '1' and type_ == 'facture':
                 metier.valider_facture(cx, soc['id'], u['id'], doc_id)
     except ErreurMetier as e:
         lgs_aff = [{**b, 'quantite': metier._nombre(b['quantite']), 'prix': entier(b['prix']),
                     'remise': metier._nombre(b['remise'])} for b in brutes if b['designation'] or b['article_id']]
-        return _formulaire(request, u, soc, {'id': doc_id, 'type': type_, 'date': d, 'echeance': ech,
+        return _formulaire(request, u, soc, {'id': entier(f.get('id')) or None, 'type': type_, 'date': d, 'echeance': ech,
+                                             'canal': f.get('canal'), 'livreur': f.get('livreur'),
+                                             'livraison': entier(f.get('livraison')), 'acompte': f.get('acompte'),
                                              'client_id': entier(f.get('client_id')), 'note': f.get('note')},
                            lgs_aff, erreur=str(e))
+    if type_ == 'commande' and not entier(f.get('id')):
+        with db.moteur().connect() as cx:
+            doc, _ = metier.document(cx, soc['id'], doc_id)
+        _notifier(soc, u, 'ventes', f'Commande : {montant(doc["total_ttc"], soc["devise_lib"])}',
+                  f'{doc["numero"]} · {doc["client_nom"]}' + (f' · acompte {montant(acompte)}' if acompte else ''), f'/documents/{doc_id}')
+        return aller(f'/documents/{doc_id}', ok=f'Commande {doc["numero"]} enregistrée.')
     return aller(f'/documents/{doc_id}', ok='Document enregistré.')
 
 
@@ -658,16 +745,17 @@ def document_voir(request: Request, doc_id: int):
     try:
         with db.moteur().connect() as cx:
             doc, lgs = metier.document(cx, soc['id'], doc_id)
-            reglements = cx.execute(select(db.tresorerie).where(db.tresorerie.c.document_id == doc_id,
+            reglements = cx.execute(select(*metier.COLS_TRESO).where(db.tresorerie.c.document_id == doc_id,
                                                                 db.tresorerie.c.societe_id == soc['id'])
                                     .order_by(db.tresorerie.c.date)).mappings().all()
             lies = cx.execute(select(db.documents.c.id, db.documents.c.type, db.documents.c.numero).where(
                 db.documents.c.societe_id == soc['id'],
                 (db.documents.c.origine_id == doc_id) | (db.documents.c.id == (doc['origine_id'] or -1)))).mappings().all()
+            rendus = metier.quantites_retournees(cx, soc['id'], doc_id) if doc['type'] == 'facture' else {}
     except ErreurMetier as e:
         return aller('/documents', erreur=str(e))
     t = metier.totaux(lgs)
-    return page(request, 'document.html', u, soc, doc=doc, lignes=lgs, t=t, reglements=reglements, lies=lies,
+    return page(request, 'document.html', u, soc, doc=doc, lignes=lgs, t=t, reglements=reglements, lies=lies, rendus=rendus,
                 calcul=metier.calcul_ligne)
 
 
@@ -679,7 +767,7 @@ def document_modifier(request: Request, doc_id: int):
             doc, lgs = metier.document(cx, soc['id'], doc_id)
     except ErreurMetier as e:
         return aller('/documents', erreur=str(e))
-    if doc['statut'] != 'brouillon':
+    if doc['statut'] != ('recue' if doc['type'] == 'commande' else 'brouillon'):
         return aller(f'/documents/{doc_id}', erreur='Document validé : il ne peut plus être modifié.')
     return _formulaire(request, u, soc, doc, lgs)
 
@@ -702,7 +790,7 @@ def document_pdf_route(request: Request, doc_id: int):
 
 @app.post('/documents/{doc_id}/{action}')
 async def document_action(request: Request, doc_id: int, action: str):
-    gerant_seul = action not in ('encaisser',)
+    gerant_seul = action not in ('encaisser', 'acompte', 'avancer', 'livrer')
     u, soc = contexte(request, gerant=gerant_seul)
     f = await request.form()
     cible, ok, paiement = f'/documents/{doc_id}', '', None
@@ -711,8 +799,36 @@ async def document_action(request: Request, doc_id: int, action: str):
             if action == 'valider':
                 ok = f'Facture {metier.valider_facture(cx, soc["id"], u["id"], doc_id)} validée.'
             elif action == 'convertir':
-                fid = metier.convertir_devis(cx, soc['id'], u['id'], doc_id)
-                cible, ok = f'/documents/{fid}', 'Facture créée en brouillon à partir du devis : vérifiez-la puis validez-la.'
+                vers = 'commande' if f.get('vers') == 'commande' else 'facture'
+                fid = metier.convertir_devis(cx, soc['id'], u['id'], doc_id, vers)
+                cible = f'/documents/{fid}'
+                ok = ('Commande créée à partir du devis : encaissez l’acompte et indiquez la date promise.' if vers == 'commande'
+                      else 'Facture créée en brouillon à partir du devis : vérifiez-la puis validez-la.')
+            elif action == 'avancer':
+                metier.statut_commande(cx, soc['id'], u['id'], doc_id, f.get('statut'))
+                ok = f'Commande : {STATUTS_COMMANDE[f.get("statut")].lower()}.'
+            elif action == 'acompte':
+                metier.acompte_commande(cx, soc['id'], u['id'], doc_id, f.get('montant'), f.get('mode'))
+                ok = 'Acompte enregistré, le reçu est prêt.'
+                d, _ = metier.document(cx, soc['id'], doc_id)
+                paiement = (f'Acompte reçu : {montant(entier(f.get("montant")), soc["devise_lib"])}',
+                            f'{d["numero"]} · {d["client_nom"]} · {MODES_ENC.get(f.get("mode"), "")}')
+            elif action == 'livrer':
+                solde = entier(f.get('montant'))
+                fid = metier.livrer_commande(cx, soc['id'], u['id'], doc_id, solde, f.get('mode'))
+                d, _ = metier.document(cx, soc['id'], fid)
+                cible, ok = f'/documents/{fid}', f'Commande livrée : facture {d["numero"]} créée.'
+                paiement = (f'Commande livrée : {montant(d["total_ttc"], soc["devise_lib"])}',
+                            f'{d["numero"]} · {d["client_nom"]}' + (f' · solde {montant(solde)} · {MODES_ENC.get(f.get("mode"), "")}' if solde else ''))
+            elif action == 'annuler-commande':
+                metier.annuler_commande(cx, soc['id'], u['id'], doc_id, f.get('mode') or '', (f.get('motif') or '').strip()[:200])
+                ok = 'Commande annulée.'
+            elif action == 'retour':
+                quantites = {int(k[2:]): v for k, v in f.items() if k.startswith('r_') and k[2:].isdigit()}
+                aid, rendu = metier.retour_partiel(cx, soc['id'], u['id'], doc_id, quantites, f.get('stock') == '1',
+                                                   (f.get('motif') or '').strip()[:200], f.get('mode') or 'especes')
+                cible = f'/documents/{aid}'
+                ok = 'Retour enregistré' + (f' : {montant(rendu, soc["devise_lib"])} à rendre au client.' if rendu else '.')
             elif action == 'statut':
                 metier.statut_devis(cx, soc['id'], u['id'], doc_id, f.get('statut'))
                 ok = 'Statut du devis mis à jour.'
@@ -727,13 +843,13 @@ async def document_action(request: Request, doc_id: int, action: str):
                 ok = 'Règlement enregistré.'
                 d, _ = metier.document(cx, soc['id'], doc_id)
                 paiement = (f'Paiement reçu : {montant(entier(f.get("montant")), soc["devise_lib"])}',
-                            f'{d["numero"]} · {d["client_nom"]} · {MODES.get(f.get("mode"), "")}')
+                            f'{d["numero"]} · {d["client_nom"]} · {MODES_ENC.get(f.get("mode"), "")}')
             else:
                 raise ErreurMetier('Action inconnue.')
     except ErreurMetier as e:
         return aller(cible, erreur=str(e))
     if paiement:
-        _notifier(soc, u, 'ventes', *paiement, url=f'/documents/{doc_id}')
+        _notifier(soc, u, 'ventes', *paiement, url=cible)
     return aller(cible, ok=ok)
 
 
@@ -750,29 +866,52 @@ def caisse(request: Request, jour: str = ''):
             db.clotures.outerjoin(db.utilisateurs, db.utilisateurs.c.id == db.clotures.c.utilisateur_id))
             .where(db.clotures.c.societe_id == soc['id']).order_by(db.clotures.c.date.desc()).limit(10)).mappings().all()
         cloture_jour = metier._jour_cloture(cx, soc['id'], j)
-    return page(request, 'caisse.html', u, soc, jour=j, mvts=mvts, soldes=s, theorique=theorique, clotures=cl,
-                cloture_jour=cloture_jour, cat_r=CATEGORIES_RECETTES, cat_d=CATEGORIES_DEPENSES)
+        livreurs = _livreurs(cx, soc['id'])
+    return page(request, 'caisse.html', u, soc, livreurs=livreurs, jour=j, mvts=mvts, soldes=s, theorique=theorique, clotures=cl,
+                cloture_jour=cloture_jour, cat_r={k: v for k, v in CATEGORIES_RECETTES.items() if k not in metier.RUBRIQUES_INTERNES},
+                cat_d={k: v for k, v in CATEGORIES_DEPENSES.items() if k not in metier.RUBRIQUES_INTERNES})
 
 
 @app.post('/caisse/mouvement')
 async def caisse_mouvement(request: Request):
     u, soc = contexte(request)
     f = await request.form()
-    sens = f.get('sens')
-    if u['role'] != 'gerant' and sens == 'recette' and f.get('categorie') not in ('autres_recettes',):
+    sens, d_lib = f.get('sens'), soc['devise_lib']
+    libelle, valeur, cat = (f.get('libelle') or '').strip()[:300], entier(f.get('montant')), f.get('categorie')
+    if u['role'] != 'gerant' and sens == 'recette' and cat not in ('autres_recettes',):
         return aller('/caisse', erreur='Réservé au gérant.')
     try:
+        if cat in metier.RUBRIQUES_INTERNES:
+            raise ErreurMetier('Choisissez une rubrique.')
+        if u['role'] != 'gerant' and f.get('mode') == PERSO:
+            raise ErreurMetier('Réservé au gérant.')
+        photo = metier.controler_photo(f.get('justificatif')) if sens == 'depense' else None
+        seuil = soc['seuil_justificatif'] or 0
+        if sens == 'depense' and seuil and valeur >= seuil and not photo and cat not in metier.SANS_JUSTIFICATIF:
+            raise ErreurMetier(f'Photo du reçu obligatoire à partir de {montant(seuil, d_lib)}.')
+        limite = soc['seuil_validation'] or 0
+        if sens == 'depense' and u['role'] != 'gerant' and limite and valeur >= limite:
+            if f.get('mode') not in MODES or cat not in CATEGORIES_DEPENSES:
+                raise ErreurMetier('Choisissez une rubrique et un compte.')
+            titre = f'Dépense de {montant(valeur, d_lib)}'
+            detail = f'{libelle or CATEGORIES_DEPENSES[cat]} · {CATEGORIES_DEPENSES[cat]} · {MODES[f.get("mode")]}'
+            with tx() as cx:
+                metier.creer_demande(cx, soc['id'], u['id'], 'depense', titre, detail, valeur,
+                                     {'mode': f.get('mode'), 'categorie': cat, 'libelle': libelle, 'montant': valeur,
+                                      'tva': entier(f.get('tva')), 'tiers': (f.get('tiers') or '').strip()[:200], 'justificatif': photo})
+            _notifier(soc, u, 'demandes', f'À valider : {titre}', detail[:120], '/demandes')
+            return aller('/demandes', ok='Dépense envoyée au gérant : elle sera enregistrée dès son accord. Ne sortez pas l’argent avant.')
         with tx() as cx:
-            metier.mouvement(cx, soc['id'], u['id'], sens, f.get('mode'), f.get('categorie'), (f.get('libelle') or '').strip(),
-                             f.get('montant'), _date(f.get('date'), date.today()) if u['role'] == 'gerant' else date.today(),
-                             tva=f.get('tva') or 0, tiers=(f.get('tiers') or '').strip())
+            metier.mouvement(cx, soc['id'], u['id'], sens, f.get('mode'), cat, libelle, valeur,
+                             _date(f.get('date'), date.today()) if u['role'] == 'gerant' else date.today(),
+                             tva=f.get('tva') or 0, tiers=(f.get('tiers') or '').strip(), justificatif=photo)
     except ErreurMetier as e:
         return aller('/caisse', erreur=str(e))
     cats = CATEGORIES_RECETTES if sens == 'recette' else CATEGORIES_DEPENSES
-    libelle = (f.get('libelle') or '').strip() or cats.get(f.get('categorie'), '')
+    libelle = libelle or cats.get(cat, '')
     _notifier(soc, u, 'ventes' if sens == 'recette' else 'depenses',
-              f'{"Recette" if sens == "recette" else "Dépense"} : {montant(entier(f.get("montant")), soc["devise_lib"])}',
-              f'{libelle[:80]} · {MODES.get(f.get("mode"), "")}', '/caisse')
+              f'{"Recette" if sens == "recette" else "Dépense"} : {montant(valeur, d_lib)}',
+              f'{libelle[:80]} · {MODES_ENC.get(f.get("mode"), "")}', '/caisse')
     return aller('/caisse', ok=('Recette' if sens == 'recette' else 'Dépense') + ' enregistrée.')
 
 
@@ -791,6 +930,44 @@ async def caisse_cloture(request: Request):
         return aller('/caisse', erreur=f'Caisse clôturée avec un écart de {montant(ecart, soc["devise_lib"])} '
                                        f'({"excédent" if ecart > 0 else "manquant"}). Le gérant est informé.')
     return aller('/caisse', ok='Caisse clôturée, aucun écart.')
+
+
+def _piece(cx, sid, mid):
+    return cx.execute(select(db.tresorerie).where(db.tresorerie.c.id == mid, db.tresorerie.c.societe_id == sid)).mappings().first()
+
+
+def _image(data_uri):
+    entete, contenu = data_uri.split(',', 1)
+    return Response(base64.b64decode(contenu), media_type='image/png' if 'image/png' in entete else 'image/jpeg',
+                    headers={'Content-Disposition': 'inline', 'Cache-Control': 'private, max-age=3600'})
+
+
+@app.get('/tresorerie/{mid}/justificatif')
+def justificatif(request: Request, mid: int):
+    u, soc = contexte(request)
+    with db.moteur().connect() as cx:
+        m = _piece(cx, soc['id'], mid)
+    if not m or not m['justificatif'] or (u['role'] != 'gerant' and m['utilisateur_id'] != u['id']):
+        return aller('/caisse', erreur='Justificatif introuvable.')
+    return _image(m['justificatif'])
+
+
+@app.get('/recus/{mid}/pdf')
+def recu(request: Request, mid: int):
+    u, soc = contexte(request)
+    with db.moteur().connect() as cx:
+        m = _piece(cx, soc['id'], mid)
+        if not m or not m['recu']:
+            return aller('/caisse', erreur='Reçu introuvable.')
+        doc, _ = metier.document(cx, soc['id'], m['document_id'])
+        # total versé à la date de ce reçu : un reçu réimprimé plus tard reste identique
+        verse = cx.execute(select(func.coalesce(func.sum(case((db.tresorerie.c.sens == 'recette', db.tresorerie.c.montant),
+                                                              else_=-db.tresorerie.c.montant)), 0)).where(
+            db.tresorerie.c.document_id == doc['id'], db.tresorerie.c.annule.is_(False), db.tresorerie.c.id <= mid)).scalar()
+        par = cx.execute(select(db.utilisateurs.c.nom).where(db.utilisateurs.c.id == m['utilisateur_id'])).scalar()
+    contenu = recu_pdf(soc, dict(m), doc, int(verse), MODES_ENC.get(m['mode'], m['mode']), par or '')
+    return Response(contenu, media_type='application/pdf',
+                    headers={'Content-Disposition': f'inline; filename="Recu_{m["recu"]}.pdf"'})
 
 
 @app.post('/tresorerie/{mid}/annuler')
@@ -843,7 +1020,103 @@ def export_tout(request: Request):
                     headers={'Content-Disposition': f'attachment; filename="Donnees_{date.today():%Y%m%d}.xlsx"'})
 
 
+# ------------------------------------------------------------------ comptes, demandes, contrôles
+@app.get('/comptes', response_class=HTMLResponse)
+def comptes(request: Request):
+    u, soc = contexte(request, gerant=True)
+    with db.moteur().connect() as cx:
+        s, g = metier.soldes(cx, soc['id']), metier.compte_gerant(cx, soc['id'])
+        rap = metier.derniers_rapprochements(cx, soc['id'])
+    derniers = {}
+    for r in rap:
+        derniers.setdefault(r['mode'], r)
+    return page(request, 'comptes.html', u, soc, soldes=s, gerant_compte=g, rapprochements=rap, derniers=derniers,
+                total=sum(s[m] for m in MODES))
+
+
+@app.post('/comptes/virement')
+async def comptes_virement(request: Request):
+    u, soc = contexte(request, gerant=True)
+    f = await request.form()
+    try:
+        with tx() as cx:
+            metier.virement(cx, soc['id'], u['id'], f.get('de'), f.get('vers'), f.get('montant'), (f.get('note') or '').strip()[:150])
+    except ErreurMetier as e:
+        return aller('/comptes', erreur=str(e))
+    return aller('/comptes', ok='Virement enregistré.')
+
+
+@app.post('/comptes/rapprochement')
+async def comptes_rapprochement(request: Request):
+    u, soc = contexte(request, gerant=True)
+    f = await request.form()
+    try:
+        with tx() as cx:
+            ecart = metier.rapprocher(cx, soc['id'], u['id'], f.get('mode'), f.get('solde'), (f.get('note') or '').strip())
+    except ErreurMetier as e:
+        return aller('/comptes', erreur=str(e))
+    if not ecart:
+        return aller('/comptes', ok=f'{MODES[f.get("mode")]} : le kit et le relevé sont identiques.')
+    cause = 'il y a plus d’argent sur le relevé : une vente n’a sans doute pas été saisie' if ecart > 0 else \
+        'il manque de l’argent sur le relevé : cherchez une dépense, un retrait ou des frais non saisis'
+    return aller('/comptes', erreur=f'{MODES[f.get("mode")]} : écart de {montant(ecart, soc["devise_lib"])}, {cause}.')
+
+
+@app.get('/demandes', response_class=HTMLResponse)
+def demandes(request: Request):
+    u, soc = contexte(request)
+    with db.moteur().connect() as cx:
+        rows = metier.liste_demandes(cx, soc['id'], None if u['role'] == 'gerant' else u['id'])
+    return page(request, 'demandes.html', u, soc, attente=[d for d in rows if d['statut'] == 'attente'],
+                traitees=[d for d in rows if d['statut'] != 'attente'])
+
+
+@app.get('/demandes/{did}/justificatif')
+def demande_justificatif(request: Request, did: int):
+    u, soc = contexte(request)
+    with db.moteur().connect() as cx:
+        d = cx.execute(select(db.demandes).where(db.demandes.c.id == did, db.demandes.c.societe_id == soc['id'])).mappings().first()
+    photo = json.loads(d['contenu']).get('justificatif') if d and (u['role'] == 'gerant' or d['utilisateur_id'] == u['id']) else None
+    return _image(photo) if photo else aller('/demandes', erreur='Justificatif introuvable.')
+
+
+@app.post('/demandes/{did}/{decision}')
+async def demande_decider(request: Request, did: int, decision: str):
+    u, soc = contexte(request, gerant=True)
+    if decision not in ('accepter', 'refuser'):
+        return aller('/demandes', erreur='Action inconnue.')
+    try:
+        with tx() as cx:
+            metier.decider_demande(cx, soc['id'], u['id'], did, decision == 'accepter')
+    except ErreurMetier as e:
+        return aller('/demandes', erreur=str(e))
+    return aller('/demandes', ok='Demande acceptée et enregistrée.' if decision == 'accepter' else 'Demande refusée.')
+
+
+@app.get('/controles', response_class=HTMLResponse)
+def controles(request: Request, mois: str = ''):
+    u, soc = contexte(request, gerant=True)
+    mois = _mois(mois)
+    debut, fin = metier.periode_mois(mois)
+    with db.moteur().connect() as cx:
+        c = metier.controles(cx, soc['id'], debut, fin, soc['seuil_justificatif'] or 0)
+    return page(request, 'controles.html', u, soc, c=c, mois=mois, mois_options=metier.options_mois(mois))
+
+
 # ------------------------------------------------------------------ stocks
+@app.post('/stocks/offert')
+async def stocks_offert(request: Request):
+    u, soc = contexte(request, gerant=True)
+    f = await request.form()
+    try:
+        with tx() as cx:
+            metier.offrir(cx, soc['id'], u['id'], entier(f.get('article_id')), f.get('quantite'), f.get('beneficiaire') or '',
+                          f.get('motif') or '')
+    except ErreurMetier as e:
+        return aller('/stocks', erreur=str(e))
+    return aller('/stocks', ok='Article offert enregistré : il sort du stock, sans vente.')
+
+
 @app.get('/stocks', response_class=HTMLResponse)
 def stocks(request: Request):
     u, soc = contexte(request)

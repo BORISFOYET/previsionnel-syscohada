@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="/static/icone-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/style.css?v=9">
+<link rel="stylesheet" href="/static/style.css?v=10">
 </head>
 <body class="{{ 'app' if u else 'public' }}">
 {% if u %}
@@ -28,13 +28,18 @@
     {{ lien('/vente', 'vente', 'Vente au comptoir') }}
     <p class="groupe">Ventes</p>
     {% if gerant %}{{ lien('/documents?type=devis', 'devis', 'Devis') }}{% endif %}
+    {{ lien('/documents?type=commande', 'commande', 'Commandes', nav_badges.retards if nav_badges) }}
     {{ lien('/documents?type=facture', 'facture', 'Factures', nav_badges.impayes if nav_badges) }}
     {{ lien('/clients', 'clients', 'Clients') }}
     <p class="groupe">Argent et stock</p>
     {{ lien('/caisse', 'caisse', 'Caisse') }}
+    {% if gerant %}{{ lien('/comptes', 'comptes', 'Comptes') }}{% endif %}
     {{ lien('/stocks', 'stocks', 'Stocks', nav_badges.alertes if nav_badges) }}
     {% if gerant %}{{ lien('/articles', 'articles', 'Articles') }}
-    {{ lien('/livres', 'livres', 'Livres et TVA') }}
+    {{ lien('/livres', 'livres', 'Livres et TVA') }}{% endif %}
+    <p class="groupe">Contrôle</p>
+    {{ lien('/demandes', 'demandes', 'À valider' if gerant else 'Mes demandes', nav_badges.demandes if nav_badges) }}
+    {% if gerant %}{{ lien('/controles', 'controles', 'Contrôles du mois') }}
     <hr>
     {{ lien('/societe', 'societe', 'Ma société') }}
     {{ lien('/equipe', 'equipe', 'Équipe') }}

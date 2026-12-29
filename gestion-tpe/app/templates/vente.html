@@ -16,14 +16,24 @@
     <div id="lignes" class="lignes-panier"><p class="vide">Panier vide.</p></div>
     <div class="total-panier"><span>Total</span><span><strong id="total">0</strong> {{ soc.devise_lib }}</span></div>
     <label for="mode">Paiement</label>
-    <div class="modes">{% for k, v in MODES.items() %}<label class="choix"><input type="radio" name="mode" value="{{ k }}" {{ 'checked' if loop.first }}> {{ v }}</label>{% endfor %}</div>
+    <div class="modes">{% for k, v in MODES.items() %}<label class="choix"><input type="radio" name="mode" value="{{ k }}" {{ 'checked' if loop.first }}> {{ v }}</label>{% endfor %}<label class="choix"><input type="radio" name="mode" value="{{ PERSO }}"> Numéro perso du gérant</label></div>
+    <div><label for="canal">Vendu via</label><select id="canal" name="canal">{% for k, v in CANAUX.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+    <details id="plus"><summary class="lien">Remise ou livraison</summary>
+      <div class="grille serree">
+        <div><label for="remise">Remise %</label><input id="remise" name="remise" inputmode="decimal" placeholder="0"></div>
+        <div><label for="motif">Motif de la remise</label><input id="motif" name="motif" placeholder="Ex. : cliente fidèle"></div>
+        <div><label for="livraison">Frais de livraison TTC</label><input id="livraison" name="livraison" inputmode="numeric" placeholder="0"></div>
+        <div><label for="livreur">Livreur</label><input id="livreur" name="livreur" list="livreurs"><datalist id="livreurs">{% for l in livreurs %}<option value="{{ l }}">{% endfor %}</datalist></div>
+      </div>
+      {% if u.role != 'gerant' %}<p class="aide">Votre remise maximale est de {{ soc.remise_max_employe|q }} %. Au-delà, la vente est envoyée au gérant pour accord.</p>{% endif %}
+    </details>
     <button class="bouton" id="valider" disabled>Encaisser la vente</button>
   </form>
 </div>
 <div class="carte defile">
   <h2>Ventes du jour</h2>
   <table class="tableau"><tr><th>N°</th><th class="n">Montant TTC</th><th></th></tr>
-  {% for v in ventes %}<tr><td>{{ v.numero }}</td><td class="n">{{ v.total_ttc|m }}</td><td><a href="/documents/{{ v.id }}">Voir</a> · <a href="/documents/{{ v.id }}/pdf" target="_blank">Reçu PDF</a></td></tr>
+  {% for v in ventes %}<tr><td>{{ v.numero }}</td><td class="n">{{ v.total_ttc|m }}</td><td><a href="/documents/{{ v.id }}">Voir</a> · <a href="/documents/{{ v.id }}/pdf" target="_blank">Facture</a>{% if recus.get(v.id) %} · <a href="/recus/{{ recus[v.id] }}/pdf" target="_blank">Reçu</a>{% endif %}</td></tr>
   {% else %}<tr><td colspan="3" class="vide">Aucune vente aujourd'hui.</td></tr>{% endfor %}
   <tr><th>Total</th><th class="n">{{ ventes|sum(attribute='total_ttc')|m }}</th><th></th></tr></table>
 </div>
@@ -31,14 +41,16 @@
 {% block scripts %}
 <script>
 const CAT = {{ catalogue_json|safe }};
-const panier = new Map();
+const panier = new Map(), PLAFOND = {{ 100 if u.role == 'gerant' else (soc.remise_max_employe or 0) }}, TVAL = {{ tva_livraison }};
+const num = id => parseFloat(String(document.getElementById(id).value).replace(/\s/g, '').replace(',', '.')) || 0;
 const fmt = n => Math.round(n).toLocaleString('fr-FR');
 function rendre(){
   const box = document.getElementById('lignes'); box.innerHTML = '';
   let total = 0;
+  const remise = Math.min(Math.max(num('remise'), 0), 100);
   for (const [id, q] of panier){
     const a = CAT.find(x => x.id == id);
-    const ttc = Math.round(a.prix * q) + Math.round(Math.round(a.prix * q) * a.tva);
+    const ht = Math.round(a.prix * q * (1 - remise / 100)), ttc = ht + Math.round(ht * a.tva);
     total += ttc;
     const d = document.createElement('div'); d.className = 'ligne-panier';
     d.innerHTML = `<input type="hidden" name="art" value="${id}"><span>${a.nom}</span>
@@ -50,10 +62,14 @@ function rendre(){
     box.appendChild(d);
   }
   if (!panier.size) box.innerHTML = '<p class="vide">Panier vide.</p>';
+  if (panier.size){ const h = Math.round(num('livraison') / (1 + TVAL)); total += h + Math.round(h * TVAL); }
+  document.getElementById('valider').textContent = remise > PLAFOND ? 'Demander l’accord du gérant' : 'Encaisser la vente';
+  document.getElementById('motif').required = remise > 0 && PLAFOND < 100;
   document.getElementById('total').textContent = fmt(total);
   document.getElementById('valider').disabled = !panier.size;
 }
 document.querySelectorAll('.tuile').forEach(t => t.onclick = () => { const id = +t.dataset.id; panier.set(id, (panier.get(id) || 0) + 1); rendre(); });
+for (const id of ['remise', 'livraison']) document.getElementById(id).oninput = rendre;
 document.getElementById('recherche').oninput = e => { const s = e.target.value.toLowerCase(); document.querySelectorAll('.tuile').forEach(t => t.hidden = !t.textContent.toLowerCase().includes(s)); };
 document.getElementById('panier').onsubmit = () => { document.getElementById('valider').disabled = true; };
 </script>

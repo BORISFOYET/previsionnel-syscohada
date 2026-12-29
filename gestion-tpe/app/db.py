@@ -47,6 +47,10 @@ societes = Table('societes', meta, _id(),
                  Column('logo', Text, default=''),           # data URI (PNG/JPEG), 300 Ko max
                  Column('couleur1', String(7), default='#331C77'),
                  Column('couleur2', String(7), default='#FF2FED'),
+                 # règles de contrôle (0 = désactivé)
+                 Column('remise_max_employe', Float, default=0),       # % ; au-delà, validation du gérant
+                 Column('seuil_justificatif', Integer, default=0),     # photo du reçu exigée à partir de ce montant
+                 Column('seuil_validation', Integer, default=0),       # dépense d'un employé validée par le gérant à partir de ce montant
                  Column('cree_le', DateTime, server_default=func.now()),
                  Column('expire_le', Date, nullable=False))
 
@@ -81,20 +85,23 @@ articles = Table('articles', meta, _id(), _soc(),
                  Column('actif', Boolean, default=True))
 
 documents = Table('documents', meta, _id(), _soc(),
-                  Column('type', String(10), nullable=False),     # devis | facture | avoir
+                  Column('type', String(10), nullable=False),     # devis | commande | facture | avoir
                   Column('numero', String(40)),                   # attribué à la validation (factures) ou création (devis)
                   Column('date', Date, nullable=False),
                   Column('echeance', Date),
                   Column('client_id', Integer, ForeignKey('clients.id')),
                   Column('client_nom', String(200), default=''),
-                  Column('statut', String(12), nullable=False),   # brouillon | valide | accepte | refuse | converti | annule
+                  Column('statut', String(12), nullable=False),   # brouillon | valide | accepte | refuse | converti | annule ; commande : recue | en_cours | prete | livree | annulee
                   Column('total_ht', Integer, default=0),
                   Column('total_tva', Integer, default=0),
                   Column('total_ttc', Integer, default=0),
                   Column('paye', Integer, default=0),
+                  Column('avoir_ttc', Integer, default=0),        # retours partiels déduits de la facture
                   Column('origine_id', Integer),                  # devis d'origine, ou facture corrigée par un avoir
                   Column('note', Text, default=''),
                   Column('comptoir', Boolean, default=False),
+                  Column('canal', String(20), default='boutique'),
+                  Column('livreur', String(120), default=''),
                   Column('cree_par', Integer),
                   Column('cree_le', DateTime, server_default=func.now()),
                   UniqueConstraint('societe_id', 'type', 'numero', name='uq_numero'))
@@ -107,14 +114,16 @@ lignes = Table('lignes', meta, _id(),
                Column('prix', Integer, nullable=False),        # HT unitaire
                Column('remise', Float, default=0),             # en %
                Column('tva', Float, nullable=False),
-               Column('ordre', Integer, default=0))
+               Column('ordre', Integer, default=0),
+               Column('nature', String(12), default=''),       # '' | livraison
+               Column('ligne_origine_id', Integer))            # avoir partiel : ligne de facture retournée
 
 # Livre de recettes et de dépenses (= mouvements de trésorerie, système minimal de trésorerie)
 tresorerie = Table('tresorerie', meta, _id(), _soc(),
                    Column('numero', Integer, nullable=False),     # n° de pièce chronologique par société
                    Column('date', Date, nullable=False),
                    Column('sens', String(8), nullable=False),     # recette | depense
-                   Column('mode', String(14), nullable=False),    # especes | mobile_money | banque
+                   Column('mode', String(14), nullable=False),    # voir metier.MODES_ENC
                    Column('categorie', String(30), nullable=False),
                    Column('libelle', String(300), nullable=False),
                    Column('montant', Integer, nullable=False),    # TTC, toujours positif
@@ -124,6 +133,8 @@ tresorerie = Table('tresorerie', meta, _id(), _soc(),
                    Column('utilisateur_id', Integer),
                    Column('cloture_id', Integer),
                    Column('annule', Boolean, default=False),
+                   Column('recu', String(20)),                    # n° de reçu client (R-2026-0001)
+                   Column('justificatif', Text),                  # photo du reçu (data URI JPEG/PNG)
                    Column('cree_le', DateTime, server_default=func.now()),
                    UniqueConstraint('societe_id', 'numero', name='uq_piece'))
 
@@ -139,7 +150,7 @@ clotures = Table('clotures', meta, _id(), _soc(),
 stock_mvts = Table('stock_mvts', meta, _id(), _soc(),
                    Column('article_id', Integer, ForeignKey('articles.id'), nullable=False, index=True),
                    Column('date', Date, nullable=False),
-                   Column('type', String(12), nullable=False),    # entree | sortie | inventaire | retour
+                   Column('type', String(12), nullable=False),    # entree | sortie | inventaire | retour | offert
                    Column('quantite', Float, nullable=False),     # signée : + entrée, - sortie
                    Column('cout_unitaire', Float, default=0),
                    Column('libelle', String(300), default=''),
@@ -152,6 +163,31 @@ journal = Table('journal', meta, _id(), _soc(),
                 Column('utilisateur_id', Integer),
                 Column('action', String(60), nullable=False),
                 Column('detail', String(500), default=''))
+
+# rapprochement d'un compte avec son relevé (Orange Money, MoMo, banque…)
+rapprochements = Table('rapprochements', meta, _id(), _soc(),
+                       Column('date', Date, nullable=False),
+                       Column('mode', String(14), nullable=False),
+                       Column('solde_kit', Integer, nullable=False),
+                       Column('solde_releve', Integer, nullable=False),
+                       Column('ecart', Integer, nullable=False),
+                       Column('note', String(300), default=''),
+                       Column('utilisateur_id', Integer),
+                       Column('cree_le', DateTime, server_default=func.now()))
+
+# demandes d'un employé en attente de la décision du gérant (remise au-delà du plafond, dépense au-delà du seuil)
+demandes = Table('demandes', meta, _id(), _soc(),
+                 Column('type', String(10), nullable=False),      # remise | depense
+                 Column('statut', String(10), nullable=False, default='attente'),  # attente | acceptee | refusee
+                 Column('utilisateur_id', Integer, nullable=False),
+                 Column('titre', String(200), default=''),
+                 Column('detail', String(500), default=''),
+                 Column('montant', Integer, default=0),
+                 Column('contenu', Text, nullable=False),         # JSON : de quoi exécuter l'opération une fois acceptée
+                 Column('decide_par', Integer),
+                 Column('decide_le', DateTime),
+                 Column('document_id', Integer),
+                 Column('cree_le', DateTime, server_default=func.now()))
 
 renouvellements = Table('renouvellements', meta, _id(), _soc(),
                         Column('licence', String(120), nullable=False, unique=True),
@@ -181,6 +217,32 @@ Index('ix_treso_soc_date', tresorerie.c.societe_id, tresorerie.c.date)
 _moteur = None
 
 
+def _migrer(e):
+    """create_all ne touche pas aux tables existantes : ajoute les colonnes arrivées depuis, avec leur valeur par défaut."""
+    from sqlalchemy import inspect, text
+    insp = inspect(e)
+    pg = e.dialect.name == 'postgresql'
+    ordres = []
+    existantes = {nom: {c['name'] for c in cols} for (_, nom), cols in insp.get_multi_columns().items()}
+    for t in meta.sorted_tables:
+        presentes = existantes[t.name]
+        for c in t.columns:
+            if c.name in presentes:
+                continue
+            sql = f'ALTER TABLE {t.name} ADD COLUMN {"IF NOT EXISTS " if pg else ""}{c.name} {c.type.compile(dialect=e.dialect)}'
+            v = c.default.arg if c.default is not None and c.default.is_scalar else None
+            if v is not None:
+                sql += ' DEFAULT ' + (('true' if v else 'false') if isinstance(v, bool) and pg else str(int(v)) if isinstance(v, bool)
+                                      else str(v) if isinstance(v, (int, float)) else "'" + str(v).replace("'", "''") + "'")
+            ordres.append(sql)
+    if 'uq_recu' not in {i['name'] for i in insp.get_indexes('tresorerie')}:
+        ordres.append('CREATE UNIQUE INDEX IF NOT EXISTS uq_recu ON tresorerie (societe_id, recu)')
+    if ordres:
+        with e.begin() as cx:
+            for sql in ordres:
+                cx.execute(text(sql))
+
+
 def moteur():
     global _moteur
     if _moteur is None:
@@ -194,6 +256,7 @@ def moteur():
             kw.update(poolclass=NullPool, connect_args={'prepare_threshold': None})
         _moteur = create_engine(url, **kw)
         meta.create_all(_moteur)
+        _migrer(_moteur)
         if _moteur.dialect.name == 'postgresql':
             # défense en profondeur (Supabase) : RLS activé, le rôle propriétaire de l'appli n'est pas concerné
             from sqlalchemy import text

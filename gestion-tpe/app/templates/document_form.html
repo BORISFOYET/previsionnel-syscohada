@@ -1,31 +1,41 @@
 {% extends 'base.html' %}
-{% block titre %}{{ 'Devis' if doc.type == 'devis' else 'Facture' }}{% endblock %}
+{% block titre %}{{ {'devis': 'Devis', 'commande': 'Commande'}.get(doc.type, 'Facture') }}{% endblock %}
+{% set employe = u.role != 'gerant' %}
 {% block contenu %}
-<h1>{{ ('Modifier le ' if doc.id else 'Nouveau ') ~ 'devis' if doc.type == 'devis' else ('Modifier la facture' if doc.id else 'Nouvelle facture') }}</h1>
+<h1>{{ ('Modifier le ' if doc.id else 'Nouveau ') ~ 'devis' if doc.type == 'devis' else ('Modifier la commande' if doc.id else 'Nouvelle commande') if doc.type == 'commande' else ('Modifier la facture' if doc.id else 'Nouvelle facture') }}</h1>
 <form method="post" action="/documents" class="carte pile" id="form-doc">
   <input type="hidden" name="type" value="{{ doc.type }}">{% if doc.id %}<input type="hidden" name="id" value="{{ doc.id }}">{% endif %}
   <div class="grille">
-    <div><label for="client_id">Client</label><select id="client_id" name="client_id" {{ 'required' if doc.type == 'facture' }}>
+    <div><label for="client_id">Client</label><select id="client_id" name="client_id" {{ 'required' if doc.type != 'devis' }}>
       <option value="">Choisir…</option>{% for c in clients %}<option value="{{ c.id }}" {{ 'selected' if doc.client_id == c.id }}>{{ c.nom }}</option>{% endfor %}</select>
       <p class="aide"><a href="/clients">Ajouter un client</a></p></div>
     <div><label for="date">Date</label><input id="date" name="date" type="date" value="{{ doc.date }}" required></div>
-    <div><label for="echeance">{{ 'Valable jusqu’au' if doc.type == 'devis' else 'Échéance de paiement' }}</label><input id="echeance" name="echeance" type="date" value="{{ doc.echeance or '' }}"></div>
+    <div><label for="echeance">{{ {'devis': 'Valable jusqu’au', 'commande': 'Date promise au client'}.get(doc.type, 'Échéance de paiement') }}</label><input id="echeance" name="echeance" type="date" value="{{ doc.echeance or '' }}" {{ 'required' if doc.type == 'commande' }}></div>
+    {% if doc.type != 'devis' %}<div><label for="canal">Vendu via</label><select id="canal" name="canal">{% for k, v in CANAUX.items() %}<option value="{{ k }}" {{ 'selected' if doc.canal == k }}>{{ v }}</option>{% endfor %}</select></div>{% endif %}
   </div>
   <h3>Lignes</h3>
   <div id="lignes" class="lignes"></div>
   <button type="button" class="ajout" id="ajout">+ Ajouter une ligne</button>
+  <div class="grille">
+    <div><label for="livraison">Frais de livraison TTC (facultatif)</label><input id="livraison" name="livraison" inputmode="numeric" value="{{ doc.livraison or livraison or '' }}"></div>
+    {% if doc.type != 'devis' %}<div><label for="livreur">Livreur</label><input id="livreur" name="livreur" list="livreurs" value="{{ doc.livreur or '' }}"><datalist id="livreurs">{% for l in livreurs %}<option value="{{ l }}">{% endfor %}</datalist></div>{% endif %}
+  </div>
   <div class="totaux"><span>Total HT <strong id="tht">0</strong></span><span>TVA <strong id="ttva">0</strong></span><span>Total TTC <strong id="tttc">0</strong> {{ soc.devise_lib }}</span></div>
-  <div><label for="note">Note (conditions, délai de livraison…)</label><textarea id="note" name="note" rows="2">{{ doc.note or '' }}</textarea></div>
+  <div><label for="note">{{ 'Mesures, couleurs, consignes' if doc.type == 'commande' else 'Note (conditions, délai de livraison…)' }}</label><textarea id="note" name="note" rows="{{ 4 if doc.type == 'commande' else 2 }}">{{ doc.note or '' }}</textarea></div>
+  {% if doc.type == 'commande' and not doc.id %}<div class="grille">
+    <div><label for="acompte">Acompte reçu maintenant</label><input id="acompte" name="acompte" inputmode="numeric" value="{{ doc.acompte or '' }}" placeholder="0"></div>
+    <div><label for="mode">Reçu sur</label><select id="mode" name="mode">{% for k, v in MODES_ENC.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+  </div>{% endif %}
   <div class="actions">
-    <button class="bouton secondaire" name="valider" value="0">Enregistrer {{ 'le devis' if doc.type == 'devis' else 'en brouillon' }}</button>
+    <button class="bouton {{ 'secondaire' if doc.type != 'commande' }}" name="valider" value="0">Enregistrer {{ {'devis': 'le devis', 'commande': 'la commande'}.get(doc.type, 'en brouillon') }}</button>
     {% if doc.type == 'facture' %}<button class="bouton" name="valider" value="1">Valider la facture</button>{% endif %}
   </div>
-  {% if doc.type == 'facture' %}<p class="aide">Une facture validée reçoit son numéro définitif et ne peut plus être modifiée : une erreur se corrige par un avoir.</p>{% endif %}
+  {% if doc.type == 'facture' %}<p class="aide">Une facture validée reçoit son numéro définitif et ne peut plus être modifiée : une erreur se corrige par un avoir.</p>{% elif doc.type == 'commande' %}<p class="aide">Un numéro est donné à la commande et un reçu à l'acompte. La vente ne compte dans le chiffre d'affaires qu'à la livraison.{% if employe %} Votre remise maximale : {{ soc.remise_max_employe|q }} %.{% endif %}</p>{% endif %}
 </form>
 {% endblock %}
 {% block scripts %}
 <script>
-const CAT = {{ catalogue_json|safe }}, INIT = {{ lignes_json|safe }}, TVA = {{ tva_defaut }};
+const CAT = {{ catalogue_json|safe }}, INIT = {{ lignes_json|safe }}, TVA = {{ tva_defaut }}, EMPLOYE = {{ 'true' if employe else 'false' }};
 const fmt = n => Math.round(n).toLocaleString('fr-FR');
 const num = v => parseFloat(String(v).replace(/\s/g, '').replace(',', '.')) || 0;
 const opts = CAT.map(a => `<option value="${a.id}">${a.nom.replace(/</g, '&lt;')}</option>`).join('');
@@ -33,7 +43,7 @@ function ligne(l){
   l = l || {art: '', des: '', q: 1, pu: '', rem: 0, tva: TVA};
   const d = document.createElement('div'); d.className = 'ligne l-doc';
   d.innerHTML = `<button type="button" class="suppr" aria-label="Supprimer la ligne">×</button>
-    <div><label>Article</label><select name="art"><option value="">Saisie libre</option>${opts}</select></div>
+    <div><label>Article</label><select name="art"><option value="">${EMPLOYE ? 'Choisir…' : 'Saisie libre'}</option>${opts}</select></div>
     <div class="large"><label>Désignation</label><input name="des" required></div>
     <div><label>Quantité</label><input name="q" inputmode="decimal"></div>
     <div><label>Prix unitaire HT</label><input name="pu" inputmode="numeric"></div>
@@ -43,6 +53,7 @@ function ligne(l){
   d.querySelector('[name=art]').value = l.art || '';
   for (const k of ['des', 'q', 'pu', 'rem', 'tva']) d.querySelector(`[name=${k}]`).value = l[k] ?? '';
   d.querySelector('[name=art]').onchange = e => { const a = CAT.find(x => x.id == e.target.value); if (a){ d.querySelector('[name=des]').value = a.nom; d.querySelector('[name=pu]').value = a.prix; d.querySelector('[name=tva]').value = +(a.tva * 100).toFixed(4); } calc(); };
+  if (EMPLOYE){ for (const k of ['des', 'pu', 'tva']) d.querySelector(`[name=${k}]`).readOnly = true; d.querySelector('[name=art]').required = true; }
   d.querySelector('.suppr').onclick = () => { d.remove(); calc(); };
   d.oninput = calc;
   document.getElementById('lignes').appendChild(d);
@@ -53,9 +64,11 @@ function calc(){
     const h = Math.round(num(d.querySelector('[name=q]').value) * Math.round(num(d.querySelector('[name=pu]').value)) * (1 - num(d.querySelector('[name=rem]').value) / 100));
     d.querySelector('.lt').textContent = fmt(h); ht += h; tv += Math.round(h * num(d.querySelector('[name=tva]').value) / 100);
   });
+  const liv = num(document.getElementById('livraison').value), hl = Math.round(liv / (1 + TVA / 100)); ht += hl; tv += Math.round(hl * TVA / 100);
   document.getElementById('tht').textContent = fmt(ht); document.getElementById('ttva').textContent = fmt(tv); document.getElementById('tttc').textContent = fmt(ht + tv);
 }
 (INIT.length ? INIT : [null]).forEach(ligne); calc();
+document.getElementById('livraison').oninput = calc;
 document.getElementById('ajout').onclick = () => ligne();
 </script>
 {% endblock %}
