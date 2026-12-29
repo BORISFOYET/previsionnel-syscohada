@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% set noms = {'devis': 'Devis', 'facture': 'Facture', 'avoir': 'Avoir'} %}
+{% set noms = {'devis': 'Devis', 'commande': 'Commande', 'facture': 'Facture', 'avoir': 'Avoir'} %}
 {% block titre %}{{ noms[doc.type] }} {{ doc.numero or '' }}{% endblock %}
 {% block contenu %}
 <div class="titre-actions">
@@ -10,36 +10,99 @@
   </div>
 </div>
 <div class="carte">
-  <p><strong>{{ doc.client_nom or 'Sans client' }}</strong> · {{ doc.date|d }}{% if doc.echeance %} · {{ 'valable jusqu’au' if doc.type == 'devis' else 'échéance' }} {{ doc.echeance|d }}{% endif %}</p>
-  {% for l in lies %}<p class="aide">{{ noms[l.type] }} lié : <a href="/documents/{{ l.id }}">{{ l.numero or 'brouillon' }}</a></p>{% endfor %}
+  <p><strong>{{ doc.client_nom or 'Sans client' }}</strong> · {{ doc.date|d }}{% if doc.echeance %} · {{ {'devis': 'valable jusqu’au', 'commande': 'promise pour le'}.get(doc.type, 'échéance') }} {{ doc.echeance|d }}{% endif %}{% if doc.type != 'devis' %} · {{ CANAUX.get(doc.canal, 'Boutique') }}{% endif %}{% if doc.livreur %} · livreur : {{ doc.livreur }}{% endif %}</p>
+  {% if doc.type in ('facture', 'commande') %}<p class="resume"><span>Total <strong>{{ doc.total_ttc|m }}</strong></span><span>Payé <strong>{{ doc.paye|m }}</strong></span>{% if doc.statut not in ('annule', 'annulee', 'livree', 'brouillon') %}<span>Reste <strong class="{{ 'neg' if doc|reste > 0 }}">{{ [doc|reste, 0]|max|m }} {{ soc.devise_lib }}</strong></span>{% endif %}</p>{% endif %}
+  {% for l in lies %}<p class="aide">{{ noms[l.type] }} : <a href="/documents/{{ l.id }}">{{ l.numero or 'brouillon' }}</a></p>{% endfor %}
   <div class="defile"><table class="tableau">
     <tr><th>Désignation</th><th class="n">Qté</th><th class="n">P.U. HT</th><th class="n">Remise</th><th class="n">TVA</th><th class="n">Total HT</th></tr>
     {% for l in lignes %}<tr><td>{{ l.designation }}</td><td class="n">{{ l.quantite|q }}</td><td class="n">{{ l.prix|m }}</td><td class="n">{{ (l.remise|q ~ ' %') if l.remise else '' }}</td><td class="n">{{ l.tva|pct }}</td><td class="n">{{ calcul(l.quantite, l.prix, l.remise, l.tva)[0]|m }}</td></tr>{% endfor %}
     <tr><td colspan="5" class="n">Total HT</td><td class="n">{{ t.ht|m }}</td></tr>
     <tr><td colspan="5" class="n">TVA</td><td class="n">{{ t.tva|m }}</td></tr>
     <tr class="fort"><td colspan="5" class="n">Total TTC</td><td class="n">{{ t.ttc|m }} {{ soc.devise_lib }}</td></tr>
-    {% if doc.type == 'facture' and doc.statut == 'valide' %}<tr><td colspan="5" class="n">Reste à payer</td><td class="n">{{ (doc.total_ttc - doc.paye)|m }}</td></tr>{% endif %}
+    {% if doc.avoir_ttc %}<tr><td colspan="5" class="n">Articles retournés</td><td class="n">−{{ doc.avoir_ttc|m }}</td></tr>{% endif %}
+    {% if doc.type == 'commande' and doc.paye %}<tr><td colspan="5" class="n">Acompte versé</td><td class="n">{{ doc.paye|m }}</td></tr>{% endif %}
+    {% if (doc.type == 'facture' and doc.statut == 'valide') or (doc.type == 'commande' and doc.statut in ('recue', 'en_cours', 'prete')) %}<tr class="fort"><td colspan="5" class="n">Reste à payer</td><td class="n">{{ [doc|reste, 0]|max|m }}</td></tr>{% endif %}
   </table></div>
-  {% if doc.note %}<p class="aide">{{ doc.note }}</p>{% endif %}
+  {% if doc.note %}<p class="aide note">{{ doc.note }}</p>{% endif %}
 </div>
 
-{% if doc.type == 'facture' and doc.statut == 'valide' and doc.paye < doc.total_ttc %}
+{% if doc.type == 'commande' and doc.statut in ('recue', 'en_cours', 'prete') %}
+<div class="carte pile">
+  <h2>Avancement</h2>
+  <div class="actions">
+    {% for k in ('recue', 'en_cours', 'prete') %}<form method="post" action="/documents/{{ doc.id }}/avancer"><input type="hidden" name="statut" value="{{ k }}"><button class="ajout {{ 'choisi' if doc.statut == k }}" {{ 'disabled' if doc.statut == k }}>{{ STATUTS_COMMANDE[k] }}</button></form>{% endfor %}
+  </div>
+</div>
+<div class="deux">
+  {% if doc|reste > 0 %}<form method="post" action="/documents/{{ doc.id }}/acompte" class="carte pile">
+    <h2>Encaisser un acompte</h2>
+    <div class="grille">
+      <div><label for="ac-montant">Montant reçu</label><input id="ac-montant" name="montant" inputmode="numeric" required></div>
+      <div><label for="ac-mode">Reçu sur</label><select id="ac-mode" name="mode">{% for k, v in MODES_ENC.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+    </div>
+    <button class="bouton secondaire">Enregistrer l'acompte</button>
+  </form>{% endif %}
+  <form method="post" action="/documents/{{ doc.id }}/livrer" class="carte pile" onsubmit="return confirm('Livrer cette commande ? La facture sera créée et le stock sorti.')">
+    <h2>Livrer au client</h2>
+    <p class="aide">La facture est créée maintenant et les acomptes déjà reçus sont déduits.</p>
+    {% if doc|reste > 0 %}<div class="grille">
+      <div><label for="li-montant">Solde reçu (0 si le client paiera plus tard)</label><input id="li-montant" name="montant" inputmode="numeric" value="{{ doc|reste }}" required></div>
+      <div><label for="li-mode">Reçu sur</label><select id="li-mode" name="mode">{% for k, v in MODES_ENC.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+    </div>{% endif %}
+    <button class="bouton">Livrer et facturer</button>
+  </form>
+</div>
+{% endif %}
+
+{% if doc.type == 'facture' and doc.statut == 'valide' and doc|reste > 0 %}
 <form method="post" action="/documents/{{ doc.id }}/encaisser" class="carte pile">
   <h2>Enregistrer un règlement</h2>
   <div class="grille">
-    <div><label for="montant">Montant reçu</label><input id="montant" name="montant" inputmode="numeric" value="{{ doc.total_ttc - doc.paye }}" required></div>
-    <div><label for="mode">Mode</label><select id="mode" name="mode">{% for k, v in MODES.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+    <div><label for="montant">Montant reçu</label><input id="montant" name="montant" inputmode="numeric" value="{{ doc|reste }}" required></div>
+    <div><label for="mode">Reçu sur</label><select id="mode" name="mode">{% for k, v in MODES_ENC.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
     <div><label for="date">Date</label><input id="date" name="date" type="date" value="{{ aujourdhui }}" max="{{ aujourdhui }}"></div>
   </div>
   <button class="bouton">Encaisser</button>
 </form>
 {% endif %}
 
-{% if reglements %}<div class="carte"><h2>Règlements</h2><table class="tableau">
-  {% for r in reglements %}<tr class="{{ 'barre' if r.annule }}"><td>{{ r.date|d }}</td><td>Pièce {{ r.numero }}</td><td>{{ MODES[r.mode] }}</td><td class="n">{{ r.montant|m }}</td></tr>{% endfor %}
+{% if reglements %}<div class="carte defile"><h2>Paiements</h2><table class="tableau">
+  {% for r in reglements %}<tr class="{{ 'barre' if r.annule }}"><td>{{ r.date|d }}</td><td>{{ r.libelle }}<small>{{ MODES_ENC[r.mode] }}</small></td><td class="n">{{ '−' if r.sens == 'depense' }}{{ r.montant|m }}</td><td>{% if r.recu %}<a href="/recus/{{ r.id }}/pdf" target="_blank">Reçu {{ r.recu }}</a>{% endif %}</td></tr>{% endfor %}
 </table></div>{% endif %}
 
-{% if u.role == 'gerant' %}
+{% if u.role == 'gerant' and doc.type == 'facture' and doc.statut == 'valide' %}
+<details class="carte">
+  <summary><strong>Retour ou échange d'articles</strong></summary>
+  <form method="post" action="/documents/{{ doc.id }}/retour" class="pile">
+    <p class="aide">Indiquez ce que le client rend. Le montant est d'abord déduit de ce qu'il doit encore, le reste lui est remboursé. Pour un échange : enregistrez le retour, puis la vente du nouvel article.</p>
+    <table class="tableau"><tr><th>Article</th><th class="n">Peut être rendu</th><th class="n">Quantité rendue</th></tr>
+      {% for l in lignes %}{% set possible = l.quantite - rendus.get(l.id, 0) %}<tr><td>{{ l.designation }}</td><td class="n">{{ possible|q }}</td><td class="n">{% if possible > 0 %}<input name="r_{{ l.id }}" inputmode="decimal" placeholder="0" class="court" aria-label="Quantité rendue : {{ l.designation }}">{% endif %}</td></tr>{% endfor %}
+    </table>
+    <div class="grille">
+      <div><label for="re-motif">Motif</label><input id="re-motif" name="motif" placeholder="Ex. : mauvaise taille" required></div>
+      <div><label for="re-mode">Remboursé depuis</label><select id="re-mode" name="mode">{% for k, v in MODES_ENC.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+      <div class="case-ligne"><label><input type="checkbox" name="stock" value="1" checked> Remettre en stock (articles en bon état)</label></div>
+    </div>
+    <div class="actions"><button class="bouton secondaire">Enregistrer le retour</button></div>
+  </form>
+</details>
+{% endif %}
+
+{% if u.role == 'gerant' and doc.type == 'commande' and doc.statut in ('recue', 'en_cours', 'prete') %}
+<details class="carte">
+  <summary class="lien">Modifier ou annuler la commande</summary>
+  {% if doc.statut == 'recue' %}<p><a class="ajout" href="/documents/{{ doc.id }}/modifier">Modifier la commande</a></p>{% endif %}
+  <form method="post" action="/documents/{{ doc.id }}/annuler-commande" class="pile" onsubmit="return confirm('Annuler cette commande ?')">
+    <div class="grille">
+      <div><label for="an-motif">Motif de l'annulation</label><input id="an-motif" name="motif" required></div>
+      {% if doc.paye %}<div><label for="an-mode">Acompte de {{ doc.paye|m }}</label><select id="an-mode" name="mode">{% for k, v in MODES_ENC.items() %}<option value="{{ k }}">Remboursé depuis : {{ v }}</option>{% endfor %}<option value="">Conservé par l'entreprise</option></select></div>{% endif %}
+    </div>
+    <div class="actions"><button class="lien">Annuler la commande</button></div>
+  </form>
+</details>
+{% endif %}
+
+{% if u.role == 'gerant' and (doc.type == 'devis' or (doc.type == 'facture' and doc.statut in ('brouillon', 'valide'))) %}
 <div class="carte actions">
   {% if doc.statut == 'brouillon' %}
     <a class="ajout" href="/documents/{{ doc.id }}/modifier">Modifier</a>
@@ -50,12 +113,14 @@
   {% endif %}
   {% if doc.type == 'devis' and doc.statut in ('brouillon', 'accepte') %}
     <form method="post" action="/documents/{{ doc.id }}/convertir"><button class="bouton">Transformer en facture</button></form>
+    <form method="post" action="/documents/{{ doc.id }}/convertir"><input type="hidden" name="vers" value="commande"><button class="ajout">Transformer en commande</button></form>
     {% if doc.statut == 'brouillon' %}<form method="post" action="/documents/{{ doc.id }}/statut"><input type="hidden" name="statut" value="accepte"><button class="ajout">Marquer accepté</button></form>{% endif %}
     <form method="post" action="/documents/{{ doc.id }}/statut"><input type="hidden" name="statut" value="refuse"><button class="lien">Marquer refusé</button></form>
   {% endif %}
   {% if doc.type == 'facture' and doc.statut == 'valide' %}
-    <form method="post" action="/documents/{{ doc.id }}/avoir" class="ligne-form" onsubmit="return confirm('Annuler cette facture par un avoir ? Le stock sera remis.')">
-      <input name="motif" placeholder="Motif de l'avoir" aria-label="Motif"><button class="lien">Annuler par un avoir</button></form>
+    <a class="ajout" href="/documents/nouveau?type=facture&retouche={{ doc.id }}">Facturer une retouche</a>
+    {% if not doc.avoir_ttc %}<form method="post" action="/documents/{{ doc.id }}/avoir" class="ligne-form" onsubmit="return confirm('Annuler cette facture par un avoir ? Le stock sera remis.')">
+      <input name="motif" placeholder="Motif de l'avoir" aria-label="Motif"><button class="lien">Annuler toute la facture par un avoir</button></form>{% endif %}
   {% endif %}
 </div>
 {% endif %}

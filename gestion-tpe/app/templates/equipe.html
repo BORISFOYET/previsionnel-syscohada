@@ -2,7 +2,7 @@
 {% block titre %}Équipe{% endblock %}
 {% block contenu %}
 <h1>Équipe</h1>
-<p class="sous">Les employés se connectent avec leur identifiant et un code PIN. Ils peuvent vendre, encaisser et clôturer la caisse, mais ne peuvent ni modifier les prix, ni annuler une vente, ni toucher au stock.</p>
+<p class="sous">Les employés se connectent avec leur identifiant et un code PIN. Ils peuvent vendre, prendre des commandes, encaisser et clôturer la caisse, mais ne peuvent ni modifier les prix, ni annuler une vente, ni toucher au stock. Le plafond de remise et les seuils de dépense se règlent dans <a href="/societe#regles">Ma société</a>.</p>
 <div class="carte"><table class="tableau">
   <tr><th>Nom</th><th>Identifiant</th><th>Rôle</th><th>État</th><th></th></tr>
   {% for m in membres %}<tr><td>{{ m.nom }}</td><td>{{ m.identifiant }}</td><td>{{ 'Gérant' if m.role == 'gerant' else 'Employé' }}</td><td>{{ 'Actif' if m.actif else 'Désactivé' }}</td>

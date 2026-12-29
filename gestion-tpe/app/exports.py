@@ -8,7 +8,7 @@ from openpyxl.utils import get_column_letter
 from sqlalchemy import select
 
 from . import db
-from .metier import CATEGORIES_DEPENSES, CATEGORIES_RECETTES, MODES, livre, periode_mois, tva_periode
+from .metier import CATEGORIES_DEPENSES, CATEGORIES_RECETTES, MODES_ENC, livre, periode_mois, tva_periode
 
 FMT = '#,##0;[Red]-#,##0'
 
@@ -42,23 +42,23 @@ def livres(cx, soc, debut, fin):
         ws = wb.active if idx == 0 else wb.create_sheet()
         ws.title = nom
         _titre(ws, soc, f'{nom} du {debut:%d/%m/%Y} au {fin:%d/%m/%Y}')
-        _entete(ws, ['Date', 'N° pièce', 'Libellé', 'Tiers', 'Rubrique', 'Mode'] + [MODES[m] for m in MODES]
+        _entete(ws, ['Date', 'N° pièce', 'Libellé', 'Tiers', 'Rubrique', 'Mode'] + [MODES_ENC[m] for m in MODES_ENC]
                 + ['Total', 'dont TVA', 'Saisi par'], c1)
-        premier = ws.max_row + 1
+        premier, derniere_col = ws.max_row + 1, 8 + len(MODES_ENC)   # un montant par compte, puis total et TVA
         for m in livre(cx, sid, sens, debut, fin):
             ws.append([m['date'], m['numero'], m['libelle'], m['tiers'], cats.get(m['categorie'], m['categorie']),
-                       MODES[m['mode']]] + [m['montant'] if m['mode'] == k else None for k in MODES]
+                       MODES_ENC[m['mode']]] + [m['montant'] if m['mode'] == k else None for k in MODES_ENC]
                       + [m['montant'], m['tva'] or None, m['par'] or ''])
             ws.cell(row=ws.max_row, column=1).number_format = 'DD/MM/YYYY'
         dernier = ws.max_row
         ws.append(['TOTAL'] + [None] * 5 + [f'=SUM({get_column_letter(c)}{premier}:{get_column_letter(c)}{dernier})'
-                                            for c in range(7, 12)])
+                                            for c in range(7, derniere_col + 1)])
         for c in ws[ws.max_row]:
             c.font = Font(bold=True)
-        for row in ws.iter_rows(min_row=premier, min_col=7, max_col=11):
+        for row in ws.iter_rows(min_row=premier, min_col=7, max_col=derniere_col):
             for c in row:
                 c.number_format = FMT
-        _largeurs(ws, [11, 9, 38, 22, 30, 14, 13, 13, 13, 13, 11, 16])
+        _largeurs(ws, [11, 9, 38, 22, 30, 20] + [15] * len(MODES_ENC) + [13, 11, 16])
 
     # récapitulatif par rubrique (présentation du système minimal de trésorerie)
     ws = wb.create_sheet('Récapitulatif')
@@ -108,15 +108,15 @@ def toutes_donnees(cx, soc):
     wb.remove(wb.active)
     tables = [('Clients', db.clients), ('Articles', db.articles), ('Documents', db.documents),
               ('Lignes', db.lignes), ('Recettes et dépenses', db.tresorerie), ('Clôtures de caisse', db.clotures),
-              ('Mouvements de stock', db.stock_mvts), ('Historique', db.journal)]
+              ('Mouvements de stock', db.stock_mvts), ('Rapprochements', db.rapprochements), ('Demandes', db.demandes), ('Historique', db.journal)]
     for nom, t in tables:
         ws = wb.create_sheet(nom)
-        cols = [c.name for c in t.columns if c.name not in ('societe_id',)]
+        cols = [c.name for c in t.columns if c.name not in ('societe_id', 'justificatif', 'contenu')]
         _entete(ws, cols, soc['couleur1'])
         if t is db.lignes:
-            q = select(t).join(db.documents, db.documents.c.id == t.c.document_id).where(db.documents.c.societe_id == soc['id'])
+            q = select(*[t.c[c] for c in cols]).join(db.documents, db.documents.c.id == t.c.document_id).where(db.documents.c.societe_id == soc['id'])
         else:
-            q = select(t).where(t.c.societe_id == soc['id'])
+            q = select(*[t.c[c] for c in cols]).where(t.c.societe_id == soc['id'])
         for r in cx.execute(q.order_by(t.c.id)).mappings():
             ws.append([r[c] for c in cols])
         _largeurs(ws, [14] * len(cols))

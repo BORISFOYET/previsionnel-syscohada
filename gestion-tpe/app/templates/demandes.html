@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% set gerant = u.role == 'gerant' %}
+{% block titre %}{{ 'À valider' if gerant else 'Mes demandes' }}{% endblock %}
+{% block contenu %}
+<h1>{{ 'À valider' if gerant else 'Mes demandes' }}</h1>
+<p class="sous">{% if gerant %}Remises et dépenses au-dessus des limites fixées dans <a href="/societe#regles">Ma société</a>. Rien n'est enregistré tant que vous n'avez pas accepté.{% else %}Vos remises et dépenses qui attendent l'accord du gérant. Rechargez la page pour voir sa réponse.{% endif %}</p>
+{% for d in attente %}
+<div class="carte demande">
+  <div><strong>{{ d.titre }}</strong><p class="aide">{{ d.detail }}</p><p class="aide">{{ d.par }}{% if d.cree_le %}, le {{ d.cree_le|d }}{% endif %}{% if d.a_justificatif %} · <a href="/demandes/{{ d.id }}/justificatif" target="_blank">voir la photo du reçu</a>{% endif %}</p></div>
+  {% if gerant %}<div class="actions">
+    <form method="post" action="/demandes/{{ d.id }}/accepter"><button class="bouton">Accepter</button></form>
+    <form method="post" action="/demandes/{{ d.id }}/refuser"><button class="ajout">Refuser</button></form>
+  </div>{% else %}<span class="pastille attente">En attente</span>{% endif %}
+</div>
+{% else %}<div class="carte vide">Aucune demande en attente.</div>{% endfor %}
+{% if traitees %}<div class="carte defile"><h2>Déjà traitées</h2><table class="tableau"><tr><th>Date</th><th>Demande</th><th>Par</th><th>Réponse</th></tr>
+{% for d in traitees %}<tr><td>{{ d.decide_le|d }}</td><td>{% if d.document_id %}<a href="/documents/{{ d.document_id }}">{{ d.titre }}</a>{% else %}{{ d.titre }}{% endif %}<small>{{ d.detail }}</small></td><td>{{ d.par }}</td><td><span class="pastille {{ 'ok' if d.statut == 'acceptee' else 'refuse' }}">{{ 'Acceptée' if d.statut == 'acceptee' else 'Refusée' }}</span></td></tr>{% endfor %}
+</table></div>{% endif %}
+{% endblock %}

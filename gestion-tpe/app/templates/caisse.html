@@ -1,9 +1,10 @@
 {% extends 'base.html' %}
+{% from '_icones.html' import ic %}
 {% block titre %}Caisse{% endblock %}
 {% block contenu %}
 <h1>Caisse du {{ jour|d }}</h1>
 <div class="comptes trois">
-  {% for k, v in MODES.items() %}<div class="compte {{ k }}"><small>Solde {{ v }}</small><strong>{{ soldes[k]|m }} {{ soc.devise_lib }}</strong></div>{% endfor %}
+  {% for k, v in MODES_ENC.items() if k not in ('mobile_money', PERSO) or (soldes[k] and (k != PERSO or u.role == 'gerant')) %}<div class="compte {{ k }}"><small>{{ v }}</small><strong>{{ soldes[k]|m }} {{ soc.devise_lib }}</strong></div>{% endfor %}
 </div>
 <div class="deux">
   <form method="post" action="/caisse/mouvement" class="carte pile">
@@ -15,14 +16,18 @@
         <optgroup label="Dépenses" data-sens="depense">{% for k, v in cat_d.items() if k != 'ecart_caisse' %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</optgroup>
         {% if u.role == 'gerant' %}<optgroup label="Recettes" data-sens="recette" disabled>{% for k, v in cat_r.items() if k not in ('ecart_caisse',) %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</optgroup>{% endif %}
       </select></div>
-      <div><label for="libelle">Libellé</label><input id="libelle" name="libelle" placeholder="Ex. : carburant livraison"></div>
-      <div><label for="tiers">Fournisseur / tiers</label><input id="tiers" name="tiers"></div>
+      <div><label for="libelle">Libellé</label><input id="libelle" name="libelle" placeholder="Ex. : carburant"></div>
+      <div><label for="tiers">Fournisseur, livreur ou autre</label><input id="tiers" name="tiers" list="livreurs"><datalist id="livreurs">{% for l in livreurs %}<option value="{{ l }}">{% endfor %}</datalist></div>
       <div><label for="montant">Montant TTC</label><input id="montant" name="montant" inputmode="numeric" required></div>
       <div><label for="tva">dont TVA (si facture du fournisseur)</label><input id="tva" name="tva" inputmode="numeric" value="0"></div>
-      <div><label for="mode">Mode</label><select id="mode" name="mode">{% for k, v in MODES.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+      <div><label for="mode">Compte</label><select id="mode" name="mode">{% for k, v in (MODES_ENC if u.role == 'gerant' else MODES).items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
       {% if u.role == 'gerant' %}<div><label for="date">Date</label><input id="date" name="date" type="date" value="{{ aujourdhui }}" max="{{ aujourdhui }}"></div>{% endif %}
     </div>
-    <button class="bouton">Enregistrer</button>
+    <div id="bloc-photo"><label for="photo">Photo du reçu{% if soc.seuil_justificatif %} (obligatoire à partir de {{ soc.seuil_justificatif|m }}){% endif %}</label>
+      <input id="photo" type="file" accept="image/*"><input type="hidden" name="justificatif" id="justificatif">
+      <div class="apercu" id="apercu-photo" hidden><img alt="Aperçu du reçu" style="max-height:90px;border-radius:8px"></div></div>
+    {% if u.role != 'gerant' and soc.seuil_validation %}<p class="aide">À partir de {{ soc.seuil_validation|m }} {{ soc.devise_lib }}, la dépense attend l'accord du gérant.</p>{% endif %}
+    <button class="bouton" id="enregistrer">Enregistrer</button>
   </form>
   <form method="post" action="/caisse/cloture" class="carte pile" id="cloture">
     <h2>Clôture de la caisse du jour</h2>
@@ -38,7 +43,7 @@
 <div class="carte defile">
   <h2>Mouvements du jour</h2>
   <table class="tableau"><tr><th>Pièce</th><th>Libellé</th><th>Mode</th><th class="n">Entrée</th><th class="n">Sortie</th><th>Par</th></tr>
-  {% for m in mvts %}<tr><td>{{ m.numero }}</td><td>{{ m.libelle }}</td><td>{{ MODES[m.mode] }}</td><td class="n">{{ m.montant|m if m.sens == 'recette' }}</td><td class="n">{{ m.montant|m if m.sens == 'depense' }}</td><td>{{ m.par }}</td></tr>
+  {% for m in mvts %}<tr><td>{{ m.numero }}</td><td>{{ m.libelle }}{% if m.a_justificatif %} <a href="/tresorerie/{{ m.id }}/justificatif" target="_blank" title="Voir le reçu">{{ ic('photo', 15) }}</a>{% endif %}</td><td>{{ MODES_ENC[m.mode] }}</td><td class="n">{{ m.montant|m if m.sens == 'recette' }}</td><td class="n">{{ m.montant|m if m.sens == 'depense' }}</td><td>{{ m.par }}</td></tr>
   {% else %}<tr><td colspan="6" class="vide">Aucun mouvement ce jour.</td></tr>{% endfor %}</table>
 </div>
 <div class="carte defile">
@@ -54,6 +59,27 @@ document.querySelectorAll('input[name=sens]').forEach(r => r.onchange = () => {
   const s = document.querySelector('input[name=sens]:checked').value, sel = document.getElementById('categorie');
   sel.querySelectorAll('optgroup').forEach(g => g.disabled = g.dataset.sens !== s);
   sel.value = sel.querySelector(`optgroup[data-sens=${s}] option`).value;
+  document.getElementById('bloc-photo').hidden = s !== 'depense';
 });
+// la photo est réduite sur le téléphone avant l'envoi : quelques dizaines de Ko au lieu de plusieurs Mo
+document.getElementById('photo').onchange = async e => {
+  const f = e.target.files[0], cache = document.getElementById('justificatif'), ap = document.getElementById('apercu-photo'), b = document.getElementById('enregistrer');
+  cache.value = ''; ap.hidden = true; if (!f) return;
+  b.disabled = true;
+  try {
+    const url = URL.createObjectURL(f), img = new Image();
+    await new Promise((ok, non) => { img.onload = ok; img.onerror = non; img.src = url; });
+    let max = 1400, q = .7, data = '';
+    do {
+      const r = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      data = c.toDataURL('image/jpeg', q); max *= .8; q -= .05;
+    } while (data.length > 500000 && max > 500);
+    URL.revokeObjectURL(url);
+    cache.value = data; ap.querySelector('img').src = data; ap.hidden = false;
+  } catch (err) { e.target.value = ''; alert('Cette image ne peut pas être lue. Prenez une photo ou choisissez un fichier JPEG ou PNG.'); }
+  b.disabled = false;
+};
 </script>
 {% endblock %}

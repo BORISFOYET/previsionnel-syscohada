@@ -26,6 +26,15 @@
   </div>
   <button class="bouton">Enregistrer</button>
 </form>
+<form method="post" action="/societe/regles" class="carte pile" id="regles">
+  <div><h2>Règles de contrôle</h2><p class="sous">Ce que vos employés peuvent faire seuls, et ce qui attend votre accord. Mettez 0 pour ne pas utiliser un seuil.</p></div>
+  <div class="grille">
+    <div><label for="remise_max_employe">Remise maximale d'un employé (%)</label><input id="remise_max_employe" name="remise_max_employe" inputmode="decimal" value="{{ soc.remise_max_employe|q }}"><p class="aide">Au-delà, la vente vous est envoyée pour accord. Avec 0, toute remise passe par vous.</p></div>
+    <div><label for="seuil_justificatif">Photo du reçu obligatoire à partir de</label><input id="seuil_justificatif" name="seuil_justificatif" inputmode="numeric" value="{{ soc.seuil_justificatif or 0 }}"><p class="aide">En {{ soc.devise_lib }}, pour toutes les dépenses, les vôtres aussi.</p></div>
+    <div><label for="seuil_validation">Votre accord nécessaire à partir de</label><input id="seuil_validation" name="seuil_validation" inputmode="numeric" value="{{ soc.seuil_validation or 0 }}"><p class="aide">En {{ soc.devise_lib }}, pour les dépenses saisies par un employé.</p></div>
+  </div>
+  <button class="bouton">Enregistrer les règles</button>
+</form>
 <div class="carte">
   <h2>Abonnement et données</h2>
   <p>Abonnement valable jusqu'au <strong>{{ soc.expire_le|d }}</strong>. <a href="/renouveler">Renouveler</a></p>

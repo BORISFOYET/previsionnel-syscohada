@@ -16,6 +16,18 @@
   </div>
   <button class="bouton">Enregistrer l'entrée</button>
 </form>
+<details class="carte">
+  <summary><strong>Offrir un article</strong> <span class="aide">cadeau, influenceur, geste commercial</span></summary>
+  <form method="post" action="/stocks/offert" class="pile">
+    <div class="grille">
+      <div><label for="o-article">Article</label><select id="o-article" name="article_id" required>{% for a in articles %}<option value="{{ a.id }}">{{ a.nom }}</option>{% endfor %}</select></div>
+      <div><label for="o-q">Quantité</label><input id="o-q" name="quantite" inputmode="decimal" value="1" required></div>
+      <div><label for="o-b">Offert à</label><input id="o-b" name="beneficiaire" required></div>
+      <div><label for="o-m">Raison</label><input id="o-m" name="motif" placeholder="Ex. : partenariat Instagram"></div>
+    </div>
+    <div class="actions"><button class="bouton secondaire">Enregistrer l'article offert</button></div>
+  </form>
+</details>
 {% endif %}
 <div class="carte defile"><table class="tableau">
   <tr><th>Article</th><th class="n">Stock</th><th class="n">Seuil</th><th class="n">Coût moyen</th><th class="n">Valeur</th></tr>
@@ -24,6 +36,6 @@
 </table></div>
 <div class="carte defile"><h2>Derniers mouvements</h2><table class="tableau">
   <tr><th>Date</th><th>Article</th><th>Type</th><th class="n">Quantité</th><th>Libellé</th></tr>
-  {% for m in mvts %}<tr><td>{{ m.date|d }}</td><td>{{ m.nom }}</td><td>{{ {'entree': 'Entrée', 'sortie': 'Vente', 'inventaire': 'Inventaire', 'retour': 'Retour (avoir)'}[m.type] }}</td><td class="n">{{ m.quantite|q }}</td><td>{{ m.libelle }}</td></tr>{% endfor %}
+  {% for m in mvts %}<tr><td>{{ m.date|d }}</td><td>{{ m.nom }}</td><td>{{ {'entree': 'Entrée', 'sortie': 'Vente', 'inventaire': 'Inventaire', 'retour': 'Retour client', 'offert': 'Offert'}[m.type] }}</td><td class="n">{{ m.quantite|q }}</td><td>{{ m.libelle }}</td></tr>{% endfor %}
 </table></div>
 {% endblock %}

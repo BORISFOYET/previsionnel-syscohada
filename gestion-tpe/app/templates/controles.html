@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block titre %}Contrôles du mois{% endblock %}
+{% block contenu %}
+<div class="entete-page">
+  <div><h1>Contrôles du mois</h1><p class="sous">Ce qui réduit votre marge ou mérite une question. Montants en {{ soc.devise_lib }}.</p></div>
+  <form method="get"><select name="mois" class="mois-sel" aria-label="Mois" onchange="this.form.submit()">{% for v, l in mois_options %}<option value="{{ v }}" {{ 'selected' if v == mois }}>{{ l }}</option>{% endfor %}</select></form>
+</div>
+<div class="chiffres">
+  <div class="chiffre"><small>Remises accordées (HT)</small><strong>{{ c.total_remises|m }}</strong></div>
+  <div class="chiffre"><small>Articles offerts (au coût)</small><strong>{{ c.total_offerts|m }}</strong></div>
+  <div class="chiffre"><small>Retours et avoirs (TTC)</small><strong>{{ c.total_retours|m }}</strong></div>
+  <div class="chiffre"><small>Livraisons : facturé moins payé</small><strong class="{{ 'neg' if c.liv_facture < c.liv_paye }}">{{ (c.liv_facture - c.liv_paye)|m }}</strong></div>
+  <div class="chiffre"><small>Reçu sur le numéro du gérant</small><strong>{{ c.total_perso|m }}</strong></div>
+</div>
+<div class="carte defile"><h2>Remises</h2><table class="tableau"><tr><th>Date</th><th>Facture</th><th>Article</th><th>Vendeur</th><th class="n">Remise</th><th class="n">Manque HT</th></tr>
+{% for r in c.remises %}<tr><td>{{ r.date|d }}</td><td><a href="/documents/{{ r.id }}">{{ r.numero }}</a><small>{{ r.client_nom }}</small></td><td>{{ r.quantite|q }} × {{ r.designation }}<small>{{ r.note }}</small></td><td>{{ r.par }}</td><td class="n">{{ r.remise|q }} %</td><td class="n">{{ r.manque|m }}</td></tr>
+{% else %}<tr><td colspan="6" class="vide">Aucune remise ce mois-ci.</td></tr>{% endfor %}</table></div>
+<div class="deux">
+  <div class="carte defile"><h2>Articles offerts</h2><table class="tableau"><tr><th>Date</th><th>Article</th><th class="n">Coût</th></tr>
+  {% for o in c.offerts %}<tr><td>{{ o.date|d }}</td><td>{{ (0 - o.quantite)|q }} × {{ o.nom }}<small>{{ o.libelle }}</small></td><td class="n">{{ o.valeur|m }}</td></tr>
+  {% else %}<tr><td colspan="3" class="vide">Aucun article offert.</td></tr>{% endfor %}</table></div>
+  <div class="carte defile"><h2>Retours et avoirs</h2><table class="tableau"><tr><th>Date</th><th>Avoir</th><th class="n">TTC</th></tr>
+  {% for r in c.retours %}<tr><td>{{ r.date|d }}</td><td><a href="/documents/{{ r.id }}">{{ r.numero }}</a> {{ r.client_nom }}<small>{{ r.note }}</small></td><td class="n">{{ r.total_ttc|m }}</td></tr>
+  {% else %}<tr><td colspan="3" class="vide">Aucun retour.</td></tr>{% endfor %}</table></div>
+</div>
+<div class="deux">
+  <div class="carte defile"><h2>Livraisons par livreur</h2><table class="tableau"><tr><th>Livreur</th><th class="n">Courses</th><th class="n">Facturé</th><th class="n">Payé</th><th class="n">Différence</th></tr>
+  {% for l in c.livreurs %}<tr class="{{ 'bas' if l.facture < l.paye }}"><td>{{ l.nom }}</td><td class="n">{{ l.nb }}</td><td class="n">{{ l.facture|m }}</td><td class="n">{{ l.paye|m }}</td><td class="n">{{ (l.facture - l.paye)|m }}</td></tr>
+  {% else %}<tr><td colspan="5" class="vide">Aucune livraison.</td></tr>{% endfor %}</table>
+  <p class="aide">Payez vos livreurs dans la Caisse, rubrique « Livraisons aux clients », avec le même nom que sur la vente.</p></div>
+  <div class="carte defile"><h2>Ventes par canal</h2><table class="tableau"><tr><th>Canal</th><th class="n">Factures</th><th class="n">CA HT</th></tr>
+  {% for x in c.canaux %}<tr><td>{{ x.canal }}</td><td class="n">{{ x.nb }}</td><td class="n">{{ x.ca|m }}</td></tr>
+  {% else %}<tr><td colspan="3" class="vide">Aucune vente.</td></tr>{% endfor %}</table></div>
+</div>
+<div class="deux">
+  <div class="carte defile"><h2>Écarts de caisse et de comptes</h2><table class="tableau"><tr><th>Date</th><th>Compte</th><th class="n">Écart</th></tr>
+  {% for e in c.ecarts %}<tr class="{{ 'bas' if e.ecart < 0 }}"><td>{{ e.date|d }}</td><td>{{ e.compte }}<small>{{ e.par }}{% if e.note %} · {{ e.note }}{% endif %}</small></td><td class="n">{{ e.ecart|m }}</td></tr>
+  {% else %}<tr><td colspan="3" class="vide">Aucun écart.</td></tr>{% endfor %}</table></div>
+  <div class="carte defile"><h2>Dépenses sans photo du reçu</h2>
+  {% if not soc.seuil_justificatif %}<p class="aide">Fixez un seuil dans <a href="/societe#regles">Ma société</a> pour rendre la photo obligatoire et suivre les oublis.</p>
+  {% else %}<table class="tableau"><tr><th>Date</th><th>Dépense</th><th class="n">Montant</th></tr>
+  {% for m in c.sans_justificatif %}<tr><td>{{ m.date|d }}</td><td>{{ m.libelle }}<small>{{ m.par }}</small></td><td class="n">{{ m.montant|m }}</td></tr>
+  {% else %}<tr><td colspan="3" class="vide">Rien à signaler.</td></tr>{% endfor %}</table>{% endif %}</div>
+</div>
+{% endblock %}
