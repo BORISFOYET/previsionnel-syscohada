@@ -221,6 +221,8 @@ def word(code, soc):
         st.font.name, st.font.size, st.font.bold, st.font.color.rgb = 'Calibri', Pt(taille), True, teinte
         for a in ('asciiTheme', 'hAnsiTheme', 'eastAsiaTheme', 'cstheme'):   # sinon Word garde la police du thème
             st.element.rPr.rFonts.attrib.pop(qn(f'w:{a}'), None)
+    d.styles['Heading 2'].paragraph_format.space_before = Pt(6)
+    d.styles['Title'].paragraph_format.space_after = Pt(8)
     d.core_properties.title, d.core_properties.author = titre, soc['raison_sociale']
     d.add_paragraph(titre, style='Title')
     d.add_paragraph(soc['raison_sociale'] + (f' {soc["forme"]}' if soc['forme'] else ''))
@@ -229,7 +231,9 @@ def word(code, soc):
         t = d.add_table(rows=0, cols=len(lignes[0]))
         t.style = 'Table Grid'
         for i, l in enumerate(lignes):
-            cases = t.add_row().cells
+            rang = t.add_row()
+            rang._tr.get_or_add_trPr().append(OxmlElement('w:cantSplit'))   # une signature ne se coupe pas
+            cases = rang.cells
             for c, v in zip(cases, l):
                 c.text = ''
                 r = c.paragraphs[0].add_run(str(v))
