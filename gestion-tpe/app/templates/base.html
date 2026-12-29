@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="/static/icone-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/style.css?v=12">
+<link rel="stylesheet" href="/static/style.css?v=13">
 </head>
 <body class="{{ 'app' if u else 'public' }}">
 {% if u %}
@@ -20,27 +20,33 @@
   {% set gerant = u.role == 'gerant' %}
   {% macro lien(href, icone, lib, badge=0, sous=False) -%}
     {%- set parts = href.split('?') -%}
-    {%- set actif = (chemin == parts[0] or (soc.atelier and chemin in {'/achats': ('/achats/a-commander', '/fournisseurs'), '/fabrication': ('/modeles', '/fabrication/equipe'), '/stocks': ('/stocks/ancien', '/stocks/etiquettes')}.get(href, ()))) and (parts|length == 1 or parts[1] == 'type=' ~ request.query_params.get('type', 'facture')) -%}
+    {%- set actif = (chemin == parts[0] or (chemin in {'/paie': ('/paie/personnel',), '/budget': ('/budget/saisie',), '/achats': ('/achats/a-commander', '/fournisseurs'), '/fabrication': ('/modeles', '/fabrication/equipe'), '/stocks': ('/stocks/ancien', '/stocks/etiquettes')}.get(href, ()))) and (parts|length == 1 or parts[1] == 'type=' ~ request.query_params.get('type', 'facture')) -%}
     <a href="{{ href }}" class="nav {{ 'actif' if actif }} {{ 'sous' if sous }}">{% if icone %}{{ ic(icone) }}{% endif %}<span>{{ lib }}</span>{% if badge %}<b class="badge">{{ badge }}</b>{% endif %}</a>
   {%- endmacro %}
   <nav>
     {% if gerant %}{{ lien('/tableau', 'tableau', 'Tableau de bord') }}{% endif %}
-    {{ lien('/vente', 'vente', 'Vente au comptoir') }}
+    {% if 'vendre' in u.droits %}{{ lien('/vente', 'vente', 'Vente au comptoir') }}
     <p class="groupe">Ventes</p>
     {% if gerant %}{{ lien('/documents?type=devis', 'devis', 'Devis') }}{% endif %}
     {{ lien('/documents?type=commande', 'commande', 'Commandes', nav_badges.retards if nav_badges) }}
     {{ lien('/documents?type=facture', 'facture', 'Factures', nav_badges.impayes if nav_badges) }}
-    {{ lien('/clients', 'clients', 'Clients') }}
-    <p class="groupe">Argent et stock</p>
-    {{ lien('/caisse', 'caisse', 'Caisse') }}
+    {{ lien('/clients', 'clients', 'Clients') }}{% endif %}
+    {% if 'caisse' in u.droits or 'stock' in u.droits %}<p class="groupe">{{ 'Argent et stock' if 'caisse' in u.droits and 'stock' in u.droits else 'Argent' if 'caisse' in u.droits else 'Stock' }}</p>{% endif %}
+    {% if 'caisse' in u.droits %}{{ lien('/caisse', 'caisse', 'Caisse') }}{% endif %}
     {% if gerant %}{{ lien('/comptes', 'comptes', 'Comptes') }}{% endif %}
-    {{ lien('/stocks', 'stocks', 'Stocks', nav_badges.alertes if nav_badges) }}
+    {% if 'stock' in u.droits %}{{ lien('/stocks', 'stocks', 'Stocks', nav_badges.alertes if nav_badges) }}{% endif %}
     {% if gerant %}{{ lien('/articles', 'articles', 'Articles') }}
     {{ lien('/livres', 'livres', 'Livres et TVA') }}{% endif %}
-    {% if soc.atelier %}<p class="groupe">Atelier</p>
-    {{ lien('/achats', 'achats', 'Achats', nav_badges.achats_a_valider + nav_badges.achats_retard if nav_badges) }}
-    {{ lien('/fabrication', 'fabrication', 'Fabrication', nav_badges.ordres_retard if nav_badges) }}
+    {% if soc.atelier and 'stock' in u.droits %}<p class="groupe">Atelier</p>
+    {% if 'acheter' in u.droits or 'recevoir' in u.droits %}{{ lien('/achats', 'achats', 'Achats', nav_badges.achats_a_valider + nav_badges.achats_retard if nav_badges) }}{% endif %}
+    {% if 'fabriquer' in u.droits %}{{ lien('/fabrication', 'fabrication', 'Fabrication', nav_badges.ordres_retard if nav_badges) }}{% endif %}
     {{ lien('/lieux', 'lieux', 'Lieux et dépôts') }}{% endif %}
+    {% if gerant %}<p class="groupe">Pilotage</p>
+    {{ lien('/creances', 'creances', 'Créances') }}
+    {{ lien('/budget', 'budget', 'Budget') }}
+    {{ lien('/paie', 'paie', 'Paie') }}
+    {{ lien('/immobilisations', 'biens', 'Immobilisations') }}
+    {{ lien('/organisation', 'organisation', 'Organisation') }}{% endif %}
     <p class="groupe">Contrôle</p>
     {{ lien('/demandes', 'demandes', 'À valider' if gerant else 'Mes demandes', nav_badges.demandes if nav_badges) }}
     {% if gerant %}{{ lien('/controles', 'controles', 'Contrôles du mois') }}
@@ -61,8 +67,8 @@
 <div class="page">
   <header class="barre">
     <button class="icone-btn menu-btn" id="menu-btn" aria-label="Ouvrir le menu">{{ ic('menu') }}</button>
-    <form class="recherche" action="/recherche" method="get" role="search">{{ ic('recherche', 18) }}<input name="q" value="{{ request.query_params.get('q', '') if chemin == '/recherche' }}" placeholder="Rechercher une facture, un client, un article…" aria-label="Rechercher"></form>
-    <a class="bouton" href="/vente">{{ ic('plus', 18) }}<span>Nouvelle vente</span></a>
+    <form class="recherche" action="/recherche" method="get" role="search">{{ ic('recherche', 18) }}<input name="q" value="{{ request.query_params.get('q', '') if chemin == '/recherche' }}" placeholder="{{ 'Rechercher une facture, un client, un article…' if 'vendre' in u.droits else 'Rechercher un article…' }}" aria-label="Rechercher"></form>
+    {% if 'vendre' in u.droits %}<a class="bouton" href="/vente">{{ ic('plus', 18) }}<span>Nouvelle vente</span></a>{% endif %}
     <div class="profil">
       <span class="avatar">{{ initiales(u.nom) }}</span>
       <span class="qui"><strong>{{ u.nom }}</strong><small>{{ soc.raison_sociale }}</small></span>

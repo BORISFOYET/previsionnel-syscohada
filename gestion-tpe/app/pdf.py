@@ -552,3 +552,114 @@ def etiquettes_pdf(soc, lot):
         pdf.drawString(tx, y + 16, e['code'][:22])
     pdf.save()
     return buf.getvalue()
+
+
+# ------------------------------------------------------------------ tableaux et documents longs
+def _entete_page(soc, titre):
+    """Bandeau de couleur, nom de la société et numéro de page, sur chaque page."""
+    c1, c2 = _couleur(soc['couleur1'], '#331C77'), _couleur(soc['couleur2'], '#FF2FED')
+
+    def dessiner(pdf, doc):
+        W, H = doc.pagesize
+        pdf.saveState()
+        pdf.setTitle(f'{titre} - {soc["raison_sociale"]}')
+        pdf.setFillColor(c1)
+        pdf.rect(0, H - 6, W, 6, stroke=0, fill=1)
+        pdf.setFillColor(c2)
+        pdf.rect(0, 0, W, 4, stroke=0, fill=1)
+        pdf.setFillColor(HexColor('#6B6880'))
+        pdf.setFont('Carlito', 7.5)
+        pdf.drawString(doc.leftMargin, 14, f'{soc["raison_sociale"]} · {titre}')
+        pdf.drawRightString(W - doc.rightMargin, 14, f'Page {doc.page} · {MARQUE}')
+        pdf.restoreState()
+    return dessiner
+
+
+def _styles(soc):
+    from reportlab.lib.styles import ParagraphStyle
+    c1, base = _couleur(soc['couleur1'], '#331C77'), ParagraphStyle('t', fontName='Carlito', fontSize=10, leading=14, textColor=HexColor('#1F1B2E'))
+    return {'texte': base,
+            'titre': ParagraphStyle('ti', base, fontName='Carlito-Bold', fontSize=18, leading=22, textColor=c1),
+            'sous': ParagraphStyle('s', base, fontSize=9.5, textColor=HexColor('#6B6880'), spaceAfter=10),
+            'h2': ParagraphStyle('h2', base, fontName='Carlito-Bold', fontSize=12, leading=16, textColor=c1, spaceBefore=9, spaceAfter=3, keepWithNext=1),
+            'p': ParagraphStyle('p', base, spaceAfter=5),
+            'puce': ParagraphStyle('pu', base, leftIndent=14, bulletIndent=3, spaceAfter=3),
+            'case': ParagraphStyle('c', base, fontSize=9, leading=11),
+            'case_d': ParagraphStyle('cd', base, fontSize=9, leading=11, alignment=2),
+            'tete': ParagraphStyle('te', base, fontName='Carlito-Bold', fontSize=8.5, leading=10.5, textColor=white),
+            'tete_d': ParagraphStyle('ted', base, fontName='Carlito-Bold', fontSize=8.5, leading=10.5, textColor=white, alignment=2)}
+
+
+def _propre(t):
+    return str('' if t is None else t).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+
+
+def _tableau(soc, st, colonnes, lignes, total=None, hauteur=None):
+    """colonnes : (libellé, largeur, 'g' ou 'd')."""
+    from reportlab.platypus import Paragraph, Table, TableStyle
+    c1 = _couleur(soc['couleur1'], '#331C77')
+    data = [[Paragraph(_propre(l), st['tete_d' if s == 'd' else 'tete']) for l, _, s in colonnes]]
+    for r in lignes:
+        data.append([Paragraph(_propre(v), st['case_d' if c[2] == 'd' else 'case']) for v, c in zip(r, colonnes)])
+    if total:
+        data.append([Paragraph(f'<b>{_propre(v)}</b>', st['case_d' if c[2] == 'd' else 'case']) for v, c in zip(total, colonnes)])
+    t = Table(data, colWidths=[c[1] for c in colonnes], rowHeights=[None] + [hauteur] * len(lignes) + [None] * bool(total) if hauteur else None, repeatRows=1)
+    regles = [('BACKGROUND', (0, 0), (-1, 0), c1), ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'), ('LINEBELOW', (0, 1), (-1, -1), 0.4, HexColor('#D9D4EA')),
+              ('LEFTPADDING', (0, 0), (-1, -1), 5), ('RIGHTPADDING', (0, 0), (-1, -1), 5), ('TOPPADDING', (0, 0), (-1, -1), 4), ('BOTTOMPADDING', (0, 0), (-1, -1), 5)]
+    if hauteur:
+        regles.append(('INNERGRID', (0, 1), (-1, -1), 0.4, HexColor('#D9D4EA')))
+        regles.append(('BOX', (0, 0), (-1, -1), 0.4, HexColor('#D9D4EA')))
+    if total:
+        regles.append(('BACKGROUND', (0, -1), (-1, -1), HexColor('#F3F0FA')))
+    t.setStyle(TableStyle(regles))
+    return t
+
+
+def _gras():
+    from reportlab.pdfbase.pdfmetrics import registerFontFamily
+    registerFontFamily('Carlito', normal='Carlito', bold='Carlito-Bold', italic='Carlito', boldItalic='Carlito-Bold')
+
+
+def tableau_pdf(soc, titre, sous_titre, colonnes, lignes, total=None, note='', signatures=(), hauteur=None, paysage=True):
+    """Un tableau sur autant de pages qu'il faut : état de paie, registre des immobilisations…"""
+    from reportlab.platypus import KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+    _gras()
+    buf, st = io.BytesIO(), _styles(soc)
+    doc = SimpleDocTemplate(buf, pagesize=landscape(A4) if paysage else A4, leftMargin=36, rightMargin=36, topMargin=34, bottomMargin=34)
+    corps = [Paragraph(_propre(titre), st['titre']), Paragraph(_propre(sous_titre), st['sous']), _tableau(soc, st, colonnes, lignes, total, hauteur)]
+    if note:
+        corps += [Spacer(1, 10), Paragraph(_propre(note), st['sous'])]
+    if signatures:
+        t = Table([[Paragraph(_propre(s) + '<br/>Nom, date et signature', st['case']) for s in signatures]],
+                  colWidths=[doc.width / len(signatures)] * len(signatures), rowHeights=[70])
+        t.setStyle(TableStyle([('BOX', (0, 0), (-1, -1), 0.5, HexColor('#D9D4EA')), ('INNERGRID', (0, 0), (-1, -1), 0.5, HexColor('#D9D4EA')), ('VALIGN', (0, 0), (-1, -1), 'TOP')]))
+        corps += [Spacer(1, 12), KeepTogether([t])]
+    d = _entete_page(soc, titre)
+    doc.build(corps, onFirstPage=d, onLaterPages=d)
+    return buf.getvalue()
+
+
+def texte_pdf(soc, titre, blocs):
+    """blocs : ('h', texte), ('p', texte), ('l', [puces]), ('t', entêtes, lignes), ('s', [signataires])."""
+    from reportlab.platypus import KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+    _gras()
+    buf, st = io.BytesIO(), _styles(soc)
+    doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=52, rightMargin=52, topMargin=36, bottomMargin=30)
+    corps = [Paragraph(_propre(titre), st['titre']), Paragraph(_propre(soc['raison_sociale'] + (f' {soc["forme"]}' if soc['forme'] else '')), st['sous'])]
+    for b in blocs:
+        if b[0] == 'h':
+            corps.append(Paragraph(_propre(b[1]), st['h2']))
+        elif b[0] == 'p':
+            corps.append(Paragraph(_propre(b[1]), st['p']))
+        elif b[0] == 'l':
+            corps += [Paragraph(_propre(x), st['puce'], bulletText='•') for x in b[1]]
+        elif b[0] == 't':
+            l = doc.width / len(b[1])
+            corps += [_tableau(soc, st, [(h, l, 'g') for h in b[1]], b[2]), Spacer(1, 8)]
+        elif b[0] == 's':
+            t = Table([[Paragraph(_propre(s) + '<br/>Nom, date et signature', st['case']) for s in b[1]]], colWidths=[doc.width / len(b[1])] * len(b[1]), rowHeights=[72])
+            t.setStyle(TableStyle([('BOX', (0, 0), (-1, -1), 0.5, HexColor('#D9D4EA')), ('INNERGRID', (0, 0), (-1, -1), 0.5, HexColor('#D9D4EA')), ('VALIGN', (0, 0), (-1, -1), 'TOP')]))
+            corps += [Spacer(1, 12), KeepTogether([t])]
+    d = _entete_page(soc, titre)
+    doc.build(corps, onFirstPage=d, onLaterPages=d)
+    return buf.getvalue()

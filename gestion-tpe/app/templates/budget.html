@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block titre %}Budget{% endblock %}
+{% block contenu %}
+<div class="entete-page"><div><h1>Budget</h1><p class="sous">Ce que vous aviez prévu et ce qui s'est passé. Montants en {{ soc.devise_lib }}.</p></div>
+  <form method="get"><select name="mois" class="mois-sel" aria-label="Mois" onchange="this.form.submit()">{% for v, l in mois_options %}<option value="{{ v }}" {{ 'selected' if v == mois }}>{{ l }}</option>{% endfor %}</select></form></div>
+{% if not b.existe %}
+<div class="carte pile"><div><h2>Préparez le budget {{ b.annee }}</h2><p class="sous">Partez de vos chiffres de {{ b.annee - 1 }}, ou saisissez chaque rubrique.</p></div>
+  <form method="post" action="/budget/reprendre" class="actions"><input type="hidden" name="annee" value="{{ b.annee }}"><label for="hausse" style="margin:0">Variation (%)</label><input id="hausse" name="hausse" class="court" inputmode="decimal" value="0"><button class="bouton secondaire">Partir de {{ b.annee - 1 }}</button><a class="bouton" href="/budget/saisie?annee={{ b.annee }}">Saisir le budget</a></form></div>
+{% else %}
+<div class="chiffres">
+  <div class="chiffre"><small>Ventes HT du mois</small><strong>{{ b.ca.reel|m }}</strong><small>prévu {{ b.ca.prevu|m }}</small></div>
+  <div class="chiffre"><small>Dépenses du mois</small><strong class="{{ 'neg' if b.total.reel > b.total.prevu }}">{{ b.total.reel|m }}</strong><small>prévu {{ b.total.prevu|m }}</small></div>
+  <div class="chiffre"><small>Ventes HT depuis janvier</small><strong>{{ b.ca.reel_c|m }}</strong><small>prévu {{ b.ca.prevu_c|m }}</small></div>
+  <div class="chiffre"><small>Dépenses depuis janvier</small><strong class="{{ 'neg' if b.total.reel_c > b.total.prevu_c }}">{{ b.total.reel_c|m }}</strong><small>prévu {{ b.total.prevu_c|m }}</small></div>
+</div>
+<p class="actions" style="margin-bottom:16px"><a class="bouton" href="/budget/saisie?annee={{ b.annee }}">Modifier le budget {{ b.annee }}</a></p>
+{% endif %}
+{% if b.existe or b.lignes|length > 1 or b.ca.reel_c %}
+{% for titre, s in [(nom_mois|capitalize, ''), ('De janvier à ' ~ nom_mois, '_c')] %}
+<div class="carte defile"><h2>{{ titre }}</h2><table class="tableau souple"><tr><th>Rubrique</th><th class="n">Prévu</th><th class="n">Réalisé</th><th class="n">Écart</th></tr>
+{% for l in b.lignes %}<tr><td><a href="/budget/saisie?annee={{ b.annee }}&rubrique={{ l.code }}">{{ l.nom }}</a>{% if not l.a_budget and b.existe %}<small>non prévu</small>{% endif %}</td><td class="n">{{ l['prevu' ~ s]|m }}</td><td class="n">{{ l['reel' ~ s]|m }}</td><td class="n {{ 'neg' if l['mauvais' ~ s] and b.existe }}">{{ '+' if l['ecart' ~ s] > 0 }}{{ l['ecart' ~ s]|m }}</td></tr>{% endfor %}
+<tr class="fort"><td>Total des dépenses</td><td class="n">{{ b.total['prevu' ~ s]|m }}</td><td class="n">{{ b.total['reel' ~ s]|m }}</td><td class="n {{ 'neg' if b.total['ecart' ~ s] > 0 and b.existe }}">{{ '+' if b.total['ecart' ~ s] > 0 }}{{ b.total['ecart' ~ s]|m }}</td></tr></table></div>
+{% endfor %}
+<p class="aide">Ventes : factures du mois hors TVA, avoirs déduits. Dépenses : argent réellement sorti, TVA comprise, comme dans vos livres. En rouge : moins de ventes ou plus de dépenses que prévu.</p>
+{% endif %}
+{% endblock %}

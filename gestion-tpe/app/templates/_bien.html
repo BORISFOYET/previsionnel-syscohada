@@ -1,0 +1,11 @@
+{# Champs d'un bien ; `x` contient les valeurs déjà connues #}
+<div class="grille">
+  <div><label for="nom">Bien</label><input id="nom" name="nom" value="{{ x.nom }}" placeholder="Ex. : machine à coudre industrielle" required></div>
+  <div><label for="categorie">Catégorie</label><select id="categorie" name="categorie" onchange="document.getElementById('duree').value = this.selectedOptions[0].dataset.duree">{% for k, v in CATEGORIES.items() %}<option value="{{ k }}" data-duree="{{ v[1] }}" {{ 'selected' if x.categorie == k }}>{{ v[0] }}</option>{% endfor %}</select></div>
+  <div><label for="date">Mis en service le</label><input id="date" name="date" type="date" value="{{ x.date or aujourdhui }}" max="{{ aujourdhui }}" required></div>
+  <div><label for="valeur">Valeur d'achat HT ({{ soc.devise_lib }})</label><input id="valeur" name="valeur" inputmode="numeric" value="{{ x.valeur }}" required></div>
+  <div><label for="duree">Durée d'utilisation (années)</label><input id="duree" name="duree" inputmode="numeric" value="{{ x.duree if x.duree is defined else 5 }}" required><p class="aide">Durée habituelle proposée, à confirmer avec votre comptable.</p></div>
+  <div><label for="serie">Numéro de série</label><input id="serie" name="serie" value="{{ x.serie }}"></div>
+  <div><label for="emplacement">Emplacement</label><input id="emplacement" name="emplacement" value="{{ x.emplacement }}" list="lieux-liste"><datalist id="lieux-liste">{% for l in lieux or [] %}<option value="{{ l }}">{% endfor %}</datalist></div>
+  <div><label for="responsable">Responsable</label><input id="responsable" name="responsable" value="{{ x.responsable }}"></div>
+</div>

@@ -108,7 +108,9 @@ def toutes_donnees(cx, soc):
     wb.remove(wb.active)
     tables = [('Clients', db.clients), ('Articles', db.articles), ('Documents', db.documents),
               ('Lignes', db.lignes), ('Recettes et dépenses', db.tresorerie), ('Clôtures de caisse', db.clotures),
-              ('Mouvements de stock', db.stock_mvts), ('Rapprochements', db.rapprochements), ('Demandes', db.demandes), ('Historique', db.journal)]
+              ('Mouvements de stock', db.stock_mvts), ('Rapprochements', db.rapprochements), ('Demandes', db.demandes), ('Historique', db.journal),
+              ('Relances clients', db.relances), ('Budget', db.budgets), ('Personnel', db.personnel), ('Avances sur salaire', db.avances),
+              ('Paies', db.paies), ('Immobilisations', db.immobilisations), ('Bonnes pratiques', db.pratiques)]
     if soc['atelier']:
         tables += [('Lieux', db.lieux), ('Stock par lieu', db.stock_lieux), ('Transferts', db.transferts), ('Lignes de transfert', db.transfert_lignes),
                    ('Fournisseurs', db.fournisseurs), ('Prix fournisseurs', db.prix_fournisseurs), ('Achats', db.achats),

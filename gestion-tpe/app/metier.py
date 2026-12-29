@@ -12,8 +12,8 @@ from pathlib import Path
 from sqlalchemy import and_, func, insert, select, update
 from sqlalchemy.exc import IntegrityError
 
-from .db import (achats, articles, clients, clotures, demandes, documents, journal, lieux, lignes, rapprochements, stock_lieux,
-                 stock_mvts, tresorerie, utilisateurs)
+from .db import (achats, articles, clients, clotures, demandes, documents, journal, lieux, lignes, paies, rapprochements,
+                 stock_lieux, stock_mvts, tresorerie, utilisateurs)
 
 PAYS = json.loads((Path(__file__).resolve().parent / 'data' / 'pays.json').read_text(encoding='utf-8'))['pays']
 
@@ -438,7 +438,7 @@ def controler_photo(photo):
 
 
 def mouvement(cx, sid, uid, sens, mode, categorie, libelle, montant, d=None, tva=0, document_id=None, tiers='',
-              justificatif=None, achat_id=None):
+              justificatif=None, achat_id=None, paie_id=None, avance_id=None):
     if sens not in ('recette', 'depense') or mode not in MODES_ENC:
         raise ErreurMetier('Mouvement invalide.')
     cats = CATEGORIES_RECETTES if sens == 'recette' else CATEGORIES_DEPENSES
@@ -460,7 +460,7 @@ def mouvement(cx, sid, uid, sens, mode, categorie, libelle, montant, d=None, tva
                     societe_id=sid, numero=_prochaine_piece(cx, sid), date=d, sens=sens, mode=mode, categorie=categorie,
                     libelle=(libelle or cats[categorie])[:300], montant=montant, tva=tva, document_id=document_id,
                     tiers=(tiers or '')[:200], utilisateur_id=uid,
-                    justificatif=justificatif or None, achat_id=achat_id)).inserted_primary_key[0]
+                    justificatif=justificatif or None, achat_id=achat_id, paie_id=paie_id, avance_id=avance_id)).inserted_primary_key[0]
             break
         except IntegrityError:
             continue
@@ -485,6 +485,11 @@ def annuler_mouvement(cx, sid, uid, mid):
                    .values(paye=documents.c.paye + signe * m['montant']))
     if m['achat_id']:
         cx.execute(update(achats).where(achats.c.id == m['achat_id']).values(paye=achats.c.paye - m['montant']))
+    if m['paie_id']:
+        cx.execute(update(paies).where(paies.c.id == m['paie_id']).values(paye=paies.c.paye - m['montant']))
+    if m['avance_id']:
+        from .pilotage import annuler_avance
+        annuler_avance(cx, sid, m['avance_id'])
     cx.execute(update(tresorerie).where(tresorerie.c.id == mid).values(annule=True))
     tracer(cx, sid, uid, 'mouvement_annule', f'pièce {m["numero"]} {m["montant"]}')
 
@@ -903,7 +908,7 @@ def marges_articles(cx, sid, debut, fin):
         q, ca = q - (rq or 0), (ca or 0) - (rca or 0)
         ca = round(ca or 0)
         c = round(couts.get(art_id) or 0) if art_id else 0
-        out.append({'designation': des, 'quantite': q, 'ca': ca, 'cout': c, 'marge': ca - c,
+        out.append({'article_id': art_id, 'designation': des, 'quantite': q, 'ca': ca, 'cout': c, 'marge': ca - c,
                     'taux': (ca - c) / ca if ca else 0})
     return sorted(out, key=lambda x: -x['marge'])
 
@@ -1060,8 +1065,8 @@ def complements_tableau(cx, sid, tb):
 
 
 # ---------------------------------------------------------------- page « Contrôles »
-def controles(cx, sid, debut, fin, seuil_justificatif=0):
-    """Tout ce que le gérant doit relire chaque mois : remises, cadeaux, retours, livraisons, canaux, écarts, justificatifs."""
+def remises_accordees(cx, sid, debut, fin):
+    """Lignes vendues avec remise, et ce que chacune a fait perdre (HT)."""
     fac = [documents.c.societe_id == sid, documents.c.type == 'facture', documents.c.date.between(debut, fin)]
     remises = []
     for r in cx.execute(select(documents.c.id, documents.c.numero, documents.c.date, documents.c.client_nom, documents.c.note,
@@ -1073,17 +1078,10 @@ def controles(cx, sid, debut, fin, seuil_justificatif=0):
                         .order_by(documents.c.date.desc(), documents.c.id.desc())).mappings():
         brut = arrondi(r['quantite'] * r['prix'])
         remises.append({**r, 'manque': brut - calcul_ligne(r['quantite'], r['prix'], r['remise'], 0)[0]})
-    offerts = [{**r, 'valeur': round(-r['quantite'] * (r['cout_unitaire'] or 0))} for r in cx.execute(
-        select(stock_mvts.c.date, stock_mvts.c.quantite, stock_mvts.c.cout_unitaire, stock_mvts.c.libelle, articles.c.nom,
-               utilisateurs.c.nom.label('par'))
-        .select_from(stock_mvts.join(articles, articles.c.id == stock_mvts.c.article_id)
-                     .outerjoin(utilisateurs, utilisateurs.c.id == stock_mvts.c.utilisateur_id))
-        .where(stock_mvts.c.societe_id == sid, stock_mvts.c.type == 'offert', stock_mvts.c.date.between(debut, fin))
-        .order_by(stock_mvts.c.id.desc())).mappings()]
-    retours = [dict(r) for r in cx.execute(
-        select(documents.c.id, documents.c.numero, documents.c.date, documents.c.client_nom, documents.c.total_ttc, documents.c.note)
-        .where(documents.c.societe_id == sid, documents.c.type == 'avoir', documents.c.date.between(debut, fin))
-        .order_by(documents.c.id.desc())).mappings()]
+    return remises
+
+
+def ca_par_canal(cx, sid, debut, fin):
     # canaux : factures moins avoirs, comme le chiffre d'affaires du tableau de bord
     ca = {k: 0 for k in CANAUX}
     nb = {k: 0 for k in CANAUX}
@@ -1095,7 +1093,25 @@ def controles(cx, sid, debut, fin, seuil_justificatif=0):
         k = canal if canal in CANAUX else 'boutique'
         ca[k] += int(ht or 0) * (1 if type_ == 'facture' else -1)
         nb[k] += n if type_ == 'facture' else 0
-    canaux = sorted(({'canal': CANAUX[k], 'ca': ca[k], 'nb': nb[k]} for k in CANAUX if nb[k] or ca[k]), key=lambda x: -x['ca'])
+    return sorted(({'canal': CANAUX[k], 'ca': ca[k], 'nb': nb[k]} for k in CANAUX if nb[k] or ca[k]), key=lambda x: -x['ca'])
+
+
+def controles(cx, sid, debut, fin, seuil_justificatif=0):
+    """Tout ce que le gérant doit relire chaque mois : remises, cadeaux, retours, livraisons, canaux, écarts, justificatifs."""
+    fac = [documents.c.societe_id == sid, documents.c.type == 'facture', documents.c.date.between(debut, fin)]
+    remises = remises_accordees(cx, sid, debut, fin)
+    offerts = [{**r, 'valeur': round(-r['quantite'] * (r['cout_unitaire'] or 0))} for r in cx.execute(
+        select(stock_mvts.c.date, stock_mvts.c.quantite, stock_mvts.c.cout_unitaire, stock_mvts.c.libelle, articles.c.nom,
+               utilisateurs.c.nom.label('par'))
+        .select_from(stock_mvts.join(articles, articles.c.id == stock_mvts.c.article_id)
+                     .outerjoin(utilisateurs, utilisateurs.c.id == stock_mvts.c.utilisateur_id))
+        .where(stock_mvts.c.societe_id == sid, stock_mvts.c.type == 'offert', stock_mvts.c.date.between(debut, fin))
+        .order_by(stock_mvts.c.id.desc())).mappings()]
+    retours = [dict(r) for r in cx.execute(
+        select(documents.c.id, documents.c.numero, documents.c.date, documents.c.client_nom, documents.c.total_ttc, documents.c.note)
+        .where(documents.c.societe_id == sid, documents.c.type == 'avoir', documents.c.date.between(debut, fin))
+        .order_by(documents.c.id.desc())).mappings()]
+    canaux = ca_par_canal(cx, sid, debut, fin)
     # livraisons : facturé aux clients / payé aux livreurs
     livreurs = {}
     for nom, q, prix, remise, tva in cx.execute(

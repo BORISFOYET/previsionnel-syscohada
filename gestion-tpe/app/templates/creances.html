@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block titre %}Créances{% endblock %}
+{% block contenu %}
+<h1>Créances</h1>
+<p class="sous" style="margin-bottom:16px">Ce que vos clients vous doivent, du plus en retard au plus récent. Montants en {{ soc.devise_lib }}.</p>
+<div class="chiffres">
+  <div class="chiffre"><small>Total à recevoir</small><strong>{{ c.total|m }}</strong></div>
+  <div class="chiffre"><small>En retard</small><strong class="{{ 'neg' if c.echu }}">{{ c.echu|m }}</strong></div>
+  <div class="chiffre"><small>Clients en retard</small><strong>{{ c.clients|selectattr('echu')|list|length }}</strong></div>
+</div>
+{% if c.total %}
+<div class="carte"><h2>Ancienneté des retards</h2>
+  <ul class="liste ages">{% for t in c.tranches %}<li><div><strong>{{ t.nom }}</strong><div class="barre-prog age-{{ loop.index0 }}"><i style="width:{{ (t.part * 100)|round(1) }}%"></i></div></div><span class="montant">{{ t.montant|m }}</span></li>{% endfor %}</ul>
+</div>
+<div class="carte defile"><h2>Par client</h2><table class="tableau souple">
+  <tr><th>Client</th><th class="n">Doit</th><th class="n">En retard</th><th class="ordi"></th></tr>
+  {% for x in c.clients %}<tr class="{{ 'bas' if x.retard > 60 }}"><td>{% if x.id %}<a href="/creances/{{ x.id }}">{{ x.nom }}</a>{% else %}{{ x.nom }}{% endif %}<small>{% if x.retard > 0 %}{{ x.retard }} jour{{ 's' if x.retard > 1 }} de retard{% else %}pas encore dû{% endif %}{% if x.relance %} · relancé le {{ x.relance|d }}{% endif %}</small>{% if x.promesse %}<small class="{{ 'neg' if x.promesse < aujourdhui }}">promis pour le {{ x.promesse|d }}</small>{% endif %}</td>
+    <td class="n">{{ x.total|m }}</td><td class="n {{ 'neg' if x.echu }}">{{ x.echu|m if x.echu }}</td>
+    <td class="ordi">{% if x.id %}<a class="ajout" href="/creances/{{ x.id }}">Relancer</a>{% endif %}</td></tr>{% endfor %}
+</table></div>
+{% else %}<div class="carte"><p class="vide">Personne ne vous doit d'argent. Les factures non payées apparaîtront ici, avec un message WhatsApp prêt à envoyer.</p></div>{% endif %}
+{% endblock %}

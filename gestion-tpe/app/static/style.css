@@ -370,3 +370,21 @@ main>h1+.sous{margin:-12px 0 20px}
 .texte-legal p{line-height:1.6}
 [hidden]{display:none!important}
 @media (max-width:700px){.tableau:has(input.court) :is(th,td){padding-left:6px;padding-right:6px}.tableau input.court{width:62px;padding-left:8px;padding-right:8px}}
+
+/* ---- pilotage ---- */
+.grand{font-variant-numeric:tabular-nums}
+.barre-prog.age-0 i,.repartition i.age-0{background:#ABA0DC}.barre-prog.age-1 i,.repartition i.age-1{background:#8371C4}.barre-prog.age-2 i,.repartition i.age-2{background:#5B45A3}
+.barre-prog.age-3 i,.repartition i.age-3{background:var(--violet)}.barre-prog.age-4 i,.repartition i.age-4{background:var(--erreur)}
+.sous-titre{font-size:13px;margin:14px 0 8px}
+.repartition li b.neg{color:var(--erreur)}
+.repartition li.fort{font-size:15px;border-top:1px solid var(--bord);padding-top:8px}.repartition li.fort span{color:var(--texte);font-weight:600}
+.paie-ligne{border:1px solid var(--bord);border-radius:var(--rayon);padding:12px 14px;margin:0;min-width:0}
+.paie-ligne legend{font-weight:600;padding:0 6px}.paie-ligne legend small{color:var(--gris);font-weight:400}
+.paie-ligne .net{margin:0;font-size:20px}
+.mois12{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.pratiques strong,.pratiques small{white-space:normal}.pratiques li.fait strong{color:var(--gris-2);font-weight:500}.pratiques .ajout{flex:none}
+.groupe-docs{font-size:13px;color:var(--gris);margin:18px 0 0;font-weight:600}
+.liens-docs{display:flex;gap:14px;flex:none;font-size:13px}.liste .liens-docs a{color:var(--violet);text-decoration:underline;flex:none}
+#message{resize:vertical;line-height:1.5}
+.tableau.souple a:not(.ajout){white-space:normal}select.fonction{min-width:128px;width:auto}
+@media (max-width:700px){.ordi{display:none}.tableau.souple :is(th,td){padding-left:6px;padding-right:6px}.tableau.souple td:first-child{overflow-wrap:break-word;min-width:90px}}

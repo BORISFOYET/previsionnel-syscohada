@@ -619,7 +619,7 @@ def creer_variantes(cx, sid, uid, art_id, tailles, couleurs):
             cx.execute(insert(articles).values(
                 societe_id=sid, nom=f'{m["nom"][:120]} · {suffixe}', type='produit', modele_id=art_id, taille=t, couleur=c,
                 reference='-'.join(x for x in (m['reference'][:30], t[:8].upper(), c[:8].upper()) if x) if m['reference'] else '',
-                **{k: m[k] for k in ('unite', 'prix_vente', 'prix_achat', 'tva', 'nature', 'seuil_alerte', 'seuil_max',
+                **{k: m[k] for k in ('unite', 'collection', 'prix_vente', 'prix_achat', 'tva', 'nature', 'seuil_alerte', 'seuil_max',
                                      'unite_achat', 'coef_achat', 'prix_solde', 'solde_fin')}))
             n += 1
     if not n:

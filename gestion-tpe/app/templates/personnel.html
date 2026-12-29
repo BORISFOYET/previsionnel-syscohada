@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% from '_onglets.html' import onglets_paie %}
+{% from '_icones.html' import ic %}
+{% block titre %}Personnel{% endblock %}
+{% block contenu %}
+<div class="titre-actions"><h1>{{ p.nom if p else 'Personnel' }}</h1></div>
+{{ onglets_paie(chemin) }}
+{% if p and p.actif %}<form method="post" action="/paie/personnel/{{ p.id }}/avance" class="carte pile" onsubmit="this.querySelector('button').disabled=true">
+  <div><h2>Donner une avance</h2><p class="sous">{% if p.avance > 0 %}Doit déjà {{ p.avance|m }} {{ soc.devise_lib }}. {% endif %}L'argent sort du compte choisi et sera proposé en déduction du prochain salaire.</p></div>
+  <div class="grille"><div><label for="montant">Montant</label><input id="montant" name="montant" inputmode="numeric" required></div><div><label for="mode-av">Depuis</label><select id="mode-av" name="mode">{% for k, v in MODES_ENC.items() %}<option value="{{ k }}" {{ 'selected' if k == p.mode }}>{{ v }}</option>{% endfor %}</select></div>
+  <div><label for="motif">Motif</label><input id="motif" name="motif"></div>
+  <div><label for="photo">Preuve : demande signée ou capture{% if soc.seuil_justificatif %} (obligatoire à partir de {{ soc.seuil_justificatif|m }}){% endif %}</label><input id="photo" type="file" accept="image/*"><input type="hidden" name="justificatif" id="justificatif"><div class="apercu" id="apercu-photo" hidden><img alt="Aperçu de la preuve" style="max-height:90px;border-radius:8px"></div></div></div>
+  <div class="actions"><button class="bouton" id="enregistrer">Enregistrer l'avance</button><a href="/organisation/modeles/avance.pdf" target="_blank">Imprimer une demande d'avance</a></div></form>{% endif %}
+{% if not p %}<div class="carte defile"><table class="tableau souple"><tr><th>Nom</th><th class="n">Salaire net</th><th class="n">Avance due</th><th></th></tr>
+{% for x in personnel %}<tr class="{{ 'barre' if not x.actif }}"><td><a href="/paie/personnel?id={{ x.id }}">{{ x.nom }}</a><small>{{ x.poste }}{% if not x.actif %} · parti le {{ x.date_sortie|d }}{% endif %}</small></td><td class="n">{{ x.salaire|m }}</td><td class="n">{{ x.avance|m if x.avance }}</td><td>{% if x.actif %}<a class="ajout" href="/paie/personnel?id={{ x.id }}">Avance</a>{% endif %}</td></tr>
+{% else %}<tr><td colspan="4" class="vide">Ajoutez les personnes que vous payez chaque mois, même celles qui n'utilisent pas le kit.</td></tr>{% endfor %}</table></div>{% endif %}
+<form method="post" action="/paie/personnel" class="carte pile">{% if p %}<input type="hidden" name="id" value="{{ p.id }}">{% endif %}
+  <h2>{{ 'Modifier la fiche' if p else 'Ajouter une personne' }}</h2>
+  <div class="grille"><div><label for="nom">Nom</label><input id="nom" name="nom" value="{{ p.nom if p }}" required></div><div><label for="poste">Poste</label><input id="poste" name="poste" value="{{ p.poste if p }}" placeholder="Ex. : couturière"></div>
+  <div><label for="telephone">Téléphone</label><input id="telephone" name="telephone" inputmode="tel" value="{{ p.telephone if p }}"></div><div><label for="date_entree">Entrée le</label><input id="date_entree" name="date_entree" type="date" value="{{ p.date_entree or '' if p }}"></div>
+  <div><label for="salaire">Salaire net par mois ({{ soc.devise_lib }})</label><input id="salaire" name="salaire" inputmode="numeric" value="{{ p.salaire if p }}" required></div>
+  <div><label for="mode">Payé d'habitude par</label><select id="mode" name="mode">{% for k, v in MODES.items() %}<option value="{{ k }}" {{ 'selected' if p and k == p.mode }}>{{ v }}</option>{% endfor %}</select></div></div>
+  <div class="actions"><button class="bouton {{ 'secondaire' if p }}">Enregistrer</button></div></form>
+{% if p %}<form method="post" action="/paie/personnel/{{ p.id }}/{{ 'depart' if p.actif else 'retour' }}"><button class="lien">{{ 'Cette personne ne travaille plus ici' if p.actif else 'Cette personne revient travailler' }}</button></form>{% endif %}
+{% endblock %}
+{% block scripts %}{% if p and p.actif %}{% include '_photo.html' %}{% endif %}{% endblock %}

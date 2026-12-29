@@ -35,7 +35,7 @@
   </div>
 </div>
 {% if soc.atelier %}<div class="carte defile"><h2>Fabrication</h2>
-  {% if ordres %}<table class="tableau">{% for o in ordres %}<tr class="{{ 'bas' if o.retard }}"><td><a href="/fabrication/{{ o.id }}">{{ o.numero }}</a></td><td>{{ o.quantite|q }} × {{ o.article }}<small>{{ o.artisan or 'Pas encore confié' }}{% if o.date_limite %} · pour le {{ o.date_limite|d }}{% endif %}</small></td><td>{{ {'prevu': 'Prévu', 'en_cours': 'En fabrication', 'termine': 'Terminé', 'annule': 'Annulé'}[o.statut] }}</td></tr>{% endfor %}</table>{% endif %}
+  {% if ordres %}<table class="tableau">{% for o in ordres %}<tr class="{{ 'bas' if o.retard }}"><td>{% if 'fabriquer' in u.droits %}<a href="/fabrication/{{ o.id }}">{{ o.numero }}</a>{% else %}{{ o.numero }}{% endif %}</td><td>{{ o.quantite|q }} × {{ o.article }}<small>{{ o.artisan or 'Pas encore confié' }}{% if o.date_limite %} · pour le {{ o.date_limite|d }}{% endif %}</small></td><td>{{ {'prevu': 'Prévu', 'en_cours': 'En fabrication', 'termine': 'Terminé', 'annule': 'Annulé'}[o.statut] }}</td></tr>{% endfor %}</table>{% endif %}
   {% if u.role == 'gerant' %}<div class="actions" style="margin-top:12px">{% for l in lignes if l.article_id and l.nature != 'livraison' %}<a class="ajout" href="/fabrication/nouveau?commande={{ doc.id }}&article={{ l.article_id }}&q={{ l.quantite }}">Fabriquer : {{ l.quantite|q }} × {{ l.designation }}</a>{% else %}<p class="aide">Pour lancer une fabrication, choisissez sur la commande un article du catalogue.</p>{% endfor %}</div>{% elif not ordres %}<p class="aide">Aucune fabrication lancée.</p>{% endif %}
 </div>{% endif %}
 <div class="deux">

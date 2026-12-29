@@ -5,7 +5,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, Response
 from sqlalchemy import select
 
-from . import atelier, db, metier
+from . import atelier, db, metier, pilotage
 from .main import PAYS, _catalogue, _date, _json, _notifier, aller, contexte, page, tx
 from .metier import MODES, ErreurMetier, entier
 from .pdf import bon_pdf, etiquettes_pdf, montant, qte, unites
@@ -18,7 +18,7 @@ def ouvrir(request, gerant=False):
     from .main import Redirection
     u, soc = contexte(request, gerant=gerant)
     if not soc['atelier']:
-        raise Redirection('/societe#atelier' if u['role'] == 'gerant' else '/vente')
+        raise Redirection('/societe#atelier' if u['role'] == 'gerant' else u['accueil'])
     return u, soc
 
 
@@ -149,6 +149,8 @@ async def achat_action(request: Request, aid: int, action: str):
                     raise ErreurMetier(f'Photo du reçu obligatoire à partir de {montant(seuil, soc["devise_lib"])}.')
                 a = atelier.payer_achat(cx, soc['id'], u['id'], aid, f.get('montant'), f.get('mode'), photo)
                 ok = 'Paiement du fournisseur enregistré.'
+                if any(c['id'] == aid for c in pilotage.cumul_achats(cx, soc['id'], date.today(), date.today())):
+                    ok += ' À noter : la même personne a commandé, contrôlé la livraison et payé.'
             else:
                 raise ErreurMetier('Action inconnue.')
     except ErreurMetier as e:

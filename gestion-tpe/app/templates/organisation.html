@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% from '_icones.html' import ic %}
+{% block titre %}Organisation{% endblock %}
+{% block contenu %}
+<h1>Organisation</h1>
+<p class="sous" style="margin-bottom:16px">Les habitudes qui protègent votre argent, et les documents pour les installer dans l'équipe.</p>
+<div class="carte"><div class="carte-tete"><div><h2>Bonnes pratiques : {{ p.faits }} sur {{ p.total }}</h2><p class="sous">Le kit vérifie les premières lui-même. Cochez les autres quand c'est fait.</p></div></div>
+<div class="barre-prog" style="margin-bottom:8px"><i style="width:{{ (p.faits / p.total * 100)|round }}%"></i></div>
+<ul class="liste pratiques">
+{% for x in p.auto|sort(attribute='fait') %}<li class="{{ 'fait' if x.fait }}"><span class="puce {{ 'recette' if x.fait else 'alerte-p' }}">{{ ic('demandes' if x.fait else 'alerte') }}</span><div><strong>{{ x.titre }}</strong><small>{{ x.aide }}</small></div>{% if not x.fait %}<a class="ajout" href="{{ x.lien }}">Régler</a>{% endif %}</li>{% endfor %}
+{% for x in p.main %}<li class="{{ 'fait' if x.fait }}"><span class="puce {{ 'recette' if x.fait }}">{{ ic('demandes') }}</span><div><strong>{{ x.titre }}</strong><small>{{ x.aide }}{% if x.fait %} Fait le {{ x.fait|d }}.{% endif %}</small></div><form method="post" action="/organisation/{{ x.code }}">{% if x.fait %}<button class="lien">Annuler</button>{% else %}<input type="hidden" name="fait" value="1"><button class="ajout">C'est fait</button>{% endif %}</form></li>{% endfor %}
+</ul></div>
+<div class="carte"><h2>Modèles de documents</h2><p class="sous">Déjà remplis avec le nom et les règles de {{ soc.raison_sociale }}. Ouvrez le Word pour adapter le texte, ou imprimez le PDF. Faites relire le règlement intérieur et la convention avant de les signer.</p>
+{% for g, docs in groupes.items() %}<h3 class="groupe-docs">{{ g }}</h3><ul class="liste pratiques">{% for d in docs %}<li><span class="puce">{{ ic('devis') }}</span><div><strong>{{ d.titre }}</strong><small>{{ d.aide }}</small></div><span class="liens-docs"><a href="/organisation/modeles/{{ d.code }}.docx">Word</a><a href="/organisation/modeles/{{ d.code }}.pdf" target="_blank">PDF</a></span></li>{% endfor %}</ul>{% endfor %}</div>
+{% endblock %}

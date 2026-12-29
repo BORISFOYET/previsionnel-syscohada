@@ -36,6 +36,19 @@ Pour les ateliers, revendeurs multi-lieux et créateurs. Désactivée, elle n'ap
 `articles.stock` est le stock total ; `stock_lieux` ne contient que les lieux secondaires (lieu principal = total moins les autres).
 `app/static/jsqr.js` : jsQR 1.4.0 (licence Apache 2.0), chargé seulement si le navigateur ne lit pas les QR lui-même.
 
+## Pilotage et organisation (gérant seulement)
+
+| Module | Contenu |
+|---|---|
+| Fonctions | Chaque employé est polyvalent, caissier, vendeur, magasinier, acheteur ou chef d'atelier (`app/droits.py`). Pour une fonction précise, toute page non prévue est refusée. Alerte quand une même personne commande, réceptionne et paie |
+| Créances | Retards par ancienneté, relance WhatsApp avec message prêt, promesses de paiement |
+| Budget | Prévu et réalisé par rubrique, du mois et depuis janvier |
+| Paie | Personnel, avances reprises sur le salaire, état à signer, reçu. Pas de cotisations sociales ni d'impôt sur les salaires |
+| Immobilisations | Registre des biens, amortissement linéaire au prorata, sortie d'un bien |
+| Organisation | 12 modèles en Word et PDF (procédures, fiches de poste, règlement intérieur, avance, dépôt-vente), liste de bonnes pratiques |
+
+Les prix d'achat, la valeur du stock et les salaires ne sont pas montrés aux employés.
+
 ## Licence Chariow
 
 Créer un produit **Licence** : activation requise, 1 activation maximum, validité 12 mois. Créer un second produit
@@ -72,4 +85,6 @@ TEST_PG=postgresql+psycopg://… python -m pytest -q tests  # PostgreSQL
 
 - Le kit ne remplace pas les systèmes de facturation certifiée là où ils sont obligatoires (e-MECeF au Bénin,
   FNE en Côte d'Ivoire…). La TVA affichée est une estimation à faire valider par le comptable.
+- La paie suit les paiements, elle ne remplace ni le bulletin de paie ni les déclarations. Les durées d'amortissement
+  et les modèles de documents sont à faire valider par un professionnel.
 - Avoir total uniquement (pas d'avoir partiel) ; pas de mode hors connexion pour les données.

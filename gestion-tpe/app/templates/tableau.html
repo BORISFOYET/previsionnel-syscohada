@@ -34,6 +34,13 @@
   {% if suivi.du_fournisseurs %}<a href="/achats?statut=a_payer">Dû aux fournisseurs <strong>{{ suivi.du_fournisseurs|m }} {{ soc.devise_lib }}</strong></a>{% endif %}</p></div>
 {% endif %}
 
+{% if plus.budget or plus.paie_due %}
+<div class="carte suivi"><h2>Budget et paie</h2><p class="resume">
+  {% if plus.budget %}<a href="/budget?mois={{ tb.mois }}">Ventes <strong class="{{ 'neg' if plus.budget.ca.mauvais }}">{{ plus.budget.ca.reel|m }}</strong> sur {{ plus.budget.ca.prevu|m }} prévus</a>
+  <a href="/budget?mois={{ tb.mois }}">Dépenses <strong class="{{ 'neg' if plus.budget.total.ecart > 0 }}">{{ plus.budget.total.reel|m }}</strong> sur {{ plus.budget.total.prevu|m }} prévus</a>{% endif %}
+  {% if plus.paie_due %}<a href="/paie">Salaires à payer <strong>{{ plus.paie_due|m }} {{ soc.devise_lib }}</strong></a>{% endif %}</p></div>
+{% endif %}
+
 <div class="grille-tb">
   <section class="carte c8">
     <div class="carte-tete">
@@ -102,11 +109,12 @@
     <div class="carte-tete"><div><h2>À surveiller</h2><p class="sous">Ce qui demande votre attention</p></div></div>
     <ul class="liste">
       {% if tb.demandes %}<li><span class="puce alerte-p">{{ ic('demandes') }}</span><a href="/demandes"><strong>{{ tb.demandes|length }} demande{{ 's' if tb.demandes|length > 1 }} à valider</strong><small>{{ tb.demandes[0].titre }}, {{ tb.demandes[0].par }}</small></a><span class="montant"></span></li>{% endif %}
+      {% for x in plus.cumuls[:2] %}<li><span class="puce alerte-p">{{ ic('controles') }}</span><a href="/controles?mois={{ tb.mois }}"><strong>Une seule personne a tout fait</strong><small>Achat {{ x.numero }} : commandé, contrôlé et payé par {{ x.par }}</small></a><span class="montant">{{ x.paye|m }}</span></li>{% endfor %}
       {% for r in tb.retards[:3] %}<li><span class="puce alerte-p">{{ ic('commande') }}</span><a href="/documents/{{ r.id }}"><strong>{{ r.client_nom }}</strong><small>{{ r.numero }} · <span class="neg">promise pour le {{ r.echeance|d }}</span></small></a><span class="montant">{{ r.total_ttc|m }}</span></li>{% endfor %}
       {% for e in tb.ecarts[:3] %}<li><span class="puce alerte-p">{{ ic('caisse') }}</span><div><strong>Écart de caisse</strong><small>{{ e.date|d }} · {{ e.nom }}</small></div><span class="montant {{ 'neg' if e.ecart < 0 }}">{{ e.ecart|m }}</span></li>{% endfor %}
       {% for a in tb.alertes[:3] %}<li><span class="puce alerte-p">{{ ic('stocks') }}</span><a href="/stocks"><strong>{{ a.nom }}</strong><small>Stock bas, seuil {{ a.seuil_alerte|q }}</small></a><span class="montant">{{ a.stock|q }}</span></li>{% endfor %}
       {% for i in tb.impayes[:4] %}<li><span class="puce">{{ ic('facture') }}</span><a href="/documents/{{ i.id }}"><strong>{{ i.client_nom }}</strong><small>{{ i.numero }}{% if i.echeance and i.echeance < aujourdhui %} · <span class="neg">en retard</span>{% endif %}</small></a><span class="montant">{{ i.reste|m }}</span></li>{% endfor %}
-      {% if not (tb.ecarts or tb.alertes or tb.impayes or tb.demandes or tb.retards) %}<li class="vide">Rien à signaler.</li>{% endif %}
+      {% if not (tb.ecarts or tb.alertes or tb.impayes or tb.demandes or tb.retards or plus.cumuls) %}<li class="vide">Rien à signaler.</li>{% endif %}
     </ul>
   </section>
 
@@ -133,13 +141,39 @@
   </section>
 
   <section class="carte c4">
-    <div class="carte-tete"><div><h2>Marge par article</h2><p class="sous">5 meilleures du mois</p></div></div>
-    {% set max_m = (marges|map(attribute='marge')|max) if marges else 1 %}
+    <div class="carte-tete"><div><h2>Marge par modèle</h2><p class="sous">5 meilleures du mois, toutes tailles et couleurs réunies</p></div></div>
+    {% set max_m = (plus.modeles|map(attribute='marge')|max) if plus.modeles else 1 %}
     <ul class="liste">
-      {% for a in marges[:5] %}<li><div><strong>{{ a.designation }}</strong><small>{{ a.quantite|q }} vendus · marge {{ '%.0f'|format(a.taux * 100) }} %</small>
+      {% for a in plus.modeles[:5] %}<li><div><strong>{{ a.nom }}</strong><small>{{ a.quantite|q }} vendus · marge {{ '%.0f'|format(a.taux * 100) }} %</small>
         <div class="barre-prog"><i style="width:{{ ([a.marge, 0]|max / (max_m or 1) * 100)|round(1) }}%"></i></div></div><span class="montant">{{ a.marge|m }}</span></li>
       {% else %}<li class="vide">Aucune vente ce mois-ci.</li>{% endfor %}
     </ul>
+    {% if plus.collections %}<h3 class="sous-titre">Par collection</h3>
+    <ul class="repartition">{% for c in plus.collections[:5] %}<li><span>{{ c.nom }}</span><b class="{{ 'neg' if c.marge < 0 }}">{{ c.marge|m }}</b><em>{{ '%.0f'|format(c.taux * 100) }} %</em></li>{% endfor %}</ul>{% endif %}
+  </section>
+
+  <section class="carte c4">
+    <div class="carte-tete"><div><h2>Ventes par canal</h2><p class="sous">Chiffre d'affaires HT du mois</p></div></div>
+    {% set total_c = plus.canaux|map(attribute='ca')|sum or 1 %}
+    <ul class="liste">
+      {% for x in plus.canaux %}<li><div><strong>{{ x.canal }}</strong><small>{{ x.nb }} facture{{ 's' if x.nb > 1 }} · {{ '%.0f'|format(x.ca / total_c * 100) }} %</small><div class="barre-prog"><i style="width:{{ [[x.ca / total_c * 100, 0]|max, 100]|min|round(1) }}%"></i></div></div><span class="montant">{{ x.ca|m }}</span></li>
+      {% else %}<li class="vide">Aucune vente ce mois-ci.</li>{% endfor %}
+    </ul>
+  </section>
+
+  <section class="carte c4">
+    <div class="carte-tete"><div><h2>Créances</h2><p class="sous">Ce que les clients vous doivent, à ce jour</p></div>{% if plus.creances.total %}<a class="ajout" href="/creances">Relancer</a>{% endif %}</div>
+    <div class="grand">{{ plus.creances.total|m }}</div>
+    {% if plus.creances.total %}<ul class="repartition">{% for t in plus.creances.tranches %}<li><i class="age-{{ loop.index0 }}"></i><span>{{ t.nom }}</span><b>{{ t.montant|m }}</b><em>{{ '%.0f'|format(t.part * 100) }} %</em></li>{% endfor %}</ul>
+    {% else %}<p class="vide">Tous vos clients ont payé.</p>{% endif %}
+  </section>
+
+  <section class="carte c4">
+    <div class="carte-tete"><div><h2>Remises accordées</h2><p class="sous">Du mois, par vendeur, hors TVA</p></div><a class="ajout" href="/controles?mois={{ tb.mois }}">Détail</a></div>
+    <div class="grand">{{ plus.total_remises|m }}</div>
+    {% if plus.remises %}<p class="aide">Soit {{ '%.1f'|format(plus.part_remises * 100)|replace('.', ',') }} % de vos ventes avant remise.</p>
+    <ul class="repartition">{% for v in plus.remises[:5] %}<li><span>{{ v.nom }}</span><b>{{ v.montant|m }}</b></li>{% endfor %}</ul>
+    {% else %}<p class="vide">Aucune remise ce mois-ci.</p>{% endif %}
   </section>
 </div>
 {% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block titre %}Saisir le budget {{ annee }}{% endblock %}
+{% block contenu %}
+<div class="entete-page"><div><h1>Budget {{ annee }}</h1><p class="sous"><a href="/budget">Voir le suivi</a> · {{ prevu|length }} rubrique{{ 's' if prevu|length > 1 }} remplie{{ 's' if prevu|length > 1 }}</p></div>
+  <div class="actions"><a class="ajout" href="/budget/saisie?annee={{ annee - 1 }}&rubrique={{ rubrique }}">{{ annee - 1 }}</a><a class="ajout" href="/budget/saisie?annee={{ annee + 1 }}&rubrique={{ rubrique }}">{{ annee + 1 }}</a></div></div>
+<form method="post" action="/budget/saisie" class="carte pile"><input type="hidden" name="annee" value="{{ annee }}">
+  <div class="grille"><div><label for="rubrique">Rubrique</label><select id="rubrique" name="rubrique" onchange="location='/budget/saisie?annee={{ annee }}&rubrique=' + this.value">{% for k, v in RUBRIQUES.items() %}<option value="{{ k }}" {{ 'selected' if k == rubrique }}>{{ '✓ ' if k in prevu }}{{ v }}</option>{% endfor %}</select></div>
+    <div><label for="chaque">Même montant chaque mois</label><input id="chaque" inputmode="numeric" placeholder="Ex. : 150 000"><p class="aide">Remplit les 12 mois. Corrigez ensuite les mois forts et faibles.</p></div>
+    <div><label>Total de l'année</label><p class="grand" id="total" style="margin:0">{{ valeurs|sum|m }}</p></div></div>
+  <div class="grille mois12">{% for nom in MOIS %}<div><label for="m{{ loop.index }}">{{ nom|capitalize }}</label><input id="m{{ loop.index }}" name="m" inputmode="numeric" value="{{ valeurs[loop.index0] }}"></div>{% endfor %}</div>
+  <div class="actions"><button class="bouton" name="suite" value="1">Enregistrer et passer à la suivante</button><button class="bouton secondaire">Enregistrer</button></div>
+</form>
+<form method="post" action="/budget/reprendre" class="carte pile"><div><h2>Partir de {{ annee - 1 }}</h2><p class="sous">Remplit les rubriques encore vides avec ce qui s'est passé en {{ annee - 1 }}. Ce que vous avez déjà saisi ne change pas.</p></div>
+  <div class="actions"><input type="hidden" name="annee" value="{{ annee }}"><label for="hausse" style="margin:0">Variation (%)</label><input id="hausse" name="hausse" class="court" inputmode="decimal" value="0"><button class="bouton secondaire">Remplir</button></div></form>
+{% endblock %}
+{% block scripts %}<script>
+const mois = [...document.querySelectorAll('.mois12 input')], n = v => parseInt(String(v).replace(/[^\d]/g, ''), 10) || 0;
+const total = () => document.getElementById('total').textContent = mois.reduce((s, i) => s + n(i.value), 0).toLocaleString('fr-FR');
+document.getElementById('chaque').oninput = e => { if (e.target.value.trim()) mois.forEach(i => i.value = n(e.target.value)); total(); };
+mois.forEach(i => i.oninput = total);
+</script>{% endblock %}
