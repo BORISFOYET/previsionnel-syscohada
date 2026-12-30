@@ -112,7 +112,7 @@ def test_fonctions_atelier_sans_option(base):
     assert 'Caissier' in t and '>Magasinier<' not in t
     assert 'fonction' in msg(post(c, '/equipe', nom='Paul', identifiant='paul', pin='4321', fonction='acheteur'))
     # l'option est coupée après coup : le magasinier garde une page d'accueil
-    c.post('/societe/atelier', data={'atelier': '1'})
+    c.post('/societe/atelier', data={'atelier': '1', 'reception_separee': '1'})
     m = membre(c, 'chef_atelier', 'paul')
     c.post('/societe/atelier', data={})
     r = m.get('/tableau')
@@ -148,9 +148,8 @@ def test_personne_ne_fait_tout(base):
     assert 'même personne' in msg(post(c, f'/achats/{a}/payer', montant='10000', mode='especes'))
     assert 'Une seule personne a commandé' in c.get('/controles').text and 'Une seule personne a tout fait' in c.get('/tableau').text
     assert 'ok=' in msg(post(c, '/stocks/entree', article_id=t, quantite='1', cout='100', paiement='especes'))
-    # dès qu'il y a un employé : bloqué, même pour le gérant et même si l'ancien réglage le permettait
-    with db.moteur().begin() as x:
-        x.execute(update(db.societes).values(reception_separee=False))
+    # dès qu'il y a un employé : bloqué, même pour le gérant (règle active par défaut)
+    assert tous(db.societes)[0]['reception_separee'] is True
     m, p = membre(c, 'magasinier', 'marc'), membre(c, '', 'paul')
     b, l = achat(c)
     assert 'un autre membre' in recevoir(c, b, l) and 'Contrôler la livraison' not in c.get(f'/achats/{b}').text
@@ -170,6 +169,20 @@ def test_personne_ne_fait_tout(base):
     assert 'ok=' in msg(post(c, '/stocks/entree', article_id=t, quantite='1', cout='100'))
     with cx() as x:
         assert [r['id'] for r in pilotage.cumul_achats(x, 1, AUJ, AUJ)] == [a]
+    # le gérant peut désactiver la règle, puis la réactiver ; un employé ne le peut pas
+    regle = lambda par, **k: msg(post(par, '/societe/atelier', atelier='1', **k))
+    regle(p)
+    assert tous(db.societes)[0]['reception_separee'] is True
+    assert 'ok=' in regle(c)
+    e, l = achat(c)
+    assert 'ok=' in recevoir(c, e, l)
+    assert 'même personne' in msg(post(c, f'/achats/{e}/payer', montant='10000', mode='especes'))
+    assert 'ok=' in msg(post(c, '/caisse/mouvement', sens='depense', categorie='achats_matieres', montant='500', mode='especes'))
+    assert 'ok=' in msg(post(c, '/stocks/entree', article_id=t, quantite='1', cout='100', paiement='especes'))
+    g, l = achat(c)
+    assert 'ok=' in regle(c, reception_separee='1')
+    assert 'un autre membre' in recevoir(c, g, l)
+    assert [j['detail'].split()[-1] for j in tous(db.journal) if j['action'] == 'regle_achats'] == ['désactivée', 'activée']
 
 
 def test_sans_atelier_les_achats_restent_libres(base):

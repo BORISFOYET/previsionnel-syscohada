@@ -441,7 +441,8 @@ async def societe_atelier(request: Request):
     f = await request.form()
     oui = f.get('atelier') == '1'
     with tx() as cx:
-        atelier.activer(cx, soc['id'], u['id'], oui, f.get('cout_horaire') if oui else soc['cout_horaire'] or 0)
+        atelier.activer(cx, soc['id'], u['id'], oui, f.get('reception_separee') == '1' if oui else bool(soc['reception_separee']),
+                        f.get('cout_horaire') if oui else soc['cout_horaire'] or 0)
     return aller('/societe', ok='Option Atelier enregistrée : retrouvez Achats, Fabrication et Lieux dans le menu.' if oui
                  else 'Option Atelier désactivée. Vos données sont conservées.')
 
@@ -1254,7 +1255,7 @@ def stocks(request: Request, nature: str = ''):
             .where(db.stock_mvts.c.societe_id == soc['id']).order_by(db.stock_mvts.c.id.desc()).limit(40)).mappings().all()
         lieux = atelier.liste_lieux(cx, soc['id'], actifs=False) if soc['atelier'] else []
         ailleurs = atelier.stocks_par_lieu(cx, soc['id']) if soc['atelier'] else {}
-        par_commande = soc['atelier'] and atelier.en_equipe(cx, soc['id'], u['id'])
+        par_commande = atelier.taches_separees(cx, soc, u['id'])
     valeur = round(sum(max(a['stock'], 0) * a['cump'] for a in cat))
     par_nature = {k: round(sum(max(a['stock'], 0) * a['cump'] for a in cat if a['nature'] == k)) for k in metier.NATURES}
     cat = [a for a in cat if not a['est_modele'] and (not nature or a['nature'] == nature)]

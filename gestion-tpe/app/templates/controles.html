@@ -42,7 +42,7 @@
   {% for m in c.sans_justificatif %}<tr><td>{{ m.date|d }}</td><td>{{ m.libelle }}<small>{{ m.par }}</small></td><td class="n">{{ m.montant|m }}</td></tr>
   {% else %}<tr><td colspan="3" class="vide">Rien à signaler.</td></tr>{% endfor %}</table>{% endif %}</div>
 </div>
-{% if cumuls %}<div class="carte defile"><h2>Une seule personne a commandé, contrôlé et payé</h2><p class="sous">Possible seulement quand le gérant est seul dans l'espace. Gardez la facture du fournisseur et recomptez les articles.</p><table class="tableau"><tr><th>Commande</th><th>Personne</th><th class="n">Payé</th></tr>
+{% if cumuls %}<div class="carte defile"><h2>Une seule personne a commandé, contrôlé et payé</h2><p class="sous">Possible quand le gérant est seul dans l'espace, ou quand la règle est désactivée dans <a href="/societe#atelier">Ma société</a>. Gardez la facture du fournisseur et recomptez les articles.</p><table class="tableau"><tr><th>Commande</th><th>Personne</th><th class="n">Payé</th></tr>
 {% for x in cumuls %}<tr class="bas"><td><a href="/achats/{{ x.id }}">{{ x.numero }}</a><small>{{ x.date|d }}</small></td><td>{{ x.par }}</td><td class="n">{{ x.paye|m }}</td></tr>{% endfor %}</table></div>{% endif %}
 {% if ca %}<div class="deux">
   <div class="carte defile"><h2>Livraisons des fournisseurs à revoir</h2><table class="tableau"><tr><th>Bon</th><th>Constat</th></tr>

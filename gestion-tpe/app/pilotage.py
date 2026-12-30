@@ -462,6 +462,7 @@ def bonnes_pratiques(cx, sid, soc):
     if emp:
         auto.append(('Chaque employé a une fonction précise', 'Caissier, vendeur, magasinier : chacun ne voit que son travail.', all(emp), '/equipe'))
     if soc['atelier']:
+        auto.append(('La personne qui commande ne contrôle pas la livraison', 'Deux regards sur chaque achat.', bool(soc['reception_separee']), '/societe#atelier'))
         auto.append(('Un employé peut contrôler les livraisons', 'Quand vous commandez, un magasinier ou un polyvalent doit compter ce qui arrive.',
                      any('recevoir' in droits.de({'role': 'employe', 'fonction': f}) for f in emp), '/equipe'))
     faits = dict(cx.execute(select(pratiques.c.code, pratiques.c.fait_le).where(pratiques.c.societe_id == sid)).all())
