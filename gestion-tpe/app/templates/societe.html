@@ -40,7 +40,7 @@
   <label class="case"><input type="checkbox" name="atelier" value="1" {{ 'checked' if soc.atelier }}> <span>Activer l'option Atelier</span></label>
   <div id="atelier-reglages" class="pile" {{ 'hidden' if not soc.atelier }}>
     <label class="case"><input type="checkbox" name="reception_separee" value="1" {{ 'checked' if soc.reception_separee }}> <span>Empêcher une même personne de commander, recevoir et payer un achat</span></label>
-    <p class="aide">Conseillé. Celui qui passe une commande ne peut pas contrôler la livraison, seul le gérant paie, et un achat se paie toujours depuis sa commande. Sans employé, vous pouvez tout faire vous-même. Si vous désactivez la règle, ces achats restent signalés dans Contrôles.</p>
+    <p class="aide">Conseillé. Celui qui passe une commande ne peut pas contrôler la livraison, seul le gérant paie, et un achat se paie toujours depuis sa commande. Sans employé, vous pouvez tout faire vous-même. Si vous désactivez la règle, les commandes traitées par une seule personne restent signalées dans Contrôles.</p>
     <div class="grille"><div><label for="cout_horaire">Coût d'une heure de travail ({{ soc.devise_lib }})</label><input id="cout_horaire" name="cout_horaire" inputmode="numeric" value="{{ soc.cout_horaire or 0 }}"><p class="aide">Sert au coût de revient quand vous ne payez pas à la pièce.</p></div></div>
   </div>
   <button class="bouton">Enregistrer l'option</button>
