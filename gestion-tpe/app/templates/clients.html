@@ -19,7 +19,10 @@
 <div class="carte defile"><table class="tableau">
   <tr><th>Client</th><th>Téléphone</th><th class="n">Reste dû</th><th></th></tr>
   {% for c in clients %}<tr><td>{{ c.nom }}<small>{{ c.adresse }}</small></td><td>{{ c.telephone }}</td><td class="n">{{ (dus.get(c.id) or 0)|m }}</td>
-    <td>{% if u.role == 'gerant' %}<a href="/documents/nouveau?type=facture&client={{ c.id }}">Facturer</a> · <a href="/documents/nouveau?type=devis&client={{ c.id }}">Devis</a>{% endif %}</td></tr>
+    <td>{% if u.role == 'gerant' %}<a href="/documents/nouveau?type=facture&client={{ c.id }}">Facturer</a> · <a href="/documents/nouveau?type=devis&client={{ c.id }}">Devis</a>
+      <details><summary class="lien">Modifier</summary><form method="post" action="/clients" class="pile mini"><input type="hidden" name="id" value="{{ c.id }}">
+        <input name="nom" value="{{ c.nom }}" aria-label="Nom" required><input name="telephone" value="{{ c.telephone }}" aria-label="Téléphone" placeholder="Téléphone" inputmode="tel"><input name="email" type="email" value="{{ c.email }}" aria-label="E-mail" placeholder="E-mail"><input name="adresse" value="{{ c.adresse }}" aria-label="Adresse" placeholder="Adresse"><input name="niu" value="{{ c.niu }}" aria-label="NIU / IFU" placeholder="NIU / IFU">
+        <button class="ajout">Enregistrer</button></form></details>{% endif %}</td></tr>
   {% else %}<tr><td colspan="4" class="vide">Aucun client pour l'instant.</td></tr>{% endfor %}
 </table></div>
 {% endblock %}

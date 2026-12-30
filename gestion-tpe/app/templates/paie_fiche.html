@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block titre %}Salaire de {{ x.nom }}{% endblock %}
+{% block contenu %}
+<div class="titre-actions"><h1>{{ x.nom }}</h1><a class="bouton secondaire" href="/paie/{{ x.id }}/pdf" target="_blank">Reçu à signer (PDF)</a></div>
+<p class="sous" style="margin-bottom:16px"><a href="/paie?mois={{ x.mois }}">Paie de {{ nom_mois }}</a>{% if x.poste %} · {{ x.poste }}{% endif %}{% if x.telephone %} · {{ x.telephone }}{% endif %}</p>
+<div class="carte"><ul class="repartition"><li><span>Salaire convenu</span><b>{{ x.salaire|m }}</b></li>{% if x.primes %}<li><span>Primes</span><b>+ {{ x.primes|m }}</b></li>{% endif %}{% if x.retenues %}<li><span>Retenues</span><b>− {{ x.retenues|m }}</b></li>{% endif %}{% if x.avances %}<li><span>Avance reprise</span><b>− {{ x.avances|m }}</b></li>{% endif %}<li class="fort"><span>Net à payer</span><b>{{ x.net|m }} {{ soc.devise_lib }}</b></li>{% if x.paye %}<li><span>Déjà payé</span><b>{{ x.paye|m }}</b></li>{% endif %}</ul>{% if x.note %}<p class="aide note">{{ x.note }}</p>{% endif %}{% if x.avance_restante > 0 %}<p class="aide">Avance restant à reprendre les mois suivants : {{ x.avance_restante|m }}.</p>{% endif %}</div>
+{% if x.reste %}<form method="post" action="/paie/{{ x.id }}/payer" class="carte pile" onsubmit="this.querySelector('button').disabled=true">
+  <div><h2>Payer</h2><p class="sous">La dépense entre dans la caisse ou le compte choisi, rubrique « Salaires ».</p></div>
+  <div class="grille"><div><label for="montant">Montant payé</label><input id="montant" name="montant" inputmode="numeric" value="{{ x.reste }}" required></div>
+  <div><label for="mode">Depuis</label><select id="mode" name="mode">{% for k, v in MODES_ENC.items() %}<option value="{{ k }}" {{ 'selected' if k == x.mode }}>{{ v }}</option>{% endfor %}</select></div>
+  <div><label for="reference">Référence de la transaction</label><input id="reference" name="reference" placeholder="Orange Money, MoMo ou virement"></div>
+  <div><label for="photo">Preuve : reçu signé ou capture{% if soc.seuil_justificatif and x.reste >= soc.seuil_justificatif %} (obligatoire){% endif %}</label><input id="photo" type="file" accept="image/*"><input type="hidden" name="justificatif" id="justificatif"><div class="apercu" id="apercu-photo" hidden><img alt="Aperçu de la preuve" style="max-height:90px;border-radius:8px"></div></div></div>
+  <div class="actions"><button class="bouton" id="enregistrer">Enregistrer le paiement</button></div></form>{% endif %}
+{% if x.reglements %}<div class="carte defile"><h2>Paiements</h2><table class="tableau">{% for r in x.reglements %}<tr class="{{ 'barre' if r.annule }}"><td>{{ r.date|d }}</td><td>{{ MODES_ENC[r.mode] }}<small>{{ r.libelle }}</small>{% if r.a_justificatif %} <a href="/tresorerie/{{ r.id }}/justificatif" target="_blank">Voir la preuve</a>{% endif %}</td><td class="n">{{ r.montant|m }}</td></tr>{% endfor %}</table><p class="aide">Une erreur ? Annulez le mouvement dans <a href="/livres">Livres et TVA</a> : le salaire redevient à payer.</p></div>{% endif %}
+{% endblock %}
+{% block scripts %}{% if x.reste %}{% include '_photo.html' %}{% endif %}{% endblock %}

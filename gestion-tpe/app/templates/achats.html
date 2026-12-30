@@ -2,7 +2,7 @@
 {% from '_onglets.html' import onglets_achats %}
 {% block titre %}Achats{% endblock %}
 {% block contenu %}
-<div class="titre-actions"><h1>Achats</h1><a class="bouton" href="/achats/nouveau">Nouvelle commande</a></div>
+<div class="titre-actions"><h1>Achats</h1>{% if 'acheter' in u.droits %}<a class="bouton" href="/achats/nouveau">Nouvelle commande</a>{% endif %}</div>
 {{ onglets_achats(chemin, u.role == 'gerant') }}
 <div class="filtres">{% for k, v in [('', 'Toutes'), ('a_valider', 'À valider'), ('attendus', 'Livraison attendue'), ('a_payer', 'À payer')] %}<a href="/achats?statut={{ k }}" class="{{ 'actif' if statut == k }}">{{ v }}</a>{% endfor %}</div>
 <div class="carte defile"><table class="tableau">

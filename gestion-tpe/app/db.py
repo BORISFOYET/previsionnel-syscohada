@@ -63,6 +63,7 @@ utilisateurs = Table('utilisateurs', meta, _id(), _soc(),
                      Column('identifiant', String(160), nullable=False, unique=True),
                      Column('secret', String(300), nullable=False),  # mot de passe (gérant) ou PIN (employé), haché
                      Column('role', String(10), nullable=False),     # gerant | employe
+                     Column('fonction', String(14), default=''),     # voir droits.FONCTIONS ; vide = employé polyvalent
                      Column('actif', Boolean, default=True),
                      Column('echecs', Integer, default=0),
                      Column('bloque_jusqua', DateTime))
@@ -95,6 +96,7 @@ articles = Table('articles', meta, _id(), _soc(),
                  Column('est_modele', Boolean, default=False),                 # a des variantes : ne se vend pas lui-même
                  Column('taille', String(30), default=''),
                  Column('couleur', String(40), default=''),
+                 Column('collection', String(60), default=''),                 # saison ou ligne de produits
                  Column('prix_solde', Integer, default=0),                     # HT ; 0 = pas de solde
                  Column('solde_fin', Date),
                  Column('actif', Boolean, default=True))
@@ -153,6 +155,8 @@ tresorerie = Table('tresorerie', meta, _id(), _soc(),
                    Column('recu', String(20)),                    # n° de reçu client (R-2026-0001)
                    Column('justificatif', Text),                  # photo du reçu (data URI JPEG/PNG)
                    Column('achat_id', Integer),                   # commande fournisseur réglée
+                   Column('paie_id', Integer),                    # salaire versé
+                   Column('avance_id', Integer),                  # avance sur salaire versée
                    Column('cree_le', DateTime, server_default=func.now()),
                    UniqueConstraint('societe_id', 'numero', name='uq_piece'))
 
@@ -356,6 +360,69 @@ ordre_lignes = Table('ordre_lignes', meta, _id(), _soc(),
                      Column('utilise', Float, default=0),
                      Column('chutes', Float, default=0),         # part perdue de la quantité utilisée
                      Column('cout_unitaire', Float, default=0))
+
+
+# ---------------------------------------------------------------- pilotage : budget, paie, immobilisations, relances
+budgets = Table('budgets', meta, _id(), _soc(),
+                Column('annee', Integer, nullable=False), Column('mois', Integer, nullable=False),
+                Column('rubrique', String(30), nullable=False),   # 'ca' (ventes HT) ou une rubrique de dépense
+                Column('montant', Integer, nullable=False),
+                UniqueConstraint('societe_id', 'annee', 'mois', 'rubrique', name='uq_budget'))
+
+personnel = Table('personnel', meta, _id(), _soc(),
+                  Column('nom', String(120), nullable=False),
+                  Column('poste', String(80), default=''),
+                  Column('telephone', String(60), default=''),
+                  Column('date_entree', Date), Column('date_sortie', Date),
+                  Column('salaire', Integer, nullable=False, default=0),   # net mensuel convenu
+                  Column('mode', String(14), default='especes'),           # compte utilisé d'habitude pour le payer
+                  Column('actif', Boolean, default=True), _cree())
+
+# ce que l'employé doit encore = avances versées - retenues faites dans les paies
+avances = Table('avances', meta, _id(), _soc(),
+                Column('personnel_id', Integer, ForeignKey('personnel.id'), nullable=False, index=True),
+                Column('date', Date, nullable=False),
+                Column('montant', Integer, nullable=False),
+                Column('motif', String(200), default=''),
+                Column('annulee', Boolean, default=False), _cree())
+
+paies = Table('paies', meta, _id(), _soc(),
+              Column('personnel_id', Integer, ForeignKey('personnel.id'), nullable=False, index=True),
+              Column('mois', String(7), nullable=False),          # 2026-12
+              Column('salaire', Integer, nullable=False),
+              Column('primes', Integer, default=0),
+              Column('retenues', Integer, default=0),             # absences, casse…
+              Column('avances', Integer, default=0),              # avances reprises ce mois
+              Column('net', Integer, nullable=False),
+              Column('paye', Integer, default=0),
+              Column('note', String(200), default=''), _cree(),
+              UniqueConstraint('personnel_id', 'mois', name='uq_paie'))
+
+immobilisations = Table('immobilisations', meta, _id(), _soc(),
+                        Column('numero', String(20)), Column('nom', String(200), nullable=False),
+                        Column('categorie', String(20), nullable=False),
+                        Column('date', Date, nullable=False),              # mise en service
+                        Column('valeur', Integer, nullable=False),         # HT
+                        Column('duree', Integer, nullable=False),          # années ; 0 = ne s'amortit pas (terrain)
+                        Column('emplacement', String(120), default=''),
+                        Column('responsable', String(120), default=''),
+                        Column('serie', String(80), default=''),
+                        Column('etat', String(10), default='service'),     # service | panne | sorti
+                        Column('sortie_le', Date), Column('sortie_motif', String(200), default=''),
+                        Column('tresorerie_id', Integer),                  # dépense d'investissement d'origine
+                        _cree(), UniqueConstraint('societe_id', 'numero', name='uq_immo'))
+
+relances = Table('relances', meta, _id(), _soc(),
+                 Column('client_id', Integer, ForeignKey('clients.id'), nullable=False, index=True),
+                 Column('date', Date, nullable=False), Column('montant', Integer, default=0),
+                 Column('message', String(1000), default=''),
+                 Column('promesse', Date),                         # date à laquelle le client promet de payer
+                 Column('utilisateur_id', Integer), _cree())
+
+# bonnes pratiques que le kit ne peut pas vérifier seul : le gérant les coche
+pratiques = Table('pratiques', meta, _id(), _soc(),
+                  Column('code', String(30), nullable=False), Column('fait_le', Date, nullable=False),
+                  UniqueConstraint('societe_id', 'code', name='uq_pratique'))
 
 Index('ix_doc_soc_type', documents.c.societe_id, documents.c.type, documents.c.date)
 Index('ix_treso_soc_date', tresorerie.c.societe_id, tresorerie.c.date)

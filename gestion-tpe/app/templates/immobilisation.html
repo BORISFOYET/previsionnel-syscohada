@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block titre %}{{ b.nom }}{% endblock %}
+{% block contenu %}
+<h1>{{ b.nom }} <span class="pastille {{ {'service': 'ok', 'panne': 'refuse'}.get(b.etat, '') }}">{{ ETATS[b.etat] }}</span></h1>
+<p class="sous" style="margin-bottom:16px"><a href="/immobilisations">Immobilisations</a> · {{ b.numero }} · {{ CATEGORIES[b.categorie][0] }}</p>
+{% if b.etat == 'sorti' %}<div class="info">Sorti le {{ b.sortie_le|d }} : {{ b.sortie_motif }}. Sa valeur nette était alors de {{ b.nette|m }} {{ soc.devise_lib }}.</div>{% endif %}
+<div class="chiffres"><div class="chiffre"><small>Valeur d'achat HT</small><strong>{{ b.valeur|m }}</strong></div><div class="chiffre"><small>Déjà amorti</small><strong>{{ b.cumul|m }}</strong></div><div class="chiffre"><small>Valeur nette</small><strong>{{ b.nette|m }}</strong></div></div>
+{% if plan %}<div class="carte defile"><h2>Plan d'amortissement</h2><p class="sous">Linéaire sur {{ b.duree }} an{{ 's' if b.duree > 1 }}, à partir du {{ b.date|d }}.</p><table class="tableau"><tr><th>Année</th><th class="n">Dotation</th><th class="n">Cumul</th><th class="n">Valeur nette</th></tr>{% for l in plan %}<tr class="{{ 'fort' if l.annee == aujourdhui.year }}"><td>{{ l.annee }}</td><td class="n">{{ l.dotation|m }}</td><td class="n">{{ l.cumul|m }}</td><td class="n">{{ l.nette|m }}</td></tr>{% endfor %}</table></div>{% endif %}
+{% if b.etat != 'sorti' %}
+<form method="post" action="/immobilisations" class="carte pile"><h2>Fiche du bien</h2><input type="hidden" name="id" value="{{ b.id }}">{% set x = b %}{% include '_bien.html' %}
+<label class="case"><input type="checkbox" name="etat" value="panne" {{ 'checked' if b.etat == 'panne' }}> <span>En panne</span></label><div class="actions"><button class="bouton">Enregistrer</button></div></form>
+<details class="carte"><summary class="lien">Sortir ce bien : vendu, volé ou hors d'usage</summary><form method="post" action="/immobilisations/{{ b.id }}/sortir" class="pile" style="margin-top:14px" onsubmit="return confirm('Sortir ce bien du registre ?')"><div class="grille"><div><label for="motif">Raison</label><input id="motif" name="motif" required></div><div><label for="so-date">Date</label><input id="so-date" name="date" type="date" value="{{ aujourdhui }}" max="{{ aujourdhui }}"></div><div><label for="prix">Prix de vente reçu (0 si rien)</label><input id="prix" name="prix" inputmode="numeric" value="0"></div><div><label for="mode">Reçu sur</label><select id="mode" name="mode">{% for k, v in MODES.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div></div><div class="actions"><button class="bouton secondaire">Sortir le bien</button></div></form></details>
+{% endif %}
+{% endblock %}

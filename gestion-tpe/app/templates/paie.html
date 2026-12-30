@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% from '_onglets.html' import onglets_paie %}
+{% block titre %}Paie{% endblock %}
+{% block contenu %}
+<div class="entete-page"><div><h1>Paie de {{ nom_mois }}</h1><p class="sous">Visible par le gérant seulement. Montants en {{ soc.devise_lib }}.</p></div>
+  <form method="get"><select name="mois" class="mois-sel" aria-label="Mois" onchange="this.form.submit()">{% for v, l in mois_options %}<option value="{{ v }}" {{ 'selected' if v == mois }}>{{ l }}</option>{% endfor %}</select></form></div>
+{{ onglets_paie(chemin) }}
+{% if not e.lignes %}<div class="carte"><p class="vide">Personne à payer ce mois-ci. <a href="/paie/personnel">Ajoutez votre personnel</a> avec son salaire, l'état de paie se remplit tout seul.</p></div>
+{% else %}
+<div class="chiffres"><div class="chiffre"><small>Net à payer</small><strong>{{ e.total.net|m }}</strong></div><div class="chiffre"><small>Déjà payé</small><strong>{{ e.total.paye|m }}</strong></div>
+<div class="chiffre"><small>Reste à payer</small><strong class="{{ 'neg' if e.total.reste }}">{{ e.total.reste|m if e.prets else '—' }}</strong></div>{% if e.total.avances %}<div class="chiffre"><small>Avances reprises</small><strong>{{ e.total.avances|m }}</strong></div>{% endif %}</div>
+{% if e.prets %}
+<div class="carte defile"><div class="carte-tete"><div><h2>Payer</h2><p class="sous">Payez, joignez la preuve, faites signer l'état.</p></div><a class="ajout" href="/paie/etat?mois={{ mois }}" target="_blank">État à signer (PDF)</a></div>
+<table class="tableau souple"><tr><th>Nom</th><th class="n">Net</th><th>État</th><th class="ordi"></th></tr>
+{% for l in e.lignes if l.id %}<tr><td><a href="/paie/{{ l.id }}">{{ l.nom }}</a><small>{{ l.poste }}</small></td><td class="n">{{ l.net|m }}</td><td>{% if not l.reste %}<span class="pastille ok">Payé</span>{% elif l.paye %}<span class="pastille partiel">Reste {{ l.reste|m }}</span>{% else %}<span class="pastille">À payer</span>{% endif %}</td><td class="ordi">{% if l.reste %}<a class="ajout" href="/paie/{{ l.id }}">Payer</a>{% endif %}</td></tr>{% endfor %}</table></div>
+{% endif %}
+{% set libres = e.lignes|rejectattr('paye')|list %}
+{% if libres %}<{{ 'details' if e.prets else 'div' }} class="carte">{% if e.prets %}<summary class="lien">Modifier l'état de paie, ou y ajouter une personne</summary>{% else %}<h2>1. Vérifiez l'état de paie</h2><p class="sous">Les salaires convenus et les avances à reprendre sont déjà remplis. Mettez 0 au salaire d'une personne à ne pas payer.</p>{% endif %}
+<form method="post" action="/paie" class="pile" style="margin-top:14px"><input type="hidden" name="mois" value="{{ mois }}">
+{% for l in libres %}<fieldset class="paie-ligne" data-net><legend>{{ l.nom }}{% if l.poste %} <small>{{ l.poste }}</small>{% endif %}</legend><input type="hidden" name="pid" value="{{ l.personnel_id }}">
+  <div class="grille"><div><label for="s{{ l.personnel_id }}">Salaire</label><input id="s{{ l.personnel_id }}" name="salaire_{{ l.personnel_id }}" inputmode="numeric" value="{{ l.salaire }}" data-s="1"></div>
+  <div><label for="p{{ l.personnel_id }}">Primes</label><input id="p{{ l.personnel_id }}" name="primes_{{ l.personnel_id }}" inputmode="numeric" value="{{ l.primes }}" data-s="1"></div>
+  <div><label for="r{{ l.personnel_id }}">Retenues (absences…)</label><input id="r{{ l.personnel_id }}" name="retenues_{{ l.personnel_id }}" inputmode="numeric" value="{{ l.retenues }}" data-s="-1"></div>
+  <div><label for="a{{ l.personnel_id }}">Avance reprise</label><input id="a{{ l.personnel_id }}" name="avances_{{ l.personnel_id }}" inputmode="numeric" value="{{ l.avances }}" data-s="-1" {{ 'readonly' if l.du_avance <= 0 }}>{% if l.du_avance > 0 %}<p class="aide">Doit encore {{ l.du_avance|m }}</p>{% endif %}</div>
+  <div><label for="n{{ l.personnel_id }}">Remarque</label><input id="n{{ l.personnel_id }}" name="note_{{ l.personnel_id }}" value="{{ l.note }}" placeholder="Ex. : 2 jours d'absence"></div>
+  <div><label>Net à payer</label><p class="grand net">{{ l.net|m }}</p></div></div></fieldset>{% endfor %}
+  <div class="actions"><button class="bouton">Enregistrer l'état de paie</button></div></form></{{ 'details' if e.prets else 'div' }}>{% endif %}
+{% endif %}
+<p class="aide">Le kit suit ce que vous payez et garde les preuves. Il ne calcule pas les cotisations sociales ni l'impôt sur les salaires : voyez votre comptable pour les bulletins et les déclarations.</p>
+{% endblock %}
+{% block scripts %}<script>
+const n = v => parseInt(String(v).replace(/[^\d-]/g, ''), 10) || 0;
+document.querySelectorAll('[data-net]').forEach(f => f.oninput = () => { let t = 0; f.querySelectorAll('[data-s]').forEach(i => t += n(i.value) * i.dataset.s);
+  const s = f.querySelector('.net'); s.textContent = t.toLocaleString('fr-FR'); s.classList.toggle('neg', t < 0); });
+</script>{% endblock %}

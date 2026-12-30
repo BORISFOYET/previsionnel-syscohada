@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block titre %}Relancer {{ c.nom }}{% endblock %}
+{% block contenu %}
+<h1>{{ c.nom }}</h1>
+<p class="sous" style="margin-bottom:16px"><a href="/creances">Créances</a>{% if c.telephone %} · {{ c.telephone }}{% endif %}</p>
+<div class="chiffres"><div class="chiffre"><small>Doit en tout</small><strong>{{ c.total|m }}</strong></div><div class="chiffre"><small>En retard</small><strong class="{{ 'neg' if c.echu }}">{{ c.echu|m }}</strong></div>
+{% if c.promesse %}<div class="chiffre"><small>Promis pour le</small><strong class="{{ 'neg' if c.promesse < aujourdhui }}">{{ c.promesse|d }}</strong></div>{% endif %}</div>
+<div class="carte defile"><h2>Factures à payer</h2><table class="tableau"><tr><th>Facture</th><th>À payer pour le</th><th class="n">Reste</th></tr>
+{% for f in c.factures %}<tr class="{{ 'bas' if f.retard > 60 }}"><td><a href="/documents/{{ f.id }}">{{ f.numero }}</a><small>du {{ f.date|d }}</small></td><td>{{ f.due|d }}{% if f.retard > 0 %}<small class="neg">{{ f.retard }} jour{{ 's' if f.retard > 1 }} de retard</small>{% endif %}</td><td class="n">{{ f.reste|m }}</td></tr>{% endfor %}</table></div>
+<div class="deux">
+<form method="post" action="/creances/{{ c.id }}/relancer" target="_blank" rel="noopener" class="carte pile">
+  <div><h2>Relancer sur WhatsApp</h2><p class="sous">{% if numero %}Le message s'ouvre dans la conversation du +{{ numero }}. Vous l'envoyez vous-même.{% else %}Ce client n'a pas de numéro : WhatsApp vous demandera à qui l'envoyer. Ajoutez son téléphone dans <a href="/clients">Clients</a> pour gagner du temps.{% endif %}</p></div>
+  <div><label for="message">Message, modifiable</label><textarea id="message" name="message" rows="9" maxlength="1000" required>{{ message }}</textarea></div>
+  <div class="actions"><button class="bouton">Ouvrir WhatsApp</button></div>
+</form>
+<form method="post" action="/creances/{{ c.id }}/promesse" class="carte pile">
+  <div><h2>Le client a promis une date</h2><p class="sous">Elle s'affiche en rouge dans la liste si elle est dépassée.</p></div>
+  <div><label for="promesse">Promet de payer le</label><input id="promesse" name="promesse" type="date" min="{{ aujourdhui }}" required></div>
+  <div><label for="note">Remarque</label><input id="note" name="note" placeholder="Ex. : en deux fois"></div>
+  <div class="actions"><button class="bouton secondaire">Noter la promesse</button></div>
+</form>
+</div>
+{% if histo %}<div class="carte defile"><h2>Relances passées</h2><table class="tableau"><tr><th>Date</th><th>Message</th><th class="n">Dû ce jour-là</th></tr>
+{% for r in histo %}<tr><td>{{ r.date|d }}<small>{{ r.par }}</small></td><td>{% if r.promesse %}Promesse pour le {{ r.promesse|d }}{% if r.message %}<small>{{ r.message }}</small>{% endif %}{% else %}WhatsApp<small>{{ r.message|truncate(110) }}</small>{% endif %}</td><td class="n">{{ r.montant|m }}</td></tr>{% endfor %}</table></div>{% endif %}
+{% endblock %}

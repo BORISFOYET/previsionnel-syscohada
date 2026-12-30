@@ -2,10 +2,10 @@
 {% block titre %}Équipe{% endblock %}
 {% block contenu %}
 <h1>Équipe</h1>
-<p class="sous">Les employés se connectent avec leur identifiant et un code PIN. Ils peuvent vendre, prendre des commandes, encaisser et clôturer la caisse, mais ne peuvent ni modifier les prix, ni annuler une vente, ni toucher au stock. Le plafond de remise et les seuils de dépense se règlent dans <a href="/societe#regles">Ma société</a>.</p>
-<div class="carte"><table class="tableau">
-  <tr><th>Nom</th><th>Identifiant</th><th>Rôle</th><th>État</th><th></th></tr>
-  {% for m in membres %}<tr><td>{{ m.nom }}</td><td>{{ m.identifiant }}</td><td>{{ 'Gérant' if m.role == 'gerant' else 'Employé' }}</td><td>{{ 'Actif' if m.actif else 'Désactivé' }}</td>
+<p class="sous">Chaque employé se connecte avec son identifiant et un code PIN, et ne voit que ce que sa fonction demande. Aucun ne peut modifier les prix, annuler une vente ou voir la paie et le budget. Le plafond de remise et les seuils de dépense se règlent dans <a href="/societe#regles">Ma société</a>.</p>
+<div class="carte defile"><table class="tableau souple">
+  <tr><th>Nom</th><th>Fonction</th><th class="ordi">État</th><th></th></tr>
+  {% for m in membres %}<tr><td>{{ m.nom }}<small>{{ m.identifiant }}</small></td><td>{% if m.role == 'gerant' %}Gérant{% else %}<form method="post" action="/equipe/{{ m.id }}/fonction"><select class="fonction" name="fonction" aria-label="Fonction de {{ m.nom }}" onchange="this.form.submit()">{% if (m.fonction or '') not in fonctions %}<option value="" selected disabled>{{ libelle_fonction(m) }}</option>{% endif %}{% for k, v in fonctions.items() %}<option value="{{ k }}" {{ 'selected' if k == (m.fonction or '') }}>{{ v[0] }}</option>{% endfor %}</select><noscript><button class="lien">Changer</button></noscript></form>{% endif %}</td><td class="ordi">{{ 'Actif' if m.actif else 'Désactivé' }}</td>
     <td>{% if m.role == 'employe' %}<form method="post" action="/equipe/{{ m.id }}/actif"><button class="lien">{{ 'Désactiver' if m.actif else 'Réactiver' }}</button></form>{% endif %}</td></tr>{% endfor %}
 </table></div>
 <form method="post" action="/equipe" class="carte pile">
@@ -14,9 +14,12 @@
     <div><label for="nom">Nom</label><input id="nom" name="nom" required></div>
     <div><label for="identifiant">Identifiant</label><input id="identifiant" name="identifiant" required autocapitalize="none" placeholder="ex. awa.boutique"></div>
     <div><label for="pin">Code PIN (4 à 8 chiffres)</label><input id="pin" name="pin" inputmode="numeric" pattern="[0-9]{4,8}" required></div>
+    <div><label for="fonction">Fonction</label><select id="fonction" name="fonction">{% for k, v in fonctions.items() %}<option value="{{ k }}">{{ v[0] }}</option>{% endfor %}</select></div>
   </div>
   <button class="bouton">Ajouter</button>
 </form>
+<div class="carte"><h2>Qui peut faire quoi</h2><ul class="liste">{% for v in fonctions.values() %}<li><div><strong>{{ v[0] }}</strong><small>{{ v[1] }}</small></div></li>{% endfor %}</ul>
+<p class="aide">{% if soc.atelier %}Pour vos achats, donnez la commande et le contrôle de la livraison à deux personnes différentes, et gardez le paiement.{% else %}Les fonctions magasinier, acheteur et chef d'atelier apparaissent avec l'option Atelier, dans <a href="/societe#atelier">Ma société</a>.{% endif %}</p></div>
 <form method="post" action="/motdepasse" class="carte pile">
   <h2>Changer mon mot de passe</h2>
   <div class="grille">

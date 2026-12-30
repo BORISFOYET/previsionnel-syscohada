@@ -13,7 +13,7 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy import case, func, insert, select, update
 from sqlalchemy.exc import IntegrityError
 
-from . import atelier, auth, db, exports, licences, metier, notifs
+from . import atelier, auth, db, droits, exports, licences, metier, notifs, pilotage
 from .metier import (CANAUX, CATEGORIES_DEPENSES, CATEGORIES_RECETTES, MODES, MODES_ENC, PAYS, PERSO, STATUTS_COMMANDE,
                      ErreurMetier, entier)
 from .pdf import document_pdf, montant, recu_pdf, unites
@@ -78,15 +78,18 @@ def contexte(request, gerant=False):
         soc = cx.execute(select(db.societes).where(db.societes.c.id == s['s'])).mappings().first()
     if not u or not u['actif'] or not soc:
         raise Redirection('/deconnexion')
+    u, soc = dict(u), dict(soc)
+    u.update(droits=droits.de(u), accueil=droits.accueil(u, soc))
     if gerant and u['role'] != 'gerant':
-        raise Redirection('/vente?erreur=' + quote('Réservé au gérant.'))
-    soc = dict(soc)
+        raise Redirection(u['accueil'] + '?erreur=' + quote('Réservé au gérant.'))
+    if not droits.autorise(u, request.method, request.url.path):
+        raise Redirection(u['accueil'] + '?erreur=' + quote(f'Votre fonction ({droits.libelle(u)}) ne donne pas accès à cette page.'))
     soc['expire'] = soc['expire_le'] < date.today()
     soc['jours_restants'] = (soc['expire_le'] - date.today()).days
     soc['devise_lib'] = PAYS.get(soc['pays'], {}).get('devise_libelle', soc['devise'])
     if soc['expire'] and request.method == 'POST' and request.url.path not in LIBRE:
         raise Redirection('/renouveler?erreur=' + quote('Abonnement expiré : votre espace est en lecture seule.'))
-    return dict(u), soc
+    return u, soc
 
 
 def _json(x):
@@ -220,7 +223,8 @@ def accueil(request: Request):
 
 
 def _ouvrir_session(u):
-    r = RedirectResponse('/tableau' if u['role'] == 'gerant' else '/vente', 303)
+    # /tableau renvoie un employé vers sa première page utile
+    r = RedirectResponse('/vente' if u['role'] != 'gerant' and 'vendre' in droits.de(u) else '/tableau', 303)
     r.set_cookie(auth.COOKIE, auth.jeton(u['id'], u['societe_id']), httponly=True, samesite='lax',
                  secure=os.environ.get('HTTPS', '1') == '1', max_age=auth.DUREE)
     return r
@@ -437,7 +441,12 @@ def equipe(request: Request):
     with db.moteur().connect() as cx:
         membres = cx.execute(select(db.utilisateurs).where(db.utilisateurs.c.societe_id == soc['id'])
                              .order_by(db.utilisateurs.c.role.desc(), db.utilisateurs.c.nom)).mappings().all()
-    return page(request, 'equipe.html', u, soc, membres=membres, max_employes=int(os.environ.get('MAX_EMPLOYES', 2)))
+    return page(request, 'equipe.html', u, soc, membres=membres, max_employes=int(os.environ.get('MAX_EMPLOYES', 2)),
+                fonctions=_fonctions(soc), libelle_fonction=droits.libelle)
+
+
+def _fonctions(soc):
+    return {k: v for k, v in droits.FONCTIONS.items() if soc['atelier'] or k not in droits.RESERVEES_ATELIER}
 
 
 @app.post('/equipe')
@@ -447,6 +456,9 @@ async def equipe_ajout(request: Request):
     nom, ident, pin = (f.get('nom') or '').strip(), (f.get('identifiant') or '').strip().lower(), f.get('pin') or ''
     if not nom or len(ident) < 3:
         return aller('/equipe', erreur='Nom et identifiant (3 caractères minimum) obligatoires.')
+    fonction = f.get('fonction') or ''
+    if fonction not in _fonctions(soc):
+        return aller('/equipe', erreur='Choisissez une fonction de la liste.')
     if not (pin.isdigit() and 4 <= len(pin) <= 8):
         return aller('/equipe', erreur='Le code PIN doit contenir 4 à 8 chiffres.')
     with tx() as cx:
@@ -458,8 +470,8 @@ async def equipe_ajout(request: Request):
         if cx.execute(select(db.utilisateurs.c.id).where(db.utilisateurs.c.identifiant == ident)).first():
             return aller('/equipe', erreur='Cet identifiant est déjà pris.')
         cx.execute(insert(db.utilisateurs).values(societe_id=soc['id'], nom=nom[:120], identifiant=ident[:160],
-                                                  secret=auth.hacher(pin), role='employe'))
-        metier.tracer(cx, soc['id'], u['id'], 'employe_ajoute', nom)
+                                                  secret=auth.hacher(pin), role='employe', fonction=fonction))
+        metier.tracer(cx, soc['id'], u['id'], 'employe_ajoute', f'{nom} · {droits.FONCTIONS[fonction][0]}')
     return aller('/equipe', ok=f'{nom} peut se connecter avec l’identifiant « {ident} » et son code PIN.')
 
 
@@ -476,6 +488,22 @@ async def equipe_actif(request: Request, mid: int):
     return aller('/equipe', ok='Modification enregistrée.')
 
 
+@app.post('/equipe/{mid}/fonction')
+async def equipe_fonction(request: Request, mid: int):
+    u, soc = contexte(request, gerant=True)
+    fonction = (await request.form()).get('fonction') or ''
+    if fonction not in _fonctions(soc):
+        return aller('/equipe', erreur='Choisissez une fonction de la liste.')
+    with tx() as cx:
+        m = cx.execute(select(db.utilisateurs).where(db.utilisateurs.c.id == mid, db.utilisateurs.c.societe_id == soc['id'],
+                                                     db.utilisateurs.c.role == 'employe')).mappings().first()
+        if not m:
+            return aller('/equipe', erreur='Employé introuvable.')
+        cx.execute(update(db.utilisateurs).where(db.utilisateurs.c.id == mid).values(fonction=fonction))
+        metier.tracer(cx, soc['id'], u['id'], 'employe_fonction', f'{m["nom"]} : {droits.FONCTIONS[fonction][0]}')
+    return aller('/equipe', ok=f'{m["nom"]} : {droits.FONCTIONS[fonction][0].lower()}. Le changement s’applique tout de suite.')
+
+
 @app.post('/motdepasse')
 async def mot_de_passe(request: Request):
     u, soc = contexte(request)
@@ -483,14 +511,14 @@ async def mot_de_passe(request: Request):
     with tx() as cx:
         stocke = cx.execute(select(db.utilisateurs.c.secret).where(db.utilisateurs.c.id == u['id'])).scalar()
         if not auth.verifier(f.get('actuel') or '', stocke):
-            return aller('/equipe' if u['role'] == 'gerant' else '/vente', erreur='Mot de passe actuel incorrect.')
+            return aller('/equipe' if u['role'] == 'gerant' else u['accueil'], erreur='Mot de passe actuel incorrect.')
         nouveau = f.get('nouveau') or ''
         if (u['role'] == 'gerant' and len(nouveau) < 8) or (u['role'] == 'employe' and not (nouveau.isdigit() and 4 <= len(nouveau) <= 8)):
-            return aller('/equipe' if u['role'] == 'gerant' else '/vente',
+            return aller('/equipe' if u['role'] == 'gerant' else u['accueil'],
                          erreur='Nouveau secret trop court (8 caractères pour le gérant, PIN de 4 à 8 chiffres).')
         cx.execute(update(db.utilisateurs).where(db.utilisateurs.c.id == u['id']).values(secret=auth.hacher(nouveau)))
         metier.tracer(cx, soc['id'], u['id'], 'secret_modifie')
-    return aller('/equipe' if u['role'] == 'gerant' else '/vente', ok='Mot de passe modifié.')
+    return aller('/equipe' if u['role'] == 'gerant' else u['accueil'], ok='Mot de passe modifié.')
 
 
 # ------------------------------------------------------------------ clients et articles
@@ -548,6 +576,8 @@ async def articles_enreg(request: Request):
     vals = dict(nom=nom[:200], reference=(f.get('reference') or '')[:60], unite=(f.get('unite') or 'unité')[:30],
                 type='service' if f.get('type') == 'service' else 'produit', prix_vente=max(entier(f.get('prix_vente')), 0),
                 tva=min(max(tva, 0), 1), seuil_alerte=max(metier._nombre(f.get('seuil_alerte')), 0))
+    if 'collection' in f:
+        vals['collection'] = f['collection'].strip()[:60]
     aid = entier(f.get('id'))
     if soc['atelier'] and 'nature' in f:
         unite_achat, coef = (f.get('unite_achat') or '').strip()[:30], metier._nombre(f.get('coef_achat'), 1)
@@ -912,6 +942,9 @@ def caisse(request: Request, jour: str = ''):
     j = _date(jour, date.today())
     with db.moteur().connect() as cx:
         mvts = metier.livre(cx, soc['id'], None, j, j)
+        if u['role'] != 'gerant':   # un employé ne voit pas qui est payé
+            mvts = [{**m, 'libelle': 'Salaires', 'a_justificatif': False} if m['categorie'] == 'salaires' and m['utilisateur_id'] != u['id'] else m
+                    for m in mvts]
         s = metier.soldes(cx, soc['id'])
         theorique = metier.soldes(cx, soc['id'], j)['especes']
         cl = cx.execute(select(db.clotures, db.utilisateurs.c.nom).select_from(
@@ -1153,7 +1186,8 @@ def controles(request: Request, mois: str = ''):
     with db.moteur().connect() as cx:
         c = metier.controles(cx, soc['id'], debut, fin, soc['seuil_justificatif'] or 0)
         ca = atelier.controles(cx, soc['id'], debut, fin) if soc['atelier'] else None
-    return page(request, 'controles.html', u, soc, c=c, ca=ca, mois=mois, mois_options=metier.options_mois(mois))
+        cumuls = pilotage.cumul_achats(cx, soc['id'], debut, fin)
+    return page(request, 'controles.html', u, soc, c=c, ca=ca, cumuls=cumuls, mois=mois, mois_options=metier.options_mois(mois))
 
 
 # ------------------------------------------------------------------ stocks
@@ -1243,14 +1277,15 @@ async def inventaire(request: Request):
 def tableau(request: Request, mois: str = ''):
     u, soc = contexte(request)
     if u['role'] != 'gerant':
-        return RedirectResponse('/vente', 303)
+        # garde le message éventuel (?ok=, ?erreur=)
+        return RedirectResponse(u['accueil'] + (f'?{request.url.query}' if request.url.query else ''), 303)
     mois = _mois(mois)
     with db.moteur().connect() as cx:
         tb = metier.complements_tableau(cx, soc['id'], metier.tableau_de_bord(cx, soc['id'], mois))
-        marges = metier.marges_articles(cx, soc['id'], tb['debut'], tb['fin'])[:10]
+        plus = pilotage.complements(cx, soc['id'], tb)
         suivi = atelier.synthese(cx, soc['id']) if soc['atelier'] else None
         vide = not cx.execute(select(db.articles.c.id).where(db.articles.c.societe_id == soc['id'])).first()
-    return page(request, 'tableau.html', u, soc, tb=tb, marges=marges, suivi=suivi, vide=vide, mois_options=metier.options_mois(mois))
+    return page(request, 'tableau.html', u, soc, tb=tb, plus=plus, suivi=suivi, vide=vide, mois_options=metier.options_mois(mois))
 
 
 # ------------------------------------------------------------------ notifications
@@ -1351,13 +1386,14 @@ def recherche(request: Request, q: str = ''):
     if len(q) >= 2:
         motif = f'%{q.lower()}%'
         with db.moteur().connect() as cx:
-            res['documents'] = cx.execute(select(db.documents).where(
-                db.documents.c.societe_id == soc['id'],
-                func.lower(func.coalesce(db.documents.c.numero, '')).like(motif) | func.lower(db.documents.c.client_nom).like(motif))
-                .order_by(db.documents.c.date.desc()).limit(20)).mappings().all()
-            res['clients'] = cx.execute(select(db.clients).where(
-                db.clients.c.societe_id == soc['id'], db.clients.c.actif.is_(True),
-                func.lower(db.clients.c.nom).like(motif) | db.clients.c.telephone.like(motif)).limit(20)).mappings().all()
+            if 'vendre' in u['droits']:
+                res['documents'] = cx.execute(select(db.documents).where(
+                    db.documents.c.societe_id == soc['id'],
+                    func.lower(func.coalesce(db.documents.c.numero, '')).like(motif) | func.lower(db.documents.c.client_nom).like(motif))
+                    .order_by(db.documents.c.date.desc()).limit(20)).mappings().all()
+                res['clients'] = cx.execute(select(db.clients).where(
+                    db.clients.c.societe_id == soc['id'], db.clients.c.actif.is_(True),
+                    func.lower(db.clients.c.nom).like(motif) | db.clients.c.telephone.like(motif)).limit(20)).mappings().all()
             res['articles'] = cx.execute(select(db.articles).where(
                 db.articles.c.societe_id == soc['id'], db.articles.c.actif.is_(True),
                 func.lower(db.articles.c.nom).like(motif) | func.lower(db.articles.c.reference).like(motif)).limit(20)).mappings().all()
@@ -1368,3 +1404,8 @@ def recherche(request: Request, q: str = ''):
 from .atelier_web import routes as _routes_atelier  # noqa: E402  (a besoin des fonctions ci-dessus)
 
 app.include_router(_routes_atelier)
+
+# ------------------------------------------------------------------ pilotage : créances, budget, paie, immobilisations, organisation
+from .pilotage_web import routes as _routes_pilotage  # noqa: E402
+
+app.include_router(_routes_pilotage)

@@ -11,6 +11,7 @@
       <div><label for="nom">Nom</label><input id="nom" name="nom" required></div>
       <div><label for="type">Type</label><select id="type" name="type"><option value="produit">Produit (suivi en stock)</option><option value="service">Service</option></select></div>
       <div><label for="reference">Référence</label><input id="reference" name="reference"></div>
+      <div><label for="collection">Collection ou gamme</label><input id="collection" name="collection" list="collections" placeholder="Facultatif"><datalist id="collections">{% for c in articles|map(attribute='collection')|select|unique %}<option value="{{ c }}">{% endfor %}</datalist></div>
       <div><label for="unite">Unité</label><input id="unite" name="unite" value="unité"></div>
       <div><label for="prix_vente">Prix de vente HT ({{ soc.devise_lib }})</label><input id="prix_vente" name="prix_vente" inputmode="numeric" required>{% if soc.atelier %}<p class="aide">0 pour une matière ou un emballage.</p>{% endif %}</div>
       <div><label for="tva">TVA (%)</label><input id="tva" name="tva" inputmode="decimal" value="{{ (tva_pays * 100)|q if soc.assujetti_tva else 0 }}"></div>
@@ -25,14 +26,14 @@
 </details>
 {% endif %}
 <div class="carte defile"><table class="tableau">
-  <tr><th>Article</th><th class="n">Prix HT</th><th class="n">TVA</th><th class="n">Stock</th><th class="n">Coût moyen</th>{% if u.role == 'gerant' %}<th></th>{% endif %}</tr>
+  <tr><th>Article</th><th class="n">Prix HT</th><th class="n">TVA</th><th class="n">Stock</th>{% if u.role == 'gerant' %}<th class="n">Coût moyen</th><th></th>{% endif %}</tr>
   {% for a in articles if not (soc.atelier and a.modele_id) %}<tr class="{{ 'bas' if a.type == 'produit' and not a.est_modele and a.stock <= a.seuil_alerte }}">
     <td>{{ a.nom }}<small>{{ (a.reference ~ ' · ') if a.reference }}{{ 'Service' if a.type == 'service' else a.unite }}{% if soc.atelier and a.type == 'produit' %} · {{ NATURES[a.nature] }}{% endif %}</small></td>
     <td class="n">{{ a.prix_vente|m }}</td><td class="n">{{ a.tva|pct }}</td>
-    <td class="n">{% if a.est_modele and soc.atelier %}{% set vs = articles|selectattr('modele_id', 'equalto', a.id)|list %}{{ vs|sum(attribute='stock')|q }}<small>{{ vs|length }} variantes</small>{% else %}{{ a.stock|q if a.type == 'produit' else '—' }}{% endif %}</td><td class="n">{{ a.cump|m if a.type == 'produit' and not a.est_modele else '—' }}</td>
+    <td class="n">{% if a.est_modele and soc.atelier %}{% set vs = articles|selectattr('modele_id', 'equalto', a.id)|list %}{{ vs|sum(attribute='stock')|q }}<small>{{ vs|length }} variantes</small>{% else %}{{ a.stock|q if a.type == 'produit' else '—' }}{% endif %}</td>{% if u.role == 'gerant' %}<td class="n">{{ a.cump|m if a.type == 'produit' and not a.est_modele else '—' }}</td>{% endif %}
     {% if u.role == 'gerant' and soc.atelier %}<td><a href="/articles/{{ a.id }}">Ouvrir</a></td>{% elif u.role == 'gerant' %}<td><details><summary class="lien">Modifier</summary>
       <form method="post" action="/articles" class="pile mini"><input type="hidden" name="id" value="{{ a.id }}"><input type="hidden" name="type" value="{{ a.type }}">
-        <input name="nom" value="{{ a.nom }}" aria-label="Nom"><input name="reference" value="{{ a.reference }}" aria-label="Référence" placeholder="Référence">
+        <input name="nom" value="{{ a.nom }}" aria-label="Nom"><input name="reference" value="{{ a.reference }}" aria-label="Référence" placeholder="Référence"><input name="collection" value="{{ a.collection or '' }}" aria-label="Collection ou gamme" placeholder="Collection ou gamme">
         <input name="unite" value="{{ a.unite }}" aria-label="Unité"><input name="prix_vente" value="{{ a.prix_vente }}" aria-label="Prix HT">
         <input name="tva" value="{{ (a.tva * 100)|q }}" aria-label="TVA %"><input name="seuil_alerte" value="{{ a.seuil_alerte|q }}" aria-label="Seuil d'alerte">
         <button class="ajout">Enregistrer</button></form>
