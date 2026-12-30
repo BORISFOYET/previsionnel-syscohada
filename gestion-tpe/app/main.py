@@ -45,7 +45,7 @@ tpl.env.filters['court'] = _court
 tpl.env.filters['pct'] = lambda v: f'{(v or 0) * 100:g} %'.replace('.', ',')
 tpl.env.filters['reste'] = metier.reste_du
 tpl.env.globals.update(MODES=MODES, MODES_ENC=MODES_ENC, PERSO=PERSO, CANAUX=CANAUX, STATUTS_COMMANDE=STATUTS_COMMANDE, NATURES=metier.NATURES, TYPES_MVT=metier.TYPES_MVT,
-                       code_article=atelier.code_article, prix_courant=metier.prix_courant, NOM=NOM, BOUTIQUE=BOUTIQUE, arrondi=metier.arrondi)
+                       code_article=atelier.code_article, prix_courant=metier.prix_courant, NOM=NOM, BOUTIQUE=BOUTIQUE, OFFRES=licences.NOMS, lien_achat=licences.lien, max_offre=licences.max_employes, arrondi=metier.arrondi)
 
 
 class Redirection(Exception):
@@ -79,6 +79,12 @@ def contexte(request, gerant=False):
     if not u or not u['actif'] or not soc:
         raise Redirection('/deconnexion')
     u, soc = dict(u), dict(soc)
+    soc['offre_du_jour'] = licences.offre_active(soc)
+    soc['max_employes'] = licences.max_employes(soc['offre_du_jour'])
+    if u['role'] == 'employe':
+        with db.moteur().connect() as cx:
+            if u['id'] not in _employes_admis(cx, soc):
+                raise Redirection('/deconnexion?motif=offre')
     u.update(droits=droits.de(u), accueil=droits.accueil(u, soc))
     if gerant and u['role'] != 'gerant':
         raise Redirection(u['accueil'] + '?erreur=' + quote('Réservé au gérant.'))
@@ -90,6 +96,19 @@ def contexte(request, gerant=False):
     if soc['expire'] and request.method == 'POST' and request.url.path not in LIBRE:
         raise Redirection('/renouveler?erreur=' + quote('Abonnement expiré : votre espace est en lecture seule.'))
     return u, soc
+
+
+def _employes_admis(cx, soc):
+    """Employés actifs couverts par l'offre, du plus ancien au plus récent."""
+    return cx.execute(select(db.utilisateurs.c.id).where(
+        db.utilisateurs.c.societe_id == soc['id'], db.utilisateurs.c.role == 'employe', db.utilisateurs.c.actif.is_(True))
+        .order_by(db.utilisateurs.c.id).limit(soc['max_employes'])).scalars().all()
+
+
+def _place_libre(cx, soc):
+    nb = cx.execute(select(func.count()).where(db.utilisateurs.c.societe_id == soc['id'], db.utilisateurs.c.role == 'employe',
+                                               db.utilisateurs.c.actif.is_(True))).scalar()
+    return nb < soc['max_employes']
 
 
 def _json(x):
@@ -254,8 +273,9 @@ async def connexion(request: Request):
 
 
 @app.get('/deconnexion')
-def deconnexion():
-    r = RedirectResponse('/', 303)
+def deconnexion(motif: str = ''):
+    r = aller('/', erreur='Votre accès est suspendu : l’offre de votre entreprise couvre moins d’employés. Parlez-en à votre gérant.'
+              if motif == 'offre' else '')
     r.delete_cookie(auth.COOKIE)
     return r
 
@@ -287,6 +307,9 @@ async def activer(request: Request):
         return refus('Les deux mots de passe ne sont pas identiques.')
     try:
         info = licences.verifier_neuve(f.get('cle'))
+        if info['nature'] != 'kit':
+            raise licences.ErreurLicence('Cette clé sert à un espace déjà créé. Connectez-vous avec votre compte de gérant, '
+                                         'puis saisissez-la dans « Renouveler ». Elle n’a pas été utilisée.')
     except licences.ErreurLicence as e:
         return refus(str(e))
     with db.moteur().connect() as cx:
@@ -302,7 +325,7 @@ async def activer(request: Request):
     try:
         with tx() as cx:
             sid = cx.execute(insert(db.societes).values(
-                licence=info['cle'], raison_sociale=raison[:200], pays=pays, devise=p['devise'],
+                licence=info['cle'], raison_sociale=raison[:200], pays=pays, devise=p['devise'], offre=info['offre'],
                 forme=f.get('forme', '') if f.get('forme') in FORMES else '',
                 telephone=(f.get('telephone') or '')[:60], expire_le=licences.echeance(info['expire']))
             ).inserted_primary_key[0]
@@ -320,7 +343,7 @@ async def activer(request: Request):
 @app.get('/renouveler', response_class=HTMLResponse)
 def renouveler_form(request: Request):
     u, soc = contexte(request, gerant=True)
-    return page(request, 'renouveler.html', u, soc)
+    return page(request, 'renouveler.html', u, soc, confirmer=request.query_params.get('confirmer') == '1')
 
 
 @app.post('/renouveler')
@@ -333,17 +356,28 @@ async def renouveler(request: Request):
             if cx.execute(select(db.societes.c.id).where(db.societes.c.licence == info['cle'])).first() or \
                     cx.execute(select(db.renouvellements.c.id).where(db.renouvellements.c.licence == info['cle'])).first():
                 raise licences.ErreurLicence('Cette clé a déjà été utilisée.')
+        valeurs = licences.prolonger(soc, info, confirme=f.get('confirme') == '1')
         licences.activer(info['cle'], f'gestion-renouvellement:{soc["id"]}')
+    except licences.AConfirmer as e:
+        return aller('/renouveler?confirmer=1', erreur=str(e))
     except licences.ErreurLicence as e:
         return aller('/renouveler', erreur=str(e))
-    depart = max(soc['expire_le'], date.today())
-    nouvelle = licences.echeance(None, depart)
+    nouvelle = valeurs.get('expire_le', soc['expire_le'])
+    offre = valeurs['offre']
+    if info['nature'] == 'passage':
+        bilan = f'Offre Équipe activée : jusqu’à {licences.max_employes("equipe")} employés.'
+    else:
+        bilan = f'Abonnement prolongé jusqu’au {nouvelle:%d/%m/%Y}.'
+        if valeurs['offre_suivante']:
+            bilan += f' Offre {licences.NOMS[valeurs["offre_suivante"]]} à partir du {valeurs["offre_suivante_le"]:%d/%m/%Y}.'
+        elif offre != soc['offre_du_jour']:
+            bilan += f' Offre {licences.NOMS[offre]} : jusqu’à {licences.max_employes(offre)} employés.'
     with tx() as cx:
         cx.execute(insert(db.renouvellements).values(societe_id=soc['id'], licence=info['cle'],
                                                      ancienne_echeance=soc['expire_le'], nouvelle_echeance=nouvelle))
-        cx.execute(update(db.societes).where(db.societes.c.id == soc['id']).values(expire_le=nouvelle))
-        metier.tracer(cx, soc['id'], u['id'], 'renouvellement', f'jusqu’au {nouvelle:%d/%m/%Y}')
-    return aller('/tableau', ok=f'Abonnement prolongé jusqu’au {nouvelle:%d/%m/%Y}.')
+        cx.execute(update(db.societes).where(db.societes.c.id == soc['id']).values(**valeurs))
+        metier.tracer(cx, soc['id'], u['id'], 'renouvellement', bilan)
+    return aller('/equipe' if info['nature'] == 'passage' else '/tableau', ok=bilan)
 
 
 # ------------------------------------------------------------------ société et équipe
@@ -435,13 +469,18 @@ async def societe_supprimer(request: Request):
     return r
 
 
+PLEIN = 'Nombre maximum d’employés atteint pour votre offre.'
+
+
 @app.get('/equipe', response_class=HTMLResponse)
 def equipe(request: Request):
     u, soc = contexte(request, gerant=True)
     with db.moteur().connect() as cx:
         membres = cx.execute(select(db.utilisateurs).where(db.utilisateurs.c.societe_id == soc['id'])
                              .order_by(db.utilisateurs.c.role.desc(), db.utilisateurs.c.nom)).mappings().all()
-    return page(request, 'equipe.html', u, soc, membres=membres, max_employes=int(os.environ.get('MAX_EMPLOYES', 2)),
+        admis = _employes_admis(cx, soc)
+    actifs = sum(m['role'] == 'employe' and m['actif'] for m in membres)
+    return page(request, 'equipe.html', u, soc, membres=membres, admis=admis, actifs=actifs,
                 fonctions=_fonctions(soc), libelle_fonction=droits.libelle)
 
 
@@ -462,11 +501,8 @@ async def equipe_ajout(request: Request):
     if not (pin.isdigit() and 4 <= len(pin) <= 8):
         return aller('/equipe', erreur='Le code PIN doit contenir 4 à 8 chiffres.')
     with tx() as cx:
-        nb = cx.execute(select(func.count()).where(db.utilisateurs.c.societe_id == soc['id'],
-                                                   db.utilisateurs.c.role == 'employe',
-                                                   db.utilisateurs.c.actif.is_(True))).scalar()
-        if nb >= int(os.environ.get('MAX_EMPLOYES', 2)):
-            return aller('/equipe', erreur='Nombre maximum d’employés atteint pour votre licence.')
+        if not _place_libre(cx, soc):
+            return aller('/equipe', erreur=PLEIN)
         if cx.execute(select(db.utilisateurs.c.id).where(db.utilisateurs.c.identifiant == ident)).first():
             return aller('/equipe', erreur='Cet identifiant est déjà pris.')
         cx.execute(insert(db.utilisateurs).values(societe_id=soc['id'], nom=nom[:120], identifiant=ident[:160],
@@ -483,6 +519,8 @@ async def equipe_actif(request: Request, mid: int):
                                                      db.utilisateurs.c.role == 'employe')).mappings().first()
         if not m:
             return aller('/equipe', erreur='Employé introuvable.')
+        if not m['actif'] and not _place_libre(cx, soc):
+            return aller('/equipe', erreur=PLEIN)
         cx.execute(update(db.utilisateurs).where(db.utilisateurs.c.id == mid).values(actif=not m['actif']))
         metier.tracer(cx, soc['id'], u['id'], 'employe_' + ('desactive' if m['actif'] else 'reactive'), m['nom'])
     return aller('/equipe', ok='Modification enregistrée.')

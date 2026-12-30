@@ -46,7 +46,7 @@
 </form>
 <div class="carte">
   <h2>Abonnement et données</h2>
-  <p>Abonnement valable jusqu'au <strong>{{ soc.expire_le|d }}</strong>. <a href="/renouveler">Renouveler</a></p>
+  <p>Offre <strong>{{ OFFRES[soc.offre_du_jour] }}</strong> (jusqu'à {{ soc.max_employes }} employés), valable jusqu'au <strong>{{ soc.expire_le|d }}</strong>. <a href="/renouveler">Renouveler ou changer d'offre</a></p>
   <p><a class="ajout" href="/export/tout">Télécharger toutes mes données (Excel)</a></p>
 </div>
 <details class="carte">

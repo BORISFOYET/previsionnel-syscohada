@@ -7,7 +7,7 @@ Produit indépendant du prévisionnel (même dépôt pour l'instant, dossier `ge
 
 | Module | Contenu |
 |---|---|
-| Accès | Activation de la clé Chariow (verrouillée sur la société), compte gérant (mot de passe), jusqu'à 2 employés (code PIN), blocage 15 min après 5 essais ratés |
+| Accès | Activation de la clé Chariow (verrouillée sur la société), compte gérant (mot de passe), jusqu'à 2 employés avec l'offre Standard et 10 avec l'offre Équipe (code PIN), blocage 15 min après 5 essais ratés |
 | Ma société | Raison sociale, forme, pays (devise et TVA), RCCM, NIU/IFU, régime, logo, 2 couleurs, mentions de bas de facture |
 | Clients, articles | Fichier clients avec reste dû, catalogue produits/services, TVA par article, stock d'ouverture |
 | Vente au comptoir | Panier tactile : crée la facture validée, sort le stock, encaisse (espèces, Mobile Money, banque). Prix imposés par le catalogue pour les employés |
@@ -55,6 +55,22 @@ Créer un produit **Licence** : activation requise, 1 activation maximum, validi
 Licence identique pour le **renouvellement**. À la création de l'espace, la clé est activée avec l'identifiant
 `gestion:<RAISON SOCIALE>` ; un renouvellement avec `gestion-renouvellement:<n° d'espace>`.
 
+### Offres
+
+Le produit Chariow de la clé donne l'offre (`app/licences.py`). Une clé d'un autre produit de la boutique est refusée.
+
+| Produit Chariow | Variable | Effet |
+|---|---|---|
+| Kit 1 an | `PRODUIT_KIT` (défaut `prd_zi4o2op2`) | Ouvre un espace, offre Standard |
+| Renouvellement | `PRODUIT_RENOUVELLEMENT` (défaut `prd_qfzj5afs`) | + 1 an, offre Standard |
+| Kit Équipe 1 an | `PRODUIT_EQUIPE` | Ouvre un espace, offre Équipe |
+| Renouvellement Équipe | `PRODUIT_EQUIPE_RENOUVELLEMENT` | + 1 an, offre Équipe (tout de suite à moins de 60 jours de l'échéance, sinon à l'échéance) |
+| Passage à Équipe | `PRODUIT_EQUIPE_PASSAGE` | Offre Équipe jusqu'à l'échéance, un an au plus |
+
+Tant qu'une variable est vide, le produit n'est pas proposé. Un renouvellement Standard fait revenir à Standard à
+l'échéance, après confirmation. Au-delà de la limite, les employés les plus récents sont suspendus.
+En démonstration : `DEMO-EQUIPE-…`, `DEMO-RENOUV-…`, `DEMO-EQUIPE-RENOUV-…`, `DEMO-PASSAGE-…`.
+
 ## Mise en ligne (Vercel + Supabase)
 
 1. **Base de données** : créer un projet Supabase (formule gratuite), puis copier l'URL de connexion
@@ -69,7 +85,9 @@ Licence identique pour le **renouvellement**. À la création de l'espace, la cl
 | `SECRET_KEY` | longue chaîne aléatoire (ne jamais la changer ensuite, sinon tout le monde est déconnecté) |
 | `CHARIOW_API_KEY` | clé API Chariow (sans elle et avec `MODE_DEMO=1`, les clés `DEMO-…` sont acceptées) |
 | `URL_BOUTIQUE` | lien de la page Chariow du kit |
-| `MAX_EMPLOYES` | 2 par défaut |
+| `MAX_EMPLOYES` | employés de l'offre Standard, 2 par défaut |
+| `MAX_EMPLOYES_EQUIPE` | employés de l'offre Équipe, 10 par défaut |
+| `PRODUIT_…` | identifiants Chariow des offres, voir ci-dessus |
 | `MODE_DEMO` | `1` uniquement pour tester |
 
 ## Lancer en local et tester

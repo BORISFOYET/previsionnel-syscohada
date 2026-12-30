@@ -388,3 +388,4 @@ main>h1+.sous{margin:-12px 0 20px}
 #message{resize:vertical;line-height:1.5}
 .tableau.souple a:not(.ajout){white-space:normal}select.fonction{min-width:128px;width:auto}
 @media (max-width:700px){.ordi{display:none}.tableau.souple :is(th,td){padding-left:6px;padding-right:6px}.tableau.souple td:first-child{overflow-wrap:break-word;min-width:90px}}
+.achat .ajout{width:auto;flex:none}.achat li>div{flex:1}
