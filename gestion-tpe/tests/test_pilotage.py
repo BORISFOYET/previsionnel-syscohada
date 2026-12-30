@@ -132,9 +132,8 @@ def test_couts_et_salaires_caches_aux_employes(base):
     assert 'Mireille' not in e.get('/recherche?q=mireille').text
 
 
-def test_alerte_une_seule_personne(base):
+def test_personne_ne_fait_tout(base):
     c = ouvrir()
-    c.post('/societe/atelier', data={'atelier': '1'})      # réception par l'acheteur permise
     f, t = fournisseur(c), matiere(c, 'Wax')
     c.post('/caisse/mouvement', data={'sens': 'recette', 'categorie': 'apport', 'montant': '900000', 'mode': 'especes'})
     def achat(par):
@@ -142,18 +141,43 @@ def test_alerte_une_seule_personne(base):
         if par is not c:
             c.post(f'/achats/{aid}/valider')
         return aid, un(select(db.achat_lignes.c.id).where(db.achat_lignes.c.achat_id == aid))
+    recevoir = lambda par, a, l: msg(post(par, f'/achats/{a}/recevoir', **{f'ok_{l}': '10', 'version': '0'}))
+    # gérant sans employé : possible, et signalé
     a, l = achat(c)
-    c.post(f'/achats/{a}/recevoir', data={f'ok_{l}': '10', 'version': '0'})
-    assert 'Une seule personne' not in c.get('/controles').text
+    recevoir(c, a, l)
     assert 'même personne' in msg(post(c, f'/achats/{a}/payer', montant='10000', mode='especes'))
     assert 'Une seule personne a commandé' in c.get('/controles').text and 'Une seule personne a tout fait' in c.get('/tableau').text
-    # à trois, plus d'alerte
-    b, l = achat(membre(c, 'acheteur', 'ali'))
-    m = membre(c, 'magasinier', 'marc')
-    m.post(f'/achats/{b}/recevoir', data={f'ok_{l}': '10', 'version': '0'})
+    assert 'ok=' in msg(post(c, '/stocks/entree', article_id=t, quantite='1', cout='100', paiement='especes'))
+    # dès qu'il y a un employé : bloqué, même pour le gérant et même si l'ancien réglage le permettait
+    with db.moteur().begin() as x:
+        x.execute(update(db.societes).values(reception_separee=False))
+    m, p = membre(c, 'magasinier', 'marc'), membre(c, '', 'paul')
+    b, l = achat(c)
+    assert 'un autre membre' in recevoir(c, b, l) and 'Contrôler la livraison' not in c.get(f'/achats/{b}').text
+    assert 'Rien à payer' in msg(post(c, f'/achats/{b}/payer', montant='10000', mode='especes'))
+    assert 'ok=' in recevoir(m, b, l)
     assert 'même personne' not in msg(post(c, f'/achats/{b}/payer', montant='10000', mode='especes'))
+    d, l = achat(p)
+    assert 'un autre membre' in recevoir(p, d, l)
+    assert 'gérant' in msg(post(p, f'/achats/{d}/payer', montant='10000', mode='especes')).lower()
+    # ni par la caisse, ni par l'entrée en stock
+    n = len(tous(db.tresorerie))
+    for par in (c, p):
+        for cat in ('achats_matieres', 'achats_marchandises'):
+            assert 'depuis sa commande' in msg(post(par, '/caisse/mouvement', sens='depense', categorie=cat, montant='500', mode='especes'))
+    assert 'depuis sa commande' in msg(post(c, '/stocks/entree', article_id=t, quantite='1', cout='100', paiement='especes'))
+    assert len(tous(db.tresorerie)) == n and 'id="paiement"' not in c.get('/stocks').text
+    assert 'ok=' in msg(post(c, '/stocks/entree', article_id=t, quantite='1', cout='100'))
     with cx() as x:
         assert [r['id'] for r in pilotage.cumul_achats(x, 1, AUJ, AUJ)] == [a]
+
+
+def test_sans_atelier_les_achats_restent_libres(base):
+    c = espace()
+    membre(c, '', 'paul')
+    s = article(c, 'Savon', 1000, stock=5, cout=600)
+    assert 'ok=' in msg(post(c, '/caisse/mouvement', sens='depense', categorie='achats_marchandises', montant='500', mode='especes'))
+    assert 'ok=' in msg(post(c, '/stocks/entree', article_id=s, quantite='1', cout='100', paiement='especes'))
 
 
 # ------------------------------------------------------------------ créances

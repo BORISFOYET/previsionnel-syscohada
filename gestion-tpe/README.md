@@ -40,7 +40,7 @@ Pour les ateliers, revendeurs multi-lieux et créateurs. Désactivée, elle n'ap
 
 | Module | Contenu |
 |---|---|
-| Fonctions | Chaque employé est polyvalent, caissier, vendeur, magasinier, acheteur ou chef d'atelier (`app/droits.py`). Pour une fonction précise, toute page non prévue est refusée. Alerte quand une même personne commande, réceptionne et paie |
+| Fonctions | Chaque employé est polyvalent, caissier, vendeur, magasinier, acheteur ou chef d'atelier (`app/droits.py`). Pour une fonction précise, toute page non prévue est refusée. Une même personne ne peut pas commander, réceptionner et payer, sauf un gérant sans employé (signalé dans Contrôles) |
 | Créances | Retards par ancienneté, relance WhatsApp avec message prêt, promesses de paiement |
 | Budget | Prévu et réalisé par rubrique, du mois et depuis janvier |
 | Paie | Personnel, avances reprises sur le salaire, état à signer, reçu. Pas de cotisations sociales ni d'impôt sur les salaires |

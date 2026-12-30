@@ -441,8 +441,7 @@ async def societe_atelier(request: Request):
     f = await request.form()
     oui = f.get('atelier') == '1'
     with tx() as cx:
-        atelier.activer(cx, soc['id'], u['id'], oui, f.get('reception_separee') == '1' if oui else bool(soc['reception_separee']),
-                        f.get('cout_horaire') if oui else soc['cout_horaire'] or 0)
+        atelier.activer(cx, soc['id'], u['id'], oui, f.get('cout_horaire') if oui else soc['cout_horaire'] or 0)
     return aller('/societe', ok='Option Atelier enregistrée : retrouvez Achats, Fabrication et Lieux dans le menu.' if oui
                  else 'Option Atelier désactivée. Vos données sont conservées.')
 
@@ -1006,6 +1005,9 @@ async def caisse_mouvement(request: Request):
     try:
         if cat in metier.RUBRIQUES_INTERNES:
             raise ErreurMetier('Choisissez une rubrique.')
+        if sens == 'depense' and cat in ('achats_matieres', 'achats_marchandises'):
+            with db.moteur().connect() as cx:
+                atelier.exiger_commande(cx, soc, u['id'])
         if u['role'] != 'gerant' and f.get('mode') == PERSO:
             raise ErreurMetier('Réservé au gérant.')
         photo = metier.controler_photo(f.get('justificatif')) if sens == 'depense' else None
@@ -1252,11 +1254,12 @@ def stocks(request: Request, nature: str = ''):
             .where(db.stock_mvts.c.societe_id == soc['id']).order_by(db.stock_mvts.c.id.desc()).limit(40)).mappings().all()
         lieux = atelier.liste_lieux(cx, soc['id'], actifs=False) if soc['atelier'] else []
         ailleurs = atelier.stocks_par_lieu(cx, soc['id']) if soc['atelier'] else {}
+        par_commande = soc['atelier'] and atelier.en_equipe(cx, soc['id'], u['id'])
     valeur = round(sum(max(a['stock'], 0) * a['cump'] for a in cat))
     par_nature = {k: round(sum(max(a['stock'], 0) * a['cump'] for a in cat if a['nature'] == k)) for k in metier.NATURES}
     cat = [a for a in cat if not a['est_modele'] and (not nature or a['nature'] == nature)]
     return page(request, 'stocks.html', u, soc, articles=cat, mvts=mvts, lieux={l['id']: l for l in lieux}, ailleurs=ailleurs,
-                nature=nature, par_nature=par_nature, valeur=valeur)
+                nature=nature, par_nature=par_nature, valeur=valeur, par_commande=par_commande)
 
 
 @app.post('/stocks/entree')
@@ -1265,6 +1268,8 @@ async def stocks_entree(request: Request):
     f = await request.form()
     try:
         with tx() as cx:
+            if f.get('paiement') in MODES:
+                atelier.exiger_commande(cx, soc, u['id'])
             metier.entree_stock(cx, soc['id'], u['id'], entier(f.get('article_id')), f.get('quantite'), f.get('cout'),
                                 (f.get('fournisseur') or '').strip(), f.get('paiement') or None)
     except ErreurMetier as e:

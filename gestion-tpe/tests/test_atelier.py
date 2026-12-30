@@ -20,7 +20,7 @@ def post(c, url, **d):
 
 def ouvrir(**kw):
     c = espace(**kw)
-    c.post('/societe/atelier', data={'atelier': '1', 'reception_separee': '1', 'cout_horaire': '1200'})
+    c.post('/societe/atelier', data={'atelier': '1', 'cout_horaire': '1200'})
     return c
 
 
@@ -60,11 +60,11 @@ def test_option_invisible_sans_activation(base):
         assert msg(c.get(p, follow_redirects=False)).startswith('/societe'), p
     t = c.get('/tableau').text
     assert '/fabrication' not in t and 'Scanner' not in c.get('/vente').text and 'Nature du stock' not in c.get('/articles').text
-    c.post('/societe/atelier', data={'atelier': '1', 'reception_separee': '1'})
+    c.post('/societe/atelier', data={'atelier': '1'})
     assert '/fabrication' in c.get('/tableau').text and [l['nom'] for l in tous(db.lieux)] == ['Magasin', 'Défectueux']
     c.post('/societe/atelier', data={})
     c.post('/societe/atelier', data={'atelier': '1'})
-    assert len(tous(db.lieux)) == 2 and tous(db.societes)[0]['reception_separee'] is False
+    assert len(tous(db.lieux)) == 2
 
 
 def test_lieux_et_transferts(base):
