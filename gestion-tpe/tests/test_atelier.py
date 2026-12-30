@@ -63,8 +63,8 @@ def test_option_invisible_sans_activation(base):
     c.post('/societe/atelier', data={'atelier': '1', 'reception_separee': '1'})
     assert '/fabrication' in c.get('/tableau').text and [l['nom'] for l in tous(db.lieux)] == ['Magasin', 'Défectueux']
     c.post('/societe/atelier', data={})
-    c.post('/societe/atelier', data={'atelier': '1'})
-    assert len(tous(db.lieux)) == 2 and tous(db.societes)[0]['reception_separee'] is False
+    c.post('/societe/atelier', data={'atelier': '1', 'reception_separee': '1'})
+    assert len(tous(db.lieux)) == 2
 
 
 def test_lieux_et_transferts(base):
@@ -367,7 +367,7 @@ def test_base_du_lot_1_mise_a_jour(base):
     s, x = tous(db.societes)[0], tous(db.articles)[0]
     assert not s['atelier'] and s['reception_separee'] and x['nature'] == 'marchandise' and x['coef_achat'] == 1 and x['stock'] == 40
     c.post('/vente', data={'art': [a], 'q': ['1'], 'mode': 'especes'})
-    c.post('/societe/atelier', data={'atelier': '1'})
+    c.post('/societe/atelier', data={'atelier': '1', 'reception_separee': '1'})
     assert total(a) == 39 and stock(a) == 39
     for p in ['/tableau', '/vente', '/stocks', '/articles', f'/articles/{a}', '/lieux', '/controles']:
         assert c.get(p).status_code == 200, p

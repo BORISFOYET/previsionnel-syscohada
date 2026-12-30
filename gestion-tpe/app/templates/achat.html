@@ -27,7 +27,7 @@
   <div><label for="note">Remarque (défaut, retard…)</label><input id="note" name="note"></div>
   <div class="actions"><button class="bouton">Enregistrer la réception</button></div>
 </form>
-{% else %}<div class="info">Vous avez passé cette commande : un autre membre de l'équipe doit contrôler la livraison.{% if gerant %} Cette règle se change dans <a href="/societe#atelier">Ma société</a>.{% endif %}</div>{% endif %}
+{% else %}<div class="info">Vous avez passé cette commande : un autre membre de l'équipe doit contrôler la livraison.{% if gerant %} Il lui faut la fonction Magasinier ou Polyvalent, dans <a href="/equipe">Équipe</a>. Vous pouvez aussi désactiver cette règle dans <a href="/societe#atelier">Ma société</a>.{% endif %}</div>{% endif %}
 {% endif %}
 {% if gerant and a.reste > 0 %}
 <form method="post" action="/achats/{{ a.id }}/payer" class="carte pile">

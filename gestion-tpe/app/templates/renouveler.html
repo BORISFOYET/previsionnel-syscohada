@@ -1,13 +1,19 @@
 {% extends 'base.html' %}
 {% block titre %}Renouveler{% endblock %}
 {% block contenu %}
-<div class="connexion">
-  <h1>Renouveler mon abonnement</h1>
-  <p class="sous">Échéance actuelle : <strong>{{ soc.expire_le|d }}</strong>. Une nouvelle clé prolonge l'accès d'un an à partir de cette date. Vos données sont conservées.</p>
+<div class="connexion large pile">
+  <h1>Mon abonnement</h1>
+  <p class="sous">Offre <strong>{{ OFFRES[soc.offre_du_jour] }}</strong>, jusqu'à {{ soc.max_employes }} employés. Échéance : <strong>{{ soc.expire_le|d }}</strong>.{% if soc.offre_suivante and soc.offre_suivante_le > aujourdhui %} Offre {{ OFFRES[soc.offre_suivante] }} à partir du {{ soc.offre_suivante_le|d }}.{% endif %}</p>
   <form method="post" action="/renouveler" class="carte pile">
     <div><label for="cle">Nouvelle clé de licence</label><input id="cle" name="cle" required autocomplete="off"></div>
-    <button class="bouton">Prolonger d'un an</button>
-    <p class="aide">{% if request.state.android %}Pas encore de clé ? Achetez un renouvellement sur notre site web.{% else %}<a href="{{ BOUTIQUE }}">Acheter un renouvellement</a>{% endif %} · <a href="/export/tout">Télécharger toutes mes données</a></p>
+    {% if confirmer %}<label class="case"><input type="checkbox" name="confirme" value="1" required> <span>Passer à l'offre Standard {% if soc.expire %}maintenant{% else %}à partir du {{ soc.expire_le|d }}{% endif %}. Seuls {{ max_offre('standard') }} employés garderont leur accès.</span></label>{% endif %}
+    <button class="bouton">Utiliser cette clé</button>
+    <p class="aide">Une clé de renouvellement ajoute un an après l'échéance actuelle. Vos données sont conservées. <a href="/export/tout">Télécharger toutes mes données</a></p>
   </form>
+  {% if request.state.android %}<p class="aide">Pas encore de clé ? Les offres sont sur notre site web.</p>{% else %}
+  <div class="carte"><h2>Acheter une clé</h2><ul class="liste pratiques achat">
+    {% if soc.offre_du_jour == 'standard' and not soc.expire and lien_achat('passage', 'equipe') %}<li><div><strong>Passer à l'offre Équipe maintenant</strong><small>Jusqu'à {{ max_offre('equipe') }} employés, tout de suite. Votre échéance ne change pas.</small></div><a class="ajout" href="{{ lien_achat('passage', 'equipe') }}">Voir</a></li>{% endif %}
+    {% for o in OFFRES %}{% if lien_achat('renouvellement', o) %}<li><div><strong>Renouveler un an, offre {{ OFFRES[o] }}</strong><small>Jusqu'à {{ max_offre(o) }} employés.</small></div><a class="ajout" href="{{ lien_achat('renouvellement', o) }}">Voir</a></li>{% endif %}{% endfor %}
+  </ul></div>{% endif %}
 </div>
 {% endblock %}

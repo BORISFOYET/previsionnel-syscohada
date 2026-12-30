@@ -77,6 +77,7 @@ def code_article(a):
 
 # ---------------------------------------------------------------- option et lieux
 def activer(cx, sid, uid, oui, reception_separee=True, cout_horaire=0):
+    avant = cx.execute(select(societes.c.reception_separee).where(societes.c.id == sid)).scalar()
     cx.execute(update(societes).where(societes.c.id == sid).values(
         atelier=oui, reception_separee=reception_separee, cout_horaire=max(entier(cout_horaire), 0)))
     if oui and not cx.execute(select(lieux.c.id).where(lieux.c.societe_id == sid)).first():
@@ -84,6 +85,8 @@ def activer(cx, sid, uid, oui, reception_separee=True, cout_horaire=0):
             {'societe_id': sid, 'nom': 'Magasin', 'type': 'magasin', 'principal': True},
             {'societe_id': sid, 'nom': 'Défectueux', 'type': 'defectueux', 'principal': False}])
     tracer(cx, sid, uid, 'option_atelier', 'activée' if oui else 'désactivée')
+    if bool(avant) != reception_separee:
+        tracer(cx, sid, uid, 'regle_achats', 'règle « commander, recevoir et payer : pas la même personne » ' + ('activée' if reception_separee else 'désactivée'))
 
 
 def liste_lieux(cx, sid, types=None, actifs=True):
@@ -409,11 +412,26 @@ def arreter_achat(cx, sid, uid, aid):
 
 
 def peut_receptionner(cx, soc, uid, a):
-    """Séparation des tâches : celui qui a commandé ne contrôle pas lui-même la livraison, sauf s'il est seul dans l'espace."""
-    if not soc['reception_separee'] or a['cree_par'] != uid:
-        return True
-    return not cx.execute(select(utilisateurs.c.id).where(utilisateurs.c.societe_id == soc['id'], utilisateurs.c.actif.is_(True),
-                                                          utilisateurs.c.id != uid)).first()
+    """Séparation des tâches : celui qui a commandé ne contrôle pas la livraison, sauf s'il est seul dans l'espace
+    ou si le gérant a désactivé la règle. Comme seul le gérant paie, personne ne peut commander, recevoir et payer le même achat."""
+    return a['cree_par'] != uid or not taches_separees(cx, soc, uid)
+
+
+def taches_separees(cx, soc, uid):
+    """Règle active par défaut, réglable par le gérant dans Ma société ; sans effet tant qu'il n'y a pas d'équipe."""
+    return bool(soc['atelier'] and soc['reception_separee']) and en_equipe(cx, soc['id'], uid)
+
+
+def en_equipe(cx, sid, uid):
+    return bool(cx.execute(select(utilisateurs.c.id).where(utilisateurs.c.societe_id == sid, utilisateurs.c.actif.is_(True),
+                                                           utilisateurs.c.id != uid)).first())
+
+
+def exiger_commande(cx, soc, uid):
+    """Quand la règle s'applique, un achat ne se paie pas hors commande : la séparation des tâches serait contournée."""
+    if taches_separees(cx, soc, uid):
+        raise ErreurMetier('Un achat de marchandises ou de matières se paie depuis sa commande, dans Achats : '
+                           'une personne commande, une autre contrôle la livraison, puis le gérant paie.')
 
 
 def receptionner(cx, soc, uid, aid, saisies, version, note=''):
@@ -423,8 +441,7 @@ def receptionner(cx, soc, uid, aid, saisies, version, note=''):
     if a['statut'] not in ACHAT_OUVERT:
         raise ErreurMetier('Cette commande n’attend pas de livraison.')
     if not peut_receptionner(cx, soc, uid, a):
-        raise ErreurMetier('Vous avez passé cette commande : un autre membre de l’équipe doit contrôler la livraison '
-                           '(règle modifiable dans Ma société).')
+        raise ErreurMetier('Vous avez passé cette commande : un autre membre de l’équipe doit contrôler la livraison.')
     if cx.execute(update(achats).where(achats.c.id == a['id'], achats.c.nb_receptions == entier(version))
                   .values(nb_receptions=achats.c.nb_receptions + 1)).rowcount != 1:
         raise ErreurMetier('Une réception vient déjà d’être enregistrée : vérifiez avant de recommencer.')

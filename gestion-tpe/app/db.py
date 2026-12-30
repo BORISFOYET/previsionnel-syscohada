@@ -53,8 +53,12 @@ societes = Table('societes', meta, _id(),
                  Column('seuil_validation', Integer, default=0),       # dépense d'un employé validée par le gérant à partir de ce montant
                  # option « Atelier » : achats, fabrication, lieux de stock, dépôt-vente
                  Column('atelier', Boolean, default=False),
-                 Column('reception_separee', Boolean, default=True),   # l'acheteur ne réceptionne pas sa propre commande
+                 Column('reception_separee', Boolean, default=True),   # règle des achats, réglable dans Ma société (atelier.taches_separees)
                  Column('cout_horaire', Integer, default=0),           # main-d'œuvre, quand un modèle n'a pas de prix à la pièce
+                 # offre achetée : nombre d'employés (voir licences.py). Un changement peut être prévu à l'échéance.
+                 Column('offre', String(20), default='standard'),
+                 Column('offre_suivante', String(20), default=''),
+                 Column('offre_suivante_le', Date),
                  Column('cree_le', DateTime, server_default=func.now()),
                  Column('expire_le', Date, nullable=False))
 

@@ -39,14 +39,15 @@
   <div><h2>Option Atelier</h2><p class="sous">Pour les entreprises qui fabriquent, achètent des matières ou vendent à travers des partenaires : fournisseurs et réceptions, coût de revient par modèle, ordres de fabrication, plusieurs lieux de stock, dépôt-vente, tailles et couleurs, étiquettes QR.</p></div>
   <label class="case"><input type="checkbox" name="atelier" value="1" {{ 'checked' if soc.atelier }}> <span>Activer l'option Atelier</span></label>
   <div id="atelier-reglages" class="pile" {{ 'hidden' if not soc.atelier }}>
-    <label class="case"><input type="checkbox" name="reception_separee" value="1" {{ 'checked' if soc.reception_separee is not sameas false }}> <span>Celui qui passe une commande ne peut pas contrôler lui-même la livraison (sans effet si vous êtes seul)</span></label>
+    <label class="case"><input type="checkbox" name="reception_separee" value="1" {{ 'checked' if soc.reception_separee }}> <span>Empêcher une même personne de commander, recevoir et payer un achat</span></label>
+    <p class="aide">Conseillé. Celui qui passe une commande ne peut pas contrôler la livraison, seul le gérant paie, et un achat se paie toujours depuis sa commande. Sans employé, vous pouvez tout faire vous-même. Si vous désactivez la règle, les commandes traitées par une seule personne restent signalées dans Contrôles.</p>
     <div class="grille"><div><label for="cout_horaire">Coût d'une heure de travail ({{ soc.devise_lib }})</label><input id="cout_horaire" name="cout_horaire" inputmode="numeric" value="{{ soc.cout_horaire or 0 }}"><p class="aide">Sert au coût de revient quand vous ne payez pas à la pièce.</p></div></div>
   </div>
   <button class="bouton">Enregistrer l'option</button>
 </form>
 <div class="carte">
   <h2>Abonnement et données</h2>
-  <p>Abonnement valable jusqu'au <strong>{{ soc.expire_le|d }}</strong>. <a href="/renouveler">Renouveler</a></p>
+  <p>Offre <strong>{{ OFFRES[soc.offre_du_jour] }}</strong> (jusqu'à {{ soc.max_employes }} employés), valable jusqu'au <strong>{{ soc.expire_le|d }}</strong>. <a href="/renouveler">Renouveler ou changer d'offre</a></p>
   <p><a class="ajout" href="/export/tout">Télécharger toutes mes données (Excel)</a></p>
 </div>
 <details class="carte">

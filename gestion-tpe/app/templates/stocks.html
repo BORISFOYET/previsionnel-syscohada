@@ -14,8 +14,9 @@
     <div><label for="quantite">Quantité reçue</label><input id="quantite" name="quantite" inputmode="decimal" required></div>
     <div><label for="cout">Coût d'achat unitaire HT</label><input id="cout" name="cout" inputmode="numeric" required></div>
     <div><label for="fournisseur">Fournisseur</label><input id="fournisseur" name="fournisseur"></div>
-    <div><label for="paiement">Payé maintenant ?</label><select id="paiement" name="paiement"><option value="">Non (à crédit ou déjà payé)</option>{% for k, v in MODES.items() %}<option value="{{ k }}">Oui, en {{ v }}</option>{% endfor %}</select></div>
+    {% if not par_commande %}<div><label for="paiement">Payé maintenant ?</label><select id="paiement" name="paiement"><option value="">Non (à crédit ou déjà payé)</option>{% for k, v in MODES.items() %}<option value="{{ k }}">Oui, en {{ v }}</option>{% endfor %}</select></div>{% endif %}
   </div>
+  {% if par_commande %}<p class="aide">Pour un achat à payer, passez par <a href="/achats">Achats</a> : une personne commande, une autre contrôle la livraison, puis vous payez.</p>{% endif %}
   <button class="bouton">Enregistrer l'entrée</button>
 </form>
 <details class="carte">
