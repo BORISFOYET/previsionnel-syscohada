@@ -17,8 +17,8 @@
   <h2>{{ v.titre }}</h2>
   <span class="tag">{{ CATEGORIES[v.categorie] }}</span>{% if v.pays %}<span class="tag">{{ v.pays }}</span>{% endif %}{% if v.produit %}<span class="tag">Mention : {{ PRODUITS[v.produit] }} (sans prix)</span>{% endif %}
   <h3>1. Hook</h3><div class="hook">{% for l in v.hook.split('\n') %}<p>{{ l }}</p>{% endfor %}</div>
-  <h3>2. Présentation</h3>{% for l in v.presentation.split('\n') %}<p>{{ l }}</p>{% endfor %}
-  <h3>3. Problème</h3>{% for l in v.probleme.split('\n') %}<p>{{ l }}</p>{% endfor %}
+  <h3>2. Problème</h3>{% for l in v.probleme.split('\n') %}<p>{{ l }}</p>{% endfor %}
+  <h3>3. Présentation</h3>{% for l in v.presentation.split('\n') %}<p>{{ l }}</p>{% endfor %}
   <h3>4. Solution</h3>{% for l in v.solution.split('\n') %}<p>{{ l }}</p>{% endfor %}
   <h3>5. Appel à l'action</h3>{% for l in v.cta.split('\n') %}<p>{{ l }}</p>{% endfor %}
   <h3>Textes à l'écran (montage)</h3><div class="ecran">{% for l in v.ecran.split('\n') if l.strip() %}<p>{{ l }}</p>{% endfor %}</div>
