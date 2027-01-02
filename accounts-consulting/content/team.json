@@ -89,18 +89,6 @@
         "role": "Collaboratrice",
         "bio": "Delorence participe à la réalisation des missions et au suivi des dossiers clients : collecte et analyse des informations, préparation des documents et coordination avec l'équipe. Elle veille à ce que chaque client soit suivi avec rigueur et réactivité."
       }
-    },
-    {
-      "name": "Leona Kamdem",
-      "photo": "",
-      "en": {
-        "role": "",
-        "bio": "Leona supports the team on client engagements: preparing files, financial and administrative analysis, and day-to-day client follow-up, so that every request gets a clear and timely answer."
-      },
-      "fr": {
-        "role": "",
-        "bio": "Leona appuie l'équipe dans la conduite des missions : préparation des dossiers, analyses financières et administratives, suivi quotidien des clients, pour que chaque demande reçoive une réponse claire et rapide."
-      }
     }
   ]
 }
