@@ -338,7 +338,7 @@ const founderBlock = (lang) => {
   <div class="founder-text" data-rv>
     <p class="eyebrow">${F.eyebrow}</p>
     <h2>${F.title}</h2>
-    <p class="role">${esc(m[lang].role)}</p>
+    ${m[lang].role ? `<p class="role">${esc(m[lang].role)}</p>` : ""}
     <p>${esc(m[lang].bio)}</p>
     ${M.background ? `<p>${esc(M.background)}</p>` : ''}
     ${M.quote ? `<blockquote class="founder-quote">${lang === 'fr' ? `« ${esc(M.quote)} »` : `“${esc(M.quote)}”`}</blockquote>` : ''}
@@ -574,7 +574,7 @@ ${A.missions && A.missions.length ? `<section class="section alt"><div class="wr
   <div class="team-grid">${team.map((m) => `
   <article class="member">
     <div class="photo">${m.photo ? `<img src="${ver(m.photo)}" alt="${esc(m.name)}" loading="lazy">` : `<div class="ph"><span>${m.name.split(' ').map((w) => w[0]).join('')}</span><small>${L.photoSoon}</small></div>`}</div>
-    <div><h3>${esc(m.name)}</h3><p class="role">${esc(m[lang].role)}</p>${m[lang].bio ? `<p>${esc(m[lang].bio)}</p>` : ""}</div>
+    <div><h3>${esc(m.name)}</h3>${m[lang].role ? `<p class="role">${esc(m[lang].role)}</p>` : ""}${m[lang].bio ? `<p>${esc(m[lang].bio)}</p>` : ""}</div>
   </article>`).join('')}</div>
 </div></section>
 ${clientsBlock(lang)}
